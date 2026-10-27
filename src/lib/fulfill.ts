@@ -109,7 +109,8 @@ export async function fulfillPaidOrder(opts: {
       "Payment received — you're in!",
       `<p style="color:#44403c;font-size:14px;line-height:1.6;">Your payment for <strong>${escHtml(cat.blurb)}</strong> went through and your plan is <strong>active right now</strong> (valid until ${until}). Sign in with this email address (${escHtml(email)}) and everything is unlocked.</p>
        <p style="margin:18px 0;"><a href="https://taxsense.mnbresearch.com/app" style="background:#0d5947;color:#ffffff;text-decoration:none;font-weight:600;font-size:14px;padding:11px 22px;border-radius:8px;display:inline-block;">Open TaxSense AI →</a></p>
-       <p style="color:#78716c;font-size:12px;line-height:1.6;">Order ${escHtml(opts.orderId)}. A GST invoice follows by email. Questions? Just reply — a human reads this inbox.</p>`
+       <p style="color:#78716c;font-size:12px;line-height:1.6;">Order ${escHtml(opts.orderId)}. <a href="https://taxsense.mnbresearch.com/api/pay/invoice/${encodeURIComponent(opts.orderId)}" style="color:#0d5947;font-weight:600;text-decoration:underline;">Download your GST Tax Invoice →</a></p>
+       <p style="color:#78716c;font-size:12px;line-height:1.6;">Questions? Just reply — a human reads this inbox.</p>`
     ),
   });
 

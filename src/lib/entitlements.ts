@@ -5,7 +5,7 @@
  */
 import { supabaseAdmin, supabaseConfigured } from "@/lib/supabase/server";
 
-export type PlanId = "free" | "pro" | "business" | "concierge" | "filed";
+export type PlanId = "free" | "pro" | "business" | "concierge" | "filed" | "enterprise";
 
 export interface Features {
   /** CTC Designer (salary-structure optimizer) */
@@ -23,11 +23,12 @@ export interface Features {
 }
 
 export const PLAN_FEATURES: Record<PlanId, Features> = {
-  free:      { ctcDesigner: false, proTools: false, clientWorkbook: false, scenarios: 1, pdfPerDay: 2,    label: "Starter (free)" },
-  pro:       { ctcDesigner: true,  proTools: true,  clientWorkbook: false, scenarios: 3, pdfPerDay: null, label: "Pro" },
-  business:  { ctcDesigner: true,  proTools: true,  clientWorkbook: true,  scenarios: 3, pdfPerDay: null, label: "Business" },
-  concierge: { ctcDesigner: true,  proTools: true,  clientWorkbook: true,  scenarios: 3, pdfPerDay: null, label: "Concierge" },
-  filed:     { ctcDesigner: true,  proTools: true,  clientWorkbook: false, scenarios: 3, pdfPerDay: null, label: "Filed For You" },
+  free:       { ctcDesigner: false, proTools: false, clientWorkbook: false, scenarios: 1,  pdfPerDay: 2,    label: "Starter (free)" },
+  pro:        { ctcDesigner: true,  proTools: true,  clientWorkbook: false, scenarios: 3,  pdfPerDay: null, label: "Pro" },
+  business:   { ctcDesigner: true,  proTools: true,  clientWorkbook: true,  scenarios: 5,  pdfPerDay: null, label: "Business" },
+  concierge:  { ctcDesigner: true,  proTools: true,  clientWorkbook: true,  scenarios: 5,  pdfPerDay: null, label: "Concierge" },
+  filed:      { ctcDesigner: true,  proTools: true,  clientWorkbook: false, scenarios: 3,  pdfPerDay: null, label: "Filed For You" },
+  enterprise: { ctcDesigner: true,  proTools: true,  clientWorkbook: true,  scenarios: 20, pdfPerDay: null, label: "Enterprise" },
 };
 
 /**
@@ -36,6 +37,7 @@ export const PLAN_FEATURES: Record<PlanId, Features> = {
  */
 export function normalizePlan(plan: string | null | undefined): PlanId {
   const p = (plan ?? "").trim().toLowerCase();
+  if (p.startsWith("enterprise")) return "enterprise";
   if (p.startsWith("business")) return "business";
   if (p.startsWith("concierge")) return "concierge";
   if (p.startsWith("filed")) return "filed";

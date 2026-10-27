@@ -175,6 +175,21 @@ export const PRO_TOOLS: ProTool[] = [
     desc: "Your clients get D-7 and D-1 emails before every due date — you get the credit.",
     href: "/deadlines", segment: "firm", tier: "business",
   },
+  {
+    id: "forms", title: "All ITR Forms (1-7) Navigator", icon: "📑",
+    desc: "Which return form for every entity (ITR-1 through ITR-7), statutory limits, mandatory schedules and draft schemas.",
+    href: "/tools/forms", segment: "practitioner", tier: "free",
+  },
+  {
+    id: "corporate-tax", title: "Corporate & MAT Simulator", icon: "🏢",
+    desc: "Section 115BAA (22%), 115BAB (15%) vs Normal 25%/30% with 15% MAT u/s 115JB and MAT credit carry-forward.",
+    href: "/tools/corporate-tax", segment: "firm", tier: "pro",
+  },
+  {
+    id: "enterprise-tds", title: "Enterprise TDS & 194T Desk", icon: "📊",
+    desc: "Form 24Q/26Q/27Q thresholds, Section 194T partner payments, 194H 2% rate, 234E late filing fees, and 206AA non-PAN rates.",
+    href: "/tools/enterprise-tds", segment: "firm", tier: "pro",
+  },
 ];
 
 export function toolUnlocked(t: ProTool, features: { proTools?: boolean; clientWorkbook?: boolean } | null | undefined): boolean {

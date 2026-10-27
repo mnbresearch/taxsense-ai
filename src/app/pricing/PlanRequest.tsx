@@ -23,10 +23,15 @@ const PAY_OPTIONS: Record<string, { key: string; label: string }[]> = {
     { key: "concierge-monthly", label: "Pay ₹2,499 — 1 month" },
     { key: "concierge-yearly", label: "Pay ₹24,999 — 1 year" },
   ],
+  enterprise: [
+    { key: "enterprise-monthly", label: "Pay ₹4,999 — 1 month" },
+    { key: "enterprise-yearly", label: "Pay ₹49,999 — 1 year" },
+  ],
 };
 
 function payOptionsFor(plan: string) {
   const p = plan.trim().toLowerCase();
+  if (p.startsWith("enterprise")) return PAY_OPTIONS.enterprise;
   if (p.startsWith("business")) return PAY_OPTIONS.business;
   if (p.startsWith("concierge")) return PAY_OPTIONS.concierge;
   if (p.startsWith("filed")) return PAY_OPTIONS.filed;
@@ -59,6 +64,9 @@ export default function PlanRequest({ plan, cta = "Request this plan" }: { plan:
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
+  const [companyName, setCompanyName] = useState("");
+  const [gstin, setGstin] = useState("");
+  const [showB2B, setShowB2B] = useState(false);
   const [state, setState] = useState<"idle" | "busy" | "done" | "error">("idle");
   const [msg, setMsg] = useState("");
   const [payEnabled, setPayEnabled] = useState(false);
@@ -83,7 +91,15 @@ export default function PlanRequest({ plan, cta = "Request this plan" }: { plan:
       const res = await fetch("/api/pay/create-order", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ planKey, email, name, phone, consent }),
+        body: JSON.stringify({
+          planKey,
+          email,
+          name,
+          phone,
+          consent,
+          companyName: companyName.trim() || undefined,
+          gstin: gstin.trim().toUpperCase() || undefined,
+        }),
       });
       const d = await res.json();
       if (!res.ok || !d.paymentSessionId) throw new Error(d.error ?? "could not start payment");
@@ -155,6 +171,33 @@ export default function PlanRequest({ plan, cta = "Request this plan" }: { plan:
         className="rounded-lg border border-stone-300 px-3 py-2 text-sm outline-hidden focus:border-brand-600" />
       <input required type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+91 phone number" pattern="[+\d][\d\s\-()]{6,}"
         className="rounded-lg border border-stone-300 px-3 py-2 text-sm outline-hidden focus:border-brand-600" />
+      <button
+        type="button"
+        onClick={() => setShowB2B(!showB2B)}
+        className="text-left text-xs font-semibold text-brand-700 hover:underline"
+      >
+        {showB2B ? "− Hide B2B Invoicing Details" : "+ Add GSTIN for B2B Tax Invoice (Input Tax Credit)"}
+      </button>
+      {showB2B && (
+        <div className="flex flex-col gap-2 rounded-lg bg-stone-50 p-2.5 border border-stone-200">
+          <input
+            value={companyName}
+            onChange={(e) => setCompanyName(e.target.value)}
+            placeholder="Company / Business Legal Name"
+            className="rounded-md border border-stone-300 px-2.5 py-1.5 text-xs outline-hidden focus:border-brand-600"
+          />
+          <input
+            value={gstin}
+            onChange={(e) => setGstin(e.target.value.toUpperCase())}
+            placeholder="Buyer GSTIN (e.g. 07AAFCA1234F1Z5)"
+            maxLength={15}
+            className="rounded-md border border-stone-300 px-2.5 py-1.5 text-xs font-mono uppercase outline-hidden focus:border-brand-600"
+          />
+          <span className="text-[10px] text-stone-500">
+            A GST-compliant tax invoice with your GSTIN will be automatically generated.
+          </span>
+        </div>
+      )}
       <Consent consent={consent} setConsent={setConsent} marketing={marketing} setMarketing={setMarketing} purpose="process this order or request and contact me about it" />
       <p className="text-[10px] text-stone-400">
         Payments are covered by our <a href="/terms" target="_blank" className="underline">Terms</a> and <a href="/refund" target="_blank" className="underline">Refund &amp; Cancellation Policy</a>.

@@ -162,25 +162,39 @@ export default function Pricing() {
           </div>
         </div>
 
-        {/* Concierge anchor tier */}
-        <div className="mt-10 overflow-hidden rounded-2xl bg-linear-to-r from-brand-900 via-brand-700 to-brand-900 p-8 text-white">
-          <div className="flex flex-wrap items-center justify-between gap-6">
-            <div className="max-w-xl">
-              <div className="flex items-center gap-2">
-                <h2 className="text-2xl font-bold">Concierge</h2>
-                <span className="rounded-full bg-emerald-400/20 px-2.5 py-0.5 text-xs font-bold text-emerald-200">Limited seats</span>
-              </div>
-              <p className="mt-2 text-sm text-brand-100">
-                A dedicated tax expert on WhatsApp, all year. Quarterly planning reviews, advance-tax managed for you,
-                up to <strong className="text-white">4 family PANs</strong>, every return filed, and any notice handled end-to-end —
-                on top of everything in Business.
-              </p>
+        {/* Concierge & Enterprise anchor tiers */}
+        <div className="mt-10 grid gap-6 lg:grid-cols-2">
+          {/* Concierge */}
+          <div className="overflow-hidden rounded-2xl bg-linear-to-r from-brand-900 via-brand-800 to-brand-900 p-8 text-white">
+            <div className="flex items-center gap-2">
+              <h2 className="text-2xl font-bold">Concierge</h2>
+              <span className="rounded-full bg-emerald-400/20 px-2.5 py-0.5 text-xs font-bold text-emerald-200">Limited seats</span>
             </div>
-            <div className="text-right">
-              <div className="text-4xl font-bold">₹2,499<span className="text-base font-medium text-brand-100"> / month</span></div>
-              <p className="mt-1 text-xs text-brand-100">or ₹24,999/year — billed annually</p>
-              <div className="mt-4 w-56"><PlanRequest plan="Concierge (₹2,499/mo or ₹24,999/yr)" cta="Request a seat" /></div>
+            <p className="mt-2 text-sm text-brand-100">
+              A dedicated tax expert on WhatsApp, all year. Quarterly planning reviews, advance-tax managed for you,
+              up to <strong className="text-white">4 family PANs</strong>, every return filed, and any notice handled end-to-end.
+            </p>
+            <div className="mt-6 flex items-baseline gap-2">
+              <div className="text-3xl font-bold">₹2,499<span className="text-sm font-medium text-brand-100"> / month</span></div>
+              <span className="text-xs text-brand-200">or ₹24,999/yr</span>
             </div>
+            <div className="mt-5 w-full"><PlanRequest plan="Concierge (₹2,499/mo or ₹24,999/yr)" cta="Request a seat" /></div>
+          </div>
+
+          {/* Enterprise */}
+          <div className="overflow-hidden rounded-2xl border-2 border-brand-500 bg-stone-900 p-8 text-white shadow-xl">
+            <div className="flex items-center gap-2">
+              <h2 className="text-2xl font-bold text-white">Enterprise</h2>
+              <span className="rounded-full bg-brand-500/30 px-2.5 py-0.5 text-xs font-bold text-brand-300 border border-brand-400/40">For Corporates &amp; Firms</span>
+            </div>
+            <p className="mt-2 text-sm text-stone-300">
+              Corporate 115BAA vs MAT 115JB simulator, Form 24Q/26Q/27Q TDS desk, Section 194T engine, bulk payroll batch compute, multi-entity client workbook &amp; B2B GST tax invoices with ITC.
+            </p>
+            <div className="mt-6 flex items-baseline gap-2">
+              <div className="text-3xl font-bold text-white">₹4,999<span className="text-sm font-medium text-stone-400"> / month</span></div>
+              <span className="text-xs text-stone-400">or ₹49,999/yr (2 months free)</span>
+            </div>
+            <div className="mt-5 w-full"><PlanRequest plan="Enterprise (₹4,999/mo or ₹49,999/yr)" cta="Get Enterprise Access" /></div>
           </div>
         </div>
 

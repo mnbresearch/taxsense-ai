@@ -7,6 +7,20 @@ export interface ChangeEntry {
 
 export const CHANGELOG: ChangeEntry[] = [
   {
+    date: "2026-10-27",
+    title: "Enterprise Tax Intelligence, All-Forms Spectrum & Automated B2B GST Invoicing",
+    items: [
+      "Corporate Tax & MAT Simulator (/tools/corporate-tax): Section 115BAA (22%), 115BAB (15%) vs Normal Corporate Regime (25%/30%) + 15% MAT u/s 115JB with automated MAT credit carry-forward u/s 115JAA",
+      "All-Forms Architecture (/tools/forms): Universal return form coverage across ITR-1 (Sahaj), ITR-2 (Capital gains & foreign assets), ITR-3 (Business & profession), ITR-4 (Sugam 44AD/ADA), ITR-5 (LLP/Partnership firms), ITR-6 (Corporations), and ITR-7 (Trusts)",
+      "Multi-Form CBDT Draft JSON Generator: Structured, offline-utility-ready draft JSONs for ITR-1, ITR-2, ITR-3, ITR-4, ITR-5, and ITR-6",
+      "Enterprise TDS & 194T Compliance Desk (/tools/enterprise-tds): Form 24Q, 26Q & 27Q health check, Section 194T partner remuneration (10%), Section 194H 2% rate, Section 206AA 20% escalation, and Section 234E late fee engine",
+      "Automated B2B GST Tax Invoices: Rule 46 CGST compliant tax invoices with SAC 998313, intra-state CGST/SGST vs inter-state IGST calculation, downloadable HTML/PDF view, and buyer GSTIN recording for Input Tax Credit (ITC)",
+      "Enterprise Batch Compute API (/api/v1/batch-compute): Bulk JSON and CSV processing computing both regimes, statutory form picks, and aggregate organization tax savings in milliseconds",
+      "Live Hero Tax & Corporate Simulator: Instant interactive toggle between Salaried, Freelance (44ADA), and Enterprise (115BAA vs MAT) right on the homepage",
+      "Enterprise Tier Launch: Unlocking the corporate tax simulator, enterprise TDS desk, batch compute engine, and B2B GST invoicing",
+    ],
+  },
+  {
     date: "2026-08-30",
     title: "The Practice Suite — GST, TDS and audit move in",
     items: [

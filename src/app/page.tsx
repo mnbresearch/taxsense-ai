@@ -2,6 +2,7 @@ import Link from "next/link";
 import RequestAccess from "./RequestAccess";
 import TaxCheck from "./TaxCheck";
 import InstallApp from "./InstallApp";
+import HeroSimulator from "./HeroSimulator";
 import { PRO_TOOLS, type ProTool } from "@/lib/pro";
 import { nextDeadline } from "@/lib/deadlines";
 
@@ -156,6 +157,8 @@ export default function Landing() {
             Want the line-by-line working, or your filing kit?
           </div>
         </div>
+
+        <HeroSimulator />
       </section>
 
       {/* Proof strip */}
@@ -226,9 +229,9 @@ export default function Landing() {
           <p className="text-sm text-stone-500">Every one runs the same deterministic FY 2025-26 engine as the app.</p>
           <ToolCards ids={["take-home", "hra", "80gg", "gratuity", "advance-tax", "harvest", "property", "residency", "slabs", "breakeven", "playbook", "ctc"]} />
 
-          <h3 className="mt-12 text-lg font-bold text-stone-800">4 · Practice suite for professionals</h3>
-          <p className="text-sm text-stone-500">For CAs, tax lawyers and firms running many clients.</p>
-          <ToolCards ids={["gst", "tds-rates", "audit", "interest", "clients", "campaigns", "pdfs"]} />
+          <h3 className="mt-12 text-lg font-bold text-stone-800">4 · Practice suite for professionals &amp; enterprises</h3>
+          <p className="text-sm text-stone-500">For CAs, tax lawyers, LLPs and corporate finance desks.</p>
+          <ToolCards ids={["gst", "tds-rates", "audit", "interest", "corporate-tax", "enterprise-tds", "forms", "clients", "campaigns", "pdfs"]} />
 
           <h3 className="mt-12 text-lg font-bold text-stone-800">5 · Learn the law</h3>
           <p className="text-sm text-stone-500">Plain-language references — free forever.</p>
@@ -242,6 +245,46 @@ export default function Landing() {
       </section>
 
       <TaxCheck />
+
+      {/* All Forms Coverage */}
+      <section className="border-t border-stone-200 bg-stone-900 py-16 text-white">
+        <div className="mx-auto max-w-6xl px-6">
+          <div className="text-center">
+            <span className="rounded-full bg-brand-500/20 px-3 py-1 text-xs font-bold uppercase tracking-widest text-brand-300 border border-brand-500/30">
+              Universal Form Coverage · AY 2026-27
+            </span>
+            <h2 className="mt-3 text-3xl font-extrabold sm:text-4xl">The Only Copilot for Every Return Form</h2>
+            <p className="mx-auto mt-3 max-w-2xl text-sm text-stone-400">
+              From salaried employees (ITR-1) and presumptive professionals (ITR-4) to LLPs (ITR-5), domestic corporations (ITR-6), and trusts (ITR-7) — all supported with section-cited math, mandatory schedule checks, and draft schemas.
+            </p>
+          </div>
+
+          <div className="mt-10 grid gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+            {[
+              { id: "ITR-1", name: "Sahaj", who: "Salaried individuals ≤ ₹50L", tag: "Draft JSON" },
+              { id: "ITR-2", name: "Capital Gains", who: "Equities, real estate, crypto & >₹50L", tag: "Schedule CG" },
+              { id: "ITR-3", name: "Business & Profession", who: "Proprietors & firm partners with books", tag: "Schedule BP" },
+              { id: "ITR-4", name: "Sugam", who: "Presumptive 44AD / 44ADA / 44AE", tag: "Presumptive" },
+              { id: "ITR-5", name: "Firms & LLPs", who: "Partnership firms, LLPs & AOPs (s.40b / AMT)", tag: "AMT 115JC" },
+              { id: "ITR-6", name: "Corporate", who: "Pvt Ltd & Public Ltd (115BAA vs MAT 115JB)", tag: "MAT 115JB" },
+              { id: "ITR-7", name: "Trusts & NGOs", who: "Charitable & religious institutions u/s 139(4)", tag: "Section 11" },
+            ].map((f) => (
+              <div key={f.id} className="rounded-xl border border-white/10 bg-white/5 p-4 transition hover:border-brand-500/50">
+                <div className="flex items-center justify-between">
+                  <span className="text-lg font-black text-brand-400">{f.id}</span>
+                  <span className="rounded-md bg-white/10 px-2 py-0.5 text-[10px] font-bold text-stone-300">{f.tag}</span>
+                </div>
+                <div className="mt-2 text-sm font-bold text-white">{f.name}</div>
+                <p className="mt-1 text-xs text-stone-400">{f.who}</p>
+              </div>
+            ))}
+            <Link href="/tools/forms" className="flex flex-col items-center justify-center rounded-xl border border-dashed border-brand-500/40 bg-brand-950/20 p-4 text-center transition hover:bg-brand-950/40">
+              <span className="text-lg font-bold text-brand-300">Explore Form Matrix →</span>
+              <span className="mt-1 text-xs text-stone-400">View schedules, radar &amp; schemas</span>
+            </Link>
+          </div>
+        </div>
+      </section>
 
       {/* How it works */}
       <section id="how" className="mx-auto max-w-5xl px-6 py-14">
@@ -283,29 +326,34 @@ export default function Landing() {
       </section>
 
       {/* Pricing teaser */}
-      <section className="mx-auto max-w-5xl px-6 py-14">
+      <section className="mx-auto max-w-6xl px-6 py-14">
         <h2 className="text-center text-2xl font-bold text-stone-800">Start free. Upgrade when it pays for itself.</h2>
-        <div className="mt-8 grid gap-4 md:grid-cols-3">
+        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <div className="rounded-2xl border border-stone-200 bg-white p-6 text-center">
             <div className="text-sm font-bold uppercase tracking-wide text-stone-500">Starter</div>
             <div className="mt-2 text-3xl font-bold text-stone-800">₹0</div>
-            <p className="mt-2 text-sm text-stone-600">The full both-regime workspace, Show the working, Form 16/AIS import, Filing Kit, 2 PDFs a day and every free tool.</p>
+            <p className="mt-2 text-xs text-stone-600">The full both-regime workspace, Show the working, Form 16/AIS import, Filing Kit, 2 PDFs a day and every free tool.</p>
           </div>
           <div className="relative rounded-2xl border-2 border-brand-600 bg-white p-6 text-center shadow-md">
             <span className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-brand-600 px-3 py-0.5 text-xs font-bold text-white">Most popular</span>
             <div className="text-sm font-bold uppercase tracking-wide text-brand-700">Pro</div>
             <div className="mt-2 text-3xl font-bold text-stone-800">₹399<span className="text-base font-medium text-stone-400">/mo</span></div>
-            <p className="mt-2 text-sm text-stone-600">CTC Designer, unlimited PDFs, 234 interest, breakeven matrix, 26AS reconciliation and notice drafts.</p>
+            <p className="mt-2 text-xs text-stone-600">CTC Designer, unlimited PDFs, 234 interest, breakeven matrix, 26AS reconciliation and notice drafts.</p>
           </div>
           <div className="rounded-2xl border border-stone-200 bg-white p-6 text-center">
             <div className="text-sm font-bold uppercase tracking-wide text-stone-500">Business</div>
             <div className="mt-2 text-3xl font-bold text-stone-800">₹999<span className="text-base font-medium text-stone-400">/mo</span></div>
-            <p className="mt-2 text-sm text-stone-600">Everything in Pro plus the Client Workbook and deadline reminders for your clients.</p>
+            <p className="mt-2 text-xs text-stone-600">Everything in Pro plus the Client Workbook, 44AD/44ADA suite, and deadline reminders for your clients.</p>
+          </div>
+          <div className="rounded-2xl border border-stone-200 bg-white p-6 text-center">
+            <div className="text-sm font-bold uppercase tracking-wide text-brand-800">Enterprise</div>
+            <div className="mt-2 text-3xl font-bold text-stone-800">₹4,999<span className="text-base font-medium text-stone-400">/mo</span></div>
+            <p className="mt-2 text-xs text-stone-600">Corporate 115BAA vs MAT 115JB suite, Form 24Q/26Q TDS desk, bulk batch payroll engine &amp; B2B GST invoicing.</p>
           </div>
         </div>
         <p className="mt-6 text-center text-sm text-stone-600">
-          Want it done for you? <strong>Filed For You</strong> — ₹4,999 per return, handled by an expert.{" "}
-          <Link href="/pricing" className="font-semibold text-brand-700 underline hover:no-underline">See all plans →</Link>
+          Want it done for you? <strong>Filed For You</strong> — ₹4,999 per return, handled by an expert. Instant GST-compliant tax invoices issued with B2B Input Tax Credit (ITC).{" "}
+          <Link href="/pricing" className="font-semibold text-brand-700 underline hover:no-underline">See all plans &amp; enterprise options →</Link>
         </p>
       </section>
 
