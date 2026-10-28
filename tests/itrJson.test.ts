@@ -1,16 +1,8 @@
 import { describe, it, expect } from "vitest";
-import { computeBoth, emptyProfile } from "../src/lib/tax-engine";
+import { computeBoth } from "../src/lib/tax-engine";
 import { safeParseProfile } from "../src/lib/tax-engine/validate";
-import { ALL_ITR_FORMS, recommendItrForm, ItrFormType } from "../src/lib/tax-engine/itrForm";
-import {
-  buildItr1Json,
-  buildItr2Json,
-  buildItr3Json,
-  buildItr4Json,
-  buildItr5Json,
-  buildItr6Json,
-  buildAnyItrJson,
-} from "../src/lib/itrJson";
+import { recommendItrForm } from "../src/lib/tax-engine/itrForm";
+import { buildItr1Json } from "../src/lib/itrJson";
 
 function draftFor(raw: any) {
   const parsed = safeParseProfile(raw);

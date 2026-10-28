@@ -1,7 +1,7 @@
 import { track } from "@/lib/analytics";
 import { NextRequest, NextResponse } from "next/server";
 import { serverError } from "@/lib/http";
-import { demoEvents, isAdminEmail, supabaseAdmin, supabaseServer } from "@/lib/supabase/server";
+import { isAdminEmail, supabaseAdmin, supabaseServer } from "@/lib/supabase/server";
 import { brandedShell, sendOne } from "@/lib/email";
 import { escHtml } from "@/lib/html";
 

@@ -35,8 +35,15 @@ export default function EnterpriseTdsClient() {
   const issues = validateTdsTransaction(testTx);
   const rule = TDS_STATUTORY_REGISTRY[sectionCode];
 
-  // Calculate late filing
-  const filingDate = new Date(Date.now() + daysDelayed * 86_400_000);
+  // Calculate late filing based on the statutory deadline for the selected quarter
+  const qDeadlines: Record<string, string> = {
+    Q1: "2025-07-31T00:00:00.000Z",
+    Q2: "2025-10-31T00:00:00.000Z",
+    Q3: "2026-01-31T00:00:00.000Z",
+    Q4: "2026-05-31T00:00:00.000Z",
+  };
+  const baseDueDate = new Date(qDeadlines[quarter] || "2025-07-31T00:00:00.000Z");
+  const filingDate = new Date(baseDueDate.getTime() + daysDelayed * 86_400_000);
   const lateFeeResult = computeTdsLateFiling({
     quarter,
     filingYear: 2025,
@@ -95,6 +102,19 @@ export default function EnterpriseTdsClient() {
                   </option>
                 ))}
               </select>
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold uppercase text-stone-500">
+                Payee Legal Name / Vendor
+              </label>
+              <input
+                type="text"
+                value={payeeName}
+                onChange={(e) => setPayeeName(e.target.value)}
+                className="mt-1 w-full rounded-lg border border-stone-300 p-2.5 text-sm font-semibold"
+                placeholder="Alpha Advisory LLP"
+              />
             </div>
 
             <div>

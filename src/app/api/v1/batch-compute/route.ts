@@ -1,6 +1,7 @@
 import { apiRoute } from "@/lib/api/handler";
 import { fail, ok, readJson } from "@/lib/api/respond";
 import { batchComputeProfiles, parseCsvBatch } from "@/lib/batchCompute";
+import type { TaxProfile } from "@/lib/tax-engine";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -18,7 +19,7 @@ export const POST = apiRoute("compute", async (req, _ctx, rid) => {
 
   const body = b.body as { profiles?: unknown[]; csv?: string };
 
-  let inputProfiles: any[] = [];
+  let inputProfiles: Array<Partial<TaxProfile> & { id?: string }> = [];
   if (Array.isArray(body.profiles)) {
     if (body.profiles.length > 500) {
       return fail(
@@ -28,7 +29,7 @@ export const POST = apiRoute("compute", async (req, _ctx, rid) => {
         422
       );
     }
-    inputProfiles = body.profiles;
+    inputProfiles = body.profiles as Array<Partial<TaxProfile> & { id?: string }>;
   } else if (typeof body.csv === "string" && body.csv.trim().length > 0) {
     inputProfiles = parseCsvBatch(body.csv);
   } else {

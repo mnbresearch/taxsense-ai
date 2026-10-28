@@ -77,6 +77,14 @@ describe("Corporate Tax Intelligence Engine", () => {
     expect(relief.baseTax + relief.surchargePayable).toBe(27_250_000);
   });
 
+  it("computes standalone MAT calculation for domestic companies", () => {
+    const mat = computeMat(10_000_000);
+    expect(mat.matRatePct).toBe(15);
+    expect(mat.baseMat).toBe(1_500_000);
+    expect(mat.cess).toBeGreaterThan(0);
+    expect(mat.totalMat).toBeGreaterThan(1_500_000);
+  });
+
   it("applies corporate surcharge marginal relief when income marginally exceeds ₹1 Cr", () => {
     // Income just above ₹1 Cr: ₹10,100,000 (1.01 Cr)
     const income = 10_100_000;

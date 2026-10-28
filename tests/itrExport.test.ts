@@ -3,7 +3,6 @@ import { computeBoth } from "../src/lib/tax-engine";
 import { safeParseProfile } from "../src/lib/tax-engine/validate";
 import { recommendItrForm } from "../src/lib/tax-engine/itrForm";
 import { buildFilingSheet, renderFilingSheetText } from "../src/lib/itrExport";
-import type { TaxProfile } from "../src/lib/tax-engine/types";
 
 function sheetFor(raw: any) {
   const parsed = safeParseProfile(raw);
