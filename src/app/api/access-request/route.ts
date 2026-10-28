@@ -12,7 +12,7 @@ const Input = z.object({
   source: z.string().max(40).optional(),
   phone: z.string().max(20).regex(/^[+\d][\d\s\-()]{6,}$/, "invalid phone").optional(),
   // Free-text label from the pricing page; only ever stored on *lead* rows.
-  plan: z.string().max(60).regex(/^(Pro|Business|Filed For You|Concierge)\b[^<>]*$/, "invalid plan").optional(),
+  plan: z.string().max(60).regex(/^(Pro|Business|Filed For You|Concierge|Enterprise)\b[^<>]*$/, "invalid plan").optional(),
   company: z.string().max(200).optional(), // honeypot
   consent: z.boolean().optional(),
   marketing: z.boolean().optional(),

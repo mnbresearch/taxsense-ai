@@ -19,6 +19,10 @@ export async function POST(req: NextRequest) {
     if (parsed.data.consent !== true) return NextResponse.json({ error: "Please tick the consent box to continue." }, { status: 400 });
     const email = parsed.data.email.toLowerCase();
     if (isUndeliverable(email)) return NextResponse.json({ error: "valid email required" }, { status: 400 });
+    const perEmail = await rateLimitShared(`rem-e:${email}`, 3, 600, { capacity: 3, refillPerMinute: 0.3 });
+    if (!perEmail.allowed) {
+      return NextResponse.json({ error: "A reminder confirmation was already sent to this email address recently." }, { status: 429 });
+    }
     const sb = supabaseAdmin();
     if (!sb) return NextResponse.json({ error: "not configured" }, { status: 500 });
     const { error } = await sb.from("tax_reminders").insert({ email });

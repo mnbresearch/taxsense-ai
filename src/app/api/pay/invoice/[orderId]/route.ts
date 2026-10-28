@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { supabaseAdmin, supabaseConfigured } from "@/lib/supabase/server";
 import { generateGstInvoice, renderInvoiceHtml } from "@/lib/invoice";
 import { PAY_CATALOG } from "@/lib/cashfree";
+import { clientKey, rateLimitShared } from "@/lib/rateLimit";
 
 export const runtime = "nodejs";
 
@@ -9,6 +10,11 @@ export async function GET(
   req: NextRequest,
   { params }: { params: Promise<{ orderId: string }> }
 ) {
+  const rl = await rateLimitShared(`invoice:${clientKey(req)}`, 30, 60, { capacity: 30, refillPerMinute: 10 });
+  if (!rl.allowed) {
+    return NextResponse.json({ error: "Too many requests — please wait a minute" }, { status: 429 });
+  }
+
   const { orderId } = await params;
   if (!orderId || !/^[a-zA-Z0-9_-]{4,64}$/.test(orderId)) {
     return NextResponse.json({ error: "invalid order id" }, { status: 400 });
@@ -32,32 +38,46 @@ export async function GET(
       .eq("order_id", orderId)
       .maybeSingle();
 
-    if (payment) {
-      email = payment.email ?? email;
-      planKey = payment.plan_key ?? planKey;
-      amount = payment.amount ?? amount;
+    if (!payment) {
+      return NextResponse.json({ error: "Order not found" }, { status: 404 });
+    }
 
-      // Check access_requests for name / company details
-      const { data: lead } = await admin
-        .from("access_requests")
-        .select("name")
-        .eq("email", email)
-        .maybeSingle();
-      if (lead?.name) name = lead.name;
+    email = String(payment.email ?? email).trim().toLowerCase();
+    planKey = String(payment.plan_key ?? planKey);
+    amount = Number(payment.amount) || amount;
+
+    // Check access_requests for name / company details
+    const { data: lead } = await admin
+      .from("access_requests")
+      .select("name")
+      .eq("email", email)
+      .maybeSingle();
+    if (lead?.name) name = lead.name;
+  } else {
+    // In demo / test mode without database, accept params
+    const qEmail = req.nextUrl.searchParams.get("email");
+    if (qEmail && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(qEmail)) email = qEmail.trim().toLowerCase();
+    const qPlan = req.nextUrl.searchParams.get("plan");
+    if (qPlan && PAY_CATALOG[qPlan]) {
+      planKey = qPlan;
+      amount = PAY_CATALOG[qPlan].amount;
     }
   }
 
-  // Also accept query params overrides (e.g. for self-service invoice downloads)
-  const qEmail = req.nextUrl.searchParams.get("email");
-  if (qEmail) email = qEmail;
+  // Supplementary B2B parameters (e.g. customer downloading with their company GSTIN)
   const qName = req.nextUrl.searchParams.get("name");
-  if (qName) name = qName;
+  if (qName && !name) name = qName.trim().slice(0, 80);
   const qCompany = req.nextUrl.searchParams.get("company");
-  if (qCompany) companyName = qCompany;
+  if (qCompany) companyName = qCompany.trim().slice(0, 100);
   const qGstin = req.nextUrl.searchParams.get("gstin");
-  if (qGstin) gstin = qGstin;
+  if (qGstin) {
+    const cleanGst = qGstin.trim().toUpperCase();
+    if (/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/.test(cleanGst)) {
+      gstin = cleanGst;
+    }
+  }
   const qState = req.nextUrl.searchParams.get("state");
-  if (qState) stateCode = qState;
+  if (qState && /^\d{2}$/.test(qState.trim())) stateCode = qState.trim();
 
   const cat = PAY_CATALOG[planKey] ?? {
     amount,

@@ -157,6 +157,10 @@ export function fieldsToPartialProfile(fields: ImportField[]): Tree {
   const out: Tree = {};
   for (const f of fields) {
     const parts = f.path.split(".");
+    // Security: reject prototype pollution keys in path
+    if (parts.some((p) => p === "__proto__" || p === "constructor" || p === "prototype")) {
+      continue;
+    }
     let node = out;
     for (let i = 0; i < parts.length - 1; i++) {
       node[parts[i]] ??= {};

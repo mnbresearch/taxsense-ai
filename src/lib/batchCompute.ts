@@ -144,13 +144,14 @@ export function batchComputeProfiles(items: Array<Partial<TaxProfile> & { id?: s
  * Parses simple CSV content into TaxProfile objects.
  * Format: Name, GrossSalary, BasicDA, HRA, RentPaid, City(metro/non), 80C, 80D
  */
-export function parseCsvBatch(csv: string): Array<Partial<TaxProfile> & { id?: string }> {
+export function parseCsvBatch(csv: string, maxRows: number = 500): Array<Partial<TaxProfile> & { id?: string }> {
+  if (typeof csv !== "string" || !csv.trim()) return [];
   const lines = csv.trim().split(/\r?\n/).filter((l) => l.trim().length > 0);
   if (lines.length <= 1) return [];
 
   // Check header
   const header = lines[0].toLowerCase().split(",").map((c) => c.trim());
-  const rows = lines.slice(1);
+  const rows = lines.slice(1, maxRows + 1); // Bound to maximum maxRows to prevent unbounded memory/CPU allocation
   const profiles: Array<Partial<TaxProfile> & { id?: string }> = [];
 
   const colIdx = {

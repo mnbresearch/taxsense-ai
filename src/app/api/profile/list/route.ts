@@ -33,6 +33,7 @@ export async function GET() {
   const { data, error } = await sb
     .from("tax_profiles")
     .select("label, updated_at, computation")
+    .eq("user_id", auth.user.id)
     .eq("fy", "FY2025-26")
     .order("updated_at", { ascending: false })
     .limit(100);

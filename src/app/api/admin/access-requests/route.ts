@@ -11,12 +11,7 @@ export const dynamic = "force-dynamic";
 /** Admin-only: the access-request leads list. */
 export async function GET() {
   const sb = await supabaseServer();
-  if (!sb) {
-    const leads = demoEvents
-      .filter((e) => e.event.startsWith("access_request:"))
-      .map((e) => ({ email: e.event.split(":")[1], created_at: e.at, name: null, source: "demo" }));
-    return NextResponse.json({ mode: "demo", leads: leads.slice(-100).reverse() });
-  }
+  if (!sb) return NextResponse.json({ error: "supabase not configured" }, { status: 500 });
   const { data: auth } = await sb.auth.getUser();
   if (!auth.user || !isAdminEmail(auth.user.email))
     return NextResponse.json({ error: "forbidden" }, { status: 403 });

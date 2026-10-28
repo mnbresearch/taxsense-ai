@@ -14,6 +14,7 @@ export async function GET() {
   const { data, error } = await sb
     .from("pdf_history")
     .select("id, profile, estimates, regime, total_tax, created_at")
+    .eq("user_id", auth.user.id)
     .order("created_at", { ascending: false })
     .limit(20);
   if (error) return serverError("pdf/history", error);

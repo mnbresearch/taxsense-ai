@@ -20,6 +20,14 @@ export const POST = apiRoute("compute", async (req, _ctx, rid) => {
 
   let inputProfiles: any[] = [];
   if (Array.isArray(body.profiles)) {
+    if (body.profiles.length > 500) {
+      return fail(
+        "invalid_request",
+        `Batch size ${body.profiles.length} exceeds maximum limit of 500 profiles per request. Split into smaller batches or contact Enterprise support.`,
+        rid,
+        422
+      );
+    }
     inputProfiles = body.profiles;
   } else if (typeof body.csv === "string" && body.csv.trim().length > 0) {
     inputProfiles = parseCsvBatch(body.csv);
@@ -29,19 +37,6 @@ export const POST = apiRoute("compute", async (req, _ctx, rid) => {
       "Either `profiles` (array of objects) or `csv` (string) must be provided.",
       rid,
       400
-    );
-  }
-
-  if (inputProfiles.length === 0) {
-    return fail("invalid_request", "Batch contains 0 valid profiles.", rid, 400);
-  }
-
-  if (inputProfiles.length > 500) {
-    return fail(
-      "invalid_request",
-      `Batch size ${inputProfiles.length} exceeds maximum limit of 500 profiles per request. Split into smaller batches or contact Enterprise support.`,
-      rid,
-      422
     );
   }
 

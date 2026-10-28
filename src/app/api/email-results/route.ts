@@ -24,6 +24,11 @@ export async function POST(req: NextRequest) {
   try {
     const parsed = Input.safeParse(await req.json());
     if (!parsed.success) return NextResponse.json({ error: "valid email + profile required" }, { status: 400 });
+    const targetEmail = parsed.data.email.toLowerCase();
+    const perEmail = await rateLimitShared(`emailres-e:${targetEmail}`, 3, 600, { capacity: 3, refillPerMinute: 0.3 });
+    if (!perEmail.allowed) {
+      return NextResponse.json({ error: "A snapshot was sent to this email address recently — please check your inbox or wait a few minutes." }, { status: 429 });
+    }
     const prof = safeParseProfile(parsed.data.profile);
     if (!prof.ok) return NextResponse.json({ error: "invalid profile" }, { status: 400 });
 

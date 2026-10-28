@@ -78,4 +78,16 @@ describe("fieldsToPartialProfile", () => {
     expect(p.salary.grossSalary).toBe(1850000);
     expect(p.deductions.section80C).toBe(150000);
   });
+
+  it("rejects prototype pollution attempts", () => {
+    const maliciousFields = [
+      { path: "__proto__.polluted", label: "hack", value: 1337, evidence: "" },
+      { path: "constructor.prototype.polluted", label: "hack", value: 1337, evidence: "" },
+      { path: "salary.grossSalary", label: "salary", value: 1000000, evidence: "" },
+    ];
+    const p: any = fieldsToPartialProfile(maliciousFields);
+    expect(p.salary.grossSalary).toBe(1000000);
+    expect((({} as any).polluted)).toBeUndefined();
+    expect(p.polluted).toBeUndefined();
+  });
 });

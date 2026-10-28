@@ -16,11 +16,11 @@ export async function GET() {
   const { data: auth } = await sb.auth.getUser();
   if (!auth.user) return NextResponse.json({ error: "sign in required" }, { status: 401 });
   const [profiles, messages, events, pdfs, deletion] = await Promise.all([
-    sb.from("tax_profiles").select("*"),
-    sb.from("intake_messages").select("role, content, created_at"),
-    sb.from("audit_events").select("event, created_at"),
-    sb.from("pdf_history").select("created_at, regime, total_tax, profile, estimates"),
-    sb.from("deletion_requests").select("status, requested_at, purge_after").maybeSingle(),
+    sb.from("tax_profiles").select("*").eq("user_id", auth.user.id),
+    sb.from("intake_messages").select("role, content, created_at").eq("user_id", auth.user.id),
+    sb.from("audit_events").select("event, created_at").eq("user_id", auth.user.id),
+    sb.from("pdf_history").select("created_at, regime, total_tax, profile, estimates").eq("user_id", auth.user.id),
+    sb.from("deletion_requests").select("status, requested_at, purge_after").eq("user_id", auth.user.id).maybeSingle(),
   ]);
   // Server-only tables (no RLS policies): read with the service role, filtered to this user.
   const admin = supabaseAdmin();

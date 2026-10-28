@@ -73,4 +73,22 @@ describe("GST Tax Invoice Generator", () => {
     expect(html).toContain("TaxSense AI");
     expect(html).toContain("Statutory Declarations");
   });
+
+  it("escapes all user-supplied strings preventing HTML injection / XSS", () => {
+    const inv = generateGstInvoice({
+      orderId: "ts_xss_test",
+      amount: 3999,
+      planLabel: "Pro plan <script>alert(1)</script>",
+      customerEmail: "user@test.com",
+      customerName: "John <img src=x onerror=alert(2)> Doe",
+      companyName: "Acme & Co <svg onload=alert(3)>",
+    });
+    const html = renderInvoiceHtml(inv);
+
+    expect(html).not.toContain("<script>alert(1)</script>");
+    expect(html).not.toContain("<img src=x onerror=alert(2)>");
+    expect(html).not.toContain("<svg onload=alert(3)>");
+    expect(html).toContain("&lt;script&gt;alert(1)&lt;/script&gt;");
+    expect(html).toContain("&lt;img src=x onerror=alert(2)&gt;");
+  });
 });

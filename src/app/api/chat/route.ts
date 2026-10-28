@@ -13,6 +13,7 @@ type Tree = { [k: string]: unknown };
 function deepMerge(base: Tree, add: Tree): Tree {
   const out: Tree = { ...base };
   for (const [k, v] of Object.entries(add)) {
+    if (k === "__proto__" || k === "constructor" || k === "prototype") continue;
     out[k] = v && typeof v === "object" && !Array.isArray(v) && out[k] && typeof out[k] === "object"
       ? deepMerge(out[k] as Tree, v as Tree)
       : v;

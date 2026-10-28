@@ -94,4 +94,14 @@ Sneha Roy, 2200000, 1100000, 440000, 300000, Bangalore, 150000, 20000`;
     expect(batch.validRecords).toBe(2);
     expect(batch.results[0].savingsRupees).toBeGreaterThanOrEqual(0);
   });
+
+  it("enforces maxRows boundary (caps CSV parsing at 500 records)", () => {
+    const lines = ["Name, GrossSalary, BasicDA"];
+    for (let i = 1; i <= 600; i++) {
+      lines.push(`Employee ${i}, 1000000, 500000`);
+    }
+    const parsed = parseCsvBatch(lines.join("\n"), 500);
+    expect(parsed.length).toBe(500);
+    expect(parsed[499].name).toBe("Employee 500");
+  });
 });

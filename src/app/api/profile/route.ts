@@ -43,7 +43,12 @@ export async function POST(req: NextRequest) {
   // (UI limits alone are bypassable). Updating an existing label is always fine.
   const ent = await getEntitlementsForEmail(auth.user.email);
   const maxProfiles = ent.features.clientWorkbook ? 500 : ent.features.scenarios + 1;
-  const { data: existing } = await sb.from("tax_profiles").select("label").eq("fy", "FY2025-26").limit(600);
+  const { data: existing } = await sb
+    .from("tax_profiles")
+    .select("label")
+    .eq("user_id", auth.user.id)
+    .eq("fy", "FY2025-26")
+    .limit(600);
   const labels = (existing ?? []).map((r: { label: string }) => r.label);
   if (!labels.includes(label) && labels.length >= maxProfiles) {
     return NextResponse.json(
@@ -82,6 +87,7 @@ export async function GET(req: NextRequest) {
   let q = sb
     .from("tax_profiles")
     .select("profile, computation, intake_state, updated_at, label")
+    .eq("user_id", auth.user.id)
     .eq("fy", "FY2025-26");
   if (label) q = q.eq("label", label.slice(0, 120));
   const { data } = await q.order("updated_at", { ascending: false }).limit(1).maybeSingle();
@@ -102,6 +108,7 @@ export async function DELETE(req: NextRequest) {
   const { data: gone, error } = await sb
     .from("tax_profiles")
     .delete()
+    .eq("user_id", auth.user.id)
     .eq("fy", "FY2025-26")
     .eq("label", label.slice(0, 120))
     .select("id, label, fy");
