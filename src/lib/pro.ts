@@ -140,9 +140,14 @@ export const PRO_TOOLS: ProTool[] = [
     href: "/tools/breakeven", segment: "practitioner", tier: "pro",
   },
   {
-    id: "notices", title: "Notice Helper", icon: "📨",
-    desc: "143(1), 139(9), 143(2), 148A, 245, demand notices — what each means, the clock it starts, and the response checklist.",
+    id: "notices", title: "AI Notice Defense & Scrutiny Studio", icon: "🛡️",
+    desc: "143(1), 139(9), 148A, 142(1), 245 demand notices — jurisdiction check, High Court citations, and formal legal response petition generator.",
     href: "/tools/notices", segment: "practitioner", tier: "pro",
+  },
+  {
+    id: "crypto", title: "Crypto & VDA (115BBH) Tax Shield", icon: "🪙",
+    desc: "Section 115BBH flat 30% tax, strict no-loss-setoff rule, Section 194S 1% TDS reconciliation, and auto-generated ITR Schedule VDA.",
+    href: "/tools/crypto", segment: "practitioner", tier: "free",
   },
   {
     id: "calendar", title: "Deadline Calendar (.ics)", icon: "📅",

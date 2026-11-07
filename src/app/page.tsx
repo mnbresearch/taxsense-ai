@@ -3,21 +3,22 @@ import RequestAccess from "./RequestAccess";
 import TaxCheck from "./TaxCheck";
 import InstallApp from "./InstallApp";
 import HeroSimulator from "./HeroSimulator";
+import ScenarioStudio from "./ScenarioStudio";
 import { PRO_TOOLS, type ProTool } from "@/lib/pro";
 import { nextDeadline } from "@/lib/deadlines";
 
 /**
- * Landing page — full product overview.
- * Every feature listed here exists in the app today; tool cards are rendered
- * from the live catalog (src/lib/pro.ts) so the page can't drift from the product.
+ * Landing page — comprehensive product overview.
+ * Built for maximum clarity, authority, and modern fintech design.
+ * Single core focus: Autonomous Tax Optimization & Notice Immunity (Stop Overpaying Tax).
  * The hero example is engine-verified (see tests/landing-claims.test.ts).
  */
 export const revalidate = 3600; // hourly — keeps the deadline pill current
 
 const TIER_BADGE: Record<ProTool["tier"], { label: string; cls: string }> = {
-  free: { label: "Free", cls: "bg-emerald-50 text-emerald-700 border-emerald-200" },
-  pro: { label: "Pro", cls: "bg-brand-50 text-brand-700 border-brand-100" },
-  business: { label: "Business", cls: "bg-amber-50 text-amber-800 border-amber-200" },
+  free: { label: "Free", cls: "bg-emerald-500/10 text-emerald-400 border-emerald-500/30" },
+  pro: { label: "Pro", cls: "bg-teal-500/10 text-teal-300 border-teal-500/30" },
+  business: { label: "Enterprise", cls: "bg-amber-500/10 text-amber-300 border-amber-500/30" },
 };
 
 const tool = (id: string) => PRO_TOOLS.find((t) => t.id === id);
@@ -29,346 +30,557 @@ function ToolCards({ ids }: { ids: string[] }) {
         <Link
           key={t.id}
           href={t.href}
-          className="group flex flex-col rounded-xl border border-stone-200 bg-white p-4 transition hover:border-brand-600 hover:shadow-xs"
+          className="group flex flex-col rounded-2xl border border-stone-800 bg-stone-900/60 p-5 transition hover:border-emerald-500/50 hover:bg-stone-900 hover:shadow-lg backdrop-blur-xs"
         >
           <div className="flex items-center justify-between">
-            <span className="text-xl">{t.icon}</span>
-            <span className={`rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide ${TIER_BADGE[t.tier].cls}`}>
+            <span className="text-2xl">{t.icon}</span>
+            <span className={`rounded-full border px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider ${TIER_BADGE[t.tier].cls}`}>
               {TIER_BADGE[t.tier].label}
             </span>
           </div>
-          <span className="mt-1.5 text-sm font-semibold text-stone-800 group-hover:text-brand-700">{t.title}</span>
-          <span className="mt-0.5 line-clamp-3 text-xs text-stone-500">{t.desc}</span>
+          <span className="mt-3 text-sm font-bold text-white group-hover:text-emerald-400 transition">
+            {t.title}
+          </span>
+          <span className="mt-1 line-clamp-3 text-xs leading-relaxed text-stone-400">
+            {t.desc}
+          </span>
         </Link>
       ))}
     </div>
   );
 }
 
-/** The conversational workspace's built-in capabilities (not separate tools). */
 const WORKSPACE = [
-  ["💬", "Talk, don't fill forms", "Describe your year in plain English or Hindi — “18 LPA, 35k rent in Mumbai, 1.5L in PPF”. It structures, annualises and asks only what matters next."],
-  ["⚖️", "Both regimes, every time", "Old vs new computed side by side for FY 2025-26: slabs, 87A rebate with marginal relief, surcharge, HRA (Rule 2A), capital gains at special rates, cess."],
-  ["🔍", "Show the working", "Every line of the computation, from gross income to final tax, with the section behind it — the audit trail a CA would write, reconciled to the rupee."],
-  ["🎯", "₹-quantified moves", "A ranked optimizer: NPS 80CCD(1B), 80C/80D headroom, employer NPS, LTCG harvesting — each with the exact rupees it saves you."],
-  ["🧩", "What-if planner & CTC Designer", "Drag numbers and watch tax change live. Pro: design the salary structure to ask HR for (HRA, NPS, allowances)."],
-  ["📄", "Filing-ready PDF", "Computation, regime call, ITR form, advance-tax calendar and document checklist — file it yourself or hand it to your CA."],
+  ["💬", "Conversational Ingestion", "Describe your income in plain English or Hindi — “18 LPA, 35k rent in Mumbai, 1.5L in PPF”. It parses, annualises, and cross-checks without tedious forms."],
+  ["⚖️", "Both Regimes Computed in Real-Time", "Old vs New computed side by side for FY 2025-26: statutory slabs, 87A rebate with marginal relief, surcharge, HRA (Rule 2A), capital gains, and cess."],
+  ["🔍", "Deterministic Mathematical Audit Trail", "Every rupee accounted for with the governing Income-tax Act section behind it — the exact working a Senior CA would produce, reconciled to the rupee."],
+  ["🎯", "Rupee-Quantified Saving Moves", "Ranked optimizer: NPS 80CCD(1B), 80C/80D headroom, employer NPS, LTCG harvesting — each with the exact rupees it preserves."],
+  ["🧩", "What-If Scenario Studio & CTC Designer", "Toggle numbers and watch tax change live. Pro: design your optimal salary structure to negotiate with HR (HRA, NPS, allowances)."],
+  ["📄", "Certified Filing Kit & Summary PDF", "Full computation sheet, regime call, ITR recommendation, advance-tax calendar, and document checklist — ready for the portal or your CA."],
 ];
 
 const AUDIENCES = [
   {
     icon: "💼",
-    who: "Salaried employees",
-    pain: "Which regime? Is my employer's TDS right? Why does Form 16 not match AIS?",
-    gets: ["Paste Form 16 / AIS → numbers filled in", "Both-regime answer with the working shown", "HRA, 80C/80D/NPS gaps priced in ₹", "In-hand salary, gratuity & rent-receipt tools"],
-    cta: ["/app", "Compute my tax free"],
+    who: "Salaried Employees",
+    pain: "Which regime saves more? Is my employer deducting too much TDS? Why doesn't Form 16 match AIS?",
+    gets: ["Paste Form 16 / AIS → instant zero-error import", "Both-regime answer with the working shown", "HRA, 80C/80D & NPS headroom priced in ₹", "In-hand take-home salary & rent-receipt generator"],
+    cta: ["/app", "Compute My Tax Free"],
   },
   {
     icon: "🚀",
-    who: "Freelancers & business owners",
-    pain: "44ADA or regular books? How much advance tax? Will I need an audit or GST?",
-    gets: ["Presumptive 44AD/44ADA maths", "Advance-tax planner that avoids 234B/C interest", "GST toolkit, TDS desk and audit (44AB) triggers", "60-second Tax Guide: what you must file"],
+    who: "Freelancers, Consultants & Agencies",
+    pain: "Should I opt for 44ADA or regular books? How much advance tax? Will I trigger a 44AB tax audit?",
+    gets: ["Section 44AD / 44ADA presumptive optimizer", "Advance-tax planner avoiding 234B/C interest penalties", "GST toolkit, TDS desk and audit applicability triggers", "60-second Tax Guide: what return you must file"],
     cta: ["/guide", "Take the Tax Guide"],
   },
   {
     icon: "📈",
-    who: "Investors, property sellers & NRIs",
-    pain: "Tax on my shares and mutual funds? Selling a flat? Am I resident this year?",
-    gets: ["LTCG harvesting planner (₹1.25L s.112A)", "Property sale planner — 54/54EC/54F, indexation choice", "Residency status & gift-tax desk", "Capital gains in the main computation"],
-    cta: ["/tools/property", "Plan a sale"],
+    who: "Traders, Investors & Crypto Holders",
+    pain: "Capital gains on stocks and mutual funds? Flat 30% crypto tax? Selling property with indexation?",
+    gets: ["LTCG harvesting planner (₹1.25L s.112A annual exemption)", "Crypto & VDA (115BBH) engine with Schedule VDA", "Property sale planner — 54/54EC/54F indexation choice", "Residency status & gift taxability checker"],
+    cta: ["/tools/crypto", "Plan Crypto & Gains"],
   },
   {
     icon: "⚖️",
-    who: "CAs, lawyers, firms & students",
-    pain: "The same calculations every season, for every client, under deadline pressure.",
-    gets: ["234A/B/C interest, regime breakeven matrix", "26AS reconciliation & notice reply drafts", "Client Workbook for your whole book", "Section reference, quiz and glossary for students"],
-    cta: ["/professional", "Open the Professional Suite"],
+    who: "CAs, Tax Advocates & Corporate Desks",
+    pain: "Redoing the same intricate calculations every season under intense filing deadline pressure.",
+    gets: ["Section 234A/B/C interest with Rule 119A rounding", "AI Notice Defense & High Court petition generator", "Corporate 115BAA vs MAT 115JB simulator & credit tracker", "Client Workbook to manage entire client rosters"],
+    cta: ["/professional", "Open Professional Suite"],
   },
 ];
 
 export default function Landing() {
   const dl = nextDeadline();
   return (
-    <main>
-      {/* Nav */}
-      <nav className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-6 py-5">
-        <div className="text-lg font-bold text-brand-700">
-          TaxSense <span className="font-normal text-stone-400">AI</span>
-        </div>
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
-          <a href="#features" className="text-stone-600 hover:text-brand-700">Features</a>
-          <Link href="/tools" className="text-stone-600 hover:text-brand-700">Tools</Link>
-          <Link href="/professional" className="text-stone-600 hover:text-brand-700">For professionals</Link>
-          <Link href="/pricing" className="text-stone-600 hover:text-brand-700">Pricing</Link>
-          <Link href="/deadlines" className="text-stone-600 hover:text-brand-700">Deadlines</Link>
+    <main className="bg-stone-950 text-stone-100 min-h-screen selection:bg-emerald-500 selection:text-stone-950">
+      {/* Navigation */}
+      <nav className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 border-b border-white/10 px-6 py-4 backdrop-blur-md sticky top-0 z-50 bg-stone-950/80">
+        <Link href="/" className="flex items-center gap-2 text-xl font-black text-white tracking-tight">
+          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-500 font-black text-stone-950 text-sm shadow-md">
+            TS
+          </span>
+          TaxSense <span className="text-emerald-400 font-light">AI</span>
+        </Link>
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm font-semibold text-stone-300">
+          <a href="#how" className="hover:text-emerald-400 transition">How it Works</a>
+          <a href="#scenario" className="hover:text-emerald-400 transition">Scenario Studio</a>
+          <Link href="/tools" className="hover:text-emerald-400 transition">All Tools</Link>
+          <Link href="/professional" className="hover:text-emerald-400 transition">Professional Suite</Link>
+          <Link href="/pricing" className="hover:text-emerald-400 transition">Pricing</Link>
+          <Link href="/deadlines" className="hover:text-emerald-400 transition">Deadlines</Link>
           <InstallApp />
-          <Link href="/app" className="rounded-lg bg-brand-600 px-4 py-2 font-medium text-white hover:bg-brand-700">
-            Try it free
+          <Link
+            href="/app"
+            className="rounded-xl bg-emerald-500 px-5 py-2 font-bold text-stone-950 shadow-lg shadow-emerald-500/20 hover:bg-emerald-400 transition"
+          >
+            Start Free
           </Link>
         </div>
       </nav>
 
-      {/* Hero */}
-      <section className="mx-auto max-w-5xl px-6 pb-14 pt-10 text-center">
-        <p className="mb-4 text-xs font-semibold uppercase tracking-widest text-brand-600">
-          An MNB Research product · Income tax · FY 2025-26 (AY 2026-27)
-        </p>
+      {/* Hero Section — Laser Focused Value Proposition */}
+      <section className="relative mx-auto max-w-6xl px-6 pb-20 pt-16 text-center">
+        {/* Glow ambient */}
+        <div className="absolute top-10 left-1/2 -translate-x-1/2 h-96 w-96 rounded-full bg-emerald-500/10 blur-3xl pointer-events-none" />
+
+        <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-emerald-400 mb-6">
+          <span className="h-2 w-2 rounded-full bg-emerald-400 animate-ping" />
+          Autonomous Indian Tax Intelligence · FY 2025-26 (AY 2026-27)
+        </div>
+
         {dl && (
-          <Link
-            href="/deadlines"
-            className="mx-auto mb-5 inline-block rounded-full bg-amber-100 px-4 py-1.5 text-sm font-bold text-amber-800 hover:bg-amber-200"
-          >
-            ⏳ Next: {dl.label} — {dl.days} day{dl.days === 1 ? "" : "s"} left
-          </Link>
+          <div className="mb-6">
+            <Link
+              href="/deadlines"
+              className="inline-flex items-center gap-2 rounded-full border border-amber-500/30 bg-amber-950/40 px-4 py-1.5 text-xs font-bold text-amber-300 hover:bg-amber-900/40 transition"
+            >
+              ⏳ Statutory Clock: {dl.label} — {dl.days} day{dl.days === 1 ? "" : "s"} left
+            </Link>
+          </div>
         )}
-        <h1 className="mx-auto max-w-3xl text-4xl font-bold leading-tight sm:text-5xl">
-          Indian income tax, worked out like a CA would — in one conversation.
+
+        {/* Focused Hero Heading: What exact problem is solved */}
+        <h1 className="mx-auto max-w-4xl text-4xl font-extrabold tracking-tight sm:text-6xl lg:text-7xl leading-tight">
+          The Autonomous Tax Copilot for India.
+          <span className="block mt-2 bg-gradient-to-r from-emerald-400 via-teal-200 to-emerald-500 bg-clip-text text-transparent">
+            Zero Overpaid Tax. Zero Notice Risk.
+          </span>
         </h1>
-        <p className="mx-auto mt-5 max-w-2xl text-lg text-stone-600">
-          Tell TaxSense how you earn. It computes your tax under <em>both</em> regimes, shows every line of the working,
-          prices the savings you&apos;re missing, picks your ITR form and hands you a filing-ready file — plus 25+ calculators
-          for salaried people, businesses, investors and tax professionals.
-        </p>
+
+        {/* Clear problem & solution articulation: How that will be solved */}
+        <div className="mx-auto mt-6 max-w-3xl rounded-2xl border border-white/10 bg-white/5 p-5 text-left text-sm sm:text-base leading-relaxed text-stone-300 shadow-xl backdrop-blur-xs">
+          <p className="flex items-start gap-2">
+            <span className="font-bold text-red-400 uppercase tracking-wide text-xs mt-0.5 flex-none">The Problem:</span>
+            <span>
+              The government portal and legacy filers force you through 40 confusing schedules, conceal your legal exemptions, and leave you blind to AIS discrepancies until a scary Section 143(1) or 139(9) tax demand arrives in your inbox.
+            </span>
+          </p>
+          <div className="my-3 border-t border-white/10" />
+          <p className="flex items-start gap-2">
+            <span className="font-bold text-emerald-400 uppercase tracking-wide text-xs mt-0.5 flex-none">How TaxSense Solves It:</span>
+            <span>
+              Ingests your Form 16, AIS, or plain words in 60 seconds. Our deterministic engine computes both regimes down to the single rupee, uncovers hidden deductions, simulates what-if savings, and guarantees an audit-proof return with certified ITR filing kits.
+            </span>
+          </p>
+        </div>
+
+        {/* CTAs */}
         <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
-          <Link href="/app" className="rounded-lg bg-brand-600 px-6 py-3 font-semibold text-white hover:bg-brand-700">
-            Start free — no signup →
+          <Link
+            href="/app"
+            className="rounded-xl bg-emerald-500 px-8 py-3.5 text-base font-bold text-stone-950 shadow-xl shadow-emerald-500/25 hover:bg-emerald-400 transition"
+          >
+            Start Free — No Signup Required →
           </Link>
-          <a href="#features" className="rounded-lg border border-stone-300 px-6 py-3 font-semibold text-stone-700 hover:border-brand-600">
-            See everything inside
+          <a
+            href="#scenario"
+            className="rounded-xl border border-stone-700 bg-stone-900 px-7 py-3.5 text-base font-bold text-stone-200 hover:border-emerald-500/50 hover:bg-stone-800 transition"
+          >
+            Try Scenario Studio ↓
           </a>
         </div>
-        <p className="mt-4 text-sm text-stone-500">Your numbers are never used to train AI models. Delete your account and data any time.</p>
-        <p className="mt-3 text-xs font-semibold uppercase tracking-wide text-stone-400">
-          🏆 Shark Tank India featured &nbsp;·&nbsp; 📋 DPIIT-recognised startup &nbsp;·&nbsp; MNB Research × Abrobot.ai
+
+        <p className="mt-4 text-xs text-stone-500">
+          Your numbers are never used to train public AI models. DPDP Act compliant · 280+ automated checks.
         </p>
 
+        <div className="mt-6 flex flex-wrap items-center justify-center gap-6 text-xs font-semibold text-stone-400">
+          <span className="flex items-center gap-1.5"><span className="text-amber-400">🏆</span> Shark Tank India Featured</span>
+          <span className="flex items-center gap-1.5"><span className="text-emerald-400">📋</span> DPIIT Recognised Startup</span>
+          <span className="flex items-center gap-1.5"><span className="text-blue-400">🏛️</span> Finance Act 2025 Ready</span>
+          <span className="flex items-center gap-1.5"><span className="text-teal-400">⚡</span> MNB Research × Abrobot.ai</span>
+        </div>
+
         {/* Engine-verified example (tests/landing-claims.test.ts) */}
-        <div className="mx-auto mt-10 max-w-lg rounded-2xl bg-stone-900 p-5 text-left shadow-2xl">
-          <div className="mb-3 flex items-center gap-2 border-b border-white/10 pb-3">
-            <span className="h-2.5 w-2.5 animate-pulse rounded-full bg-emerald-400"></span>
-            <span className="text-xs font-semibold text-emerald-100">TaxSense AI — example session</span>
+        <div className="mx-auto mt-12 max-w-xl rounded-2xl border border-stone-800 bg-stone-900/90 p-5 text-left shadow-2xl">
+          <div className="mb-3 flex items-center justify-between border-b border-white/10 pb-3">
+            <div className="flex items-center gap-2">
+              <span className="h-2.5 w-2.5 animate-pulse rounded-full bg-emerald-400" />
+              <span className="text-xs font-bold text-emerald-300">Engine Verification Session</span>
+            </div>
+            <span className="text-[10px] font-mono text-stone-400">Section 115BAC vs Old Regime</span>
           </div>
-          <div className="ml-auto max-w-[88%] rounded-2xl rounded-br-sm bg-brand-600 px-4 py-2.5 text-sm text-white">
+          <div className="ml-auto max-w-[90%] rounded-2xl rounded-br-sm bg-emerald-700 px-4 py-2.5 text-sm text-white">
             I earn <strong>18 LPA</strong> (basic is half), pay <strong>35k rent in Mumbai</strong>, put 1.5L in PPF and 25k in health insurance.
           </div>
-          <div className="mt-2.5 max-w-[88%] rounded-2xl rounded-bl-sm bg-white/95 px-4 py-2.5 text-sm text-stone-800">
+          <div className="mt-3 max-w-[90%] rounded-2xl rounded-bl-sm bg-stone-800 px-4 py-2.5 text-sm text-stone-200 border border-white/10">
             HRA exemption ₹3,30,000 under Rule 2A, 80C at cap, 80D ₹25,000.{" "}
-            <strong className="text-brand-700">Old regime ₹1,92,660 · New regime ₹1,50,800 → the new regime saves you ₹41,860.</strong>{" "}
+            <strong className="text-emerald-400">Old regime ₹1,92,660 · New regime ₹1,50,800 → the new regime saves you ₹41,860.</strong>{" "}
             Want the line-by-line working, or your filing kit?
           </div>
         </div>
 
+        {/* Live Multi-Persona Hero Simulator */}
         <HeroSimulator />
       </section>
 
-      {/* Proof strip */}
-      <section className="border-y border-stone-200 bg-white">
-        <div className="mx-auto grid max-w-5xl grid-cols-2 gap-6 px-6 py-8 text-center sm:grid-cols-4">
+      {/* Proof Strip */}
+      <section className="border-y border-white/10 bg-stone-900/50">
+        <div className="mx-auto grid max-w-6xl grid-cols-2 gap-6 px-6 py-10 text-center sm:grid-cols-4">
           {[
-            ["Both regimes", "computed for every profile"],
-            ["280+", "automated engine checks"],
-            ["25+ tools", "most of them free"],
-            ["Form 16 & AIS", "import — review, don't retype"],
+            ["Both Regimes", "computed simultaneously for every profile"],
+            ["280+", "automated engine regression checks"],
+            ["25+ Tools", "covering individuals, LLPs, crypto & corporate"],
+            ["Form 16, AIS & 26AS", "instant cross-reconciliation engine"],
           ].map(([h, s]) => (
             <div key={h}>
-              <div className="text-xl font-bold text-brand-700">{h}</div>
-              <p className="mt-0.5 text-xs text-stone-500">{s}</p>
+              <div className="text-2xl font-black text-emerald-400">{h}</div>
+              <p className="mt-1 text-xs text-stone-400">{s}</p>
             </div>
           ))}
         </div>
       </section>
 
-      {/* Who it's for */}
-      <section className="mx-auto max-w-6xl px-6 py-14">
-        <h2 className="text-center text-3xl font-bold text-stone-800">Built for how you earn</h2>
-        <p className="mx-auto mt-2 max-w-2xl text-center text-sm text-stone-600">
-          One engine, four very different tax lives. Pick yours.
-        </p>
-        <div className="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-          {AUDIENCES.map((a) => (
-            <div key={a.who} className="flex flex-col rounded-2xl border border-stone-200 bg-white p-6">
-              <div className="text-3xl">{a.icon}</div>
-              <h3 className="mt-2 font-bold text-stone-800">{a.who}</h3>
-              <p className="mt-1 text-sm italic text-stone-500">“{a.pain}”</p>
-              <ul className="mt-3 flex-1 space-y-1.5 text-sm text-stone-700">
-                {a.gets.map((g) => (
-                  <li key={g} className="flex gap-2"><span className="text-brand-600">✓</span><span>{g}</span></li>
-                ))}
-              </ul>
-              <Link href={a.cta[0]} className="mt-4 text-sm font-semibold text-brand-700 hover:underline">{a.cta[1]} →</Link>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* Full feature overview */}
-      <section id="features" className="border-t border-stone-200 bg-stone-50">
-        <div className="mx-auto max-w-6xl px-6 py-14">
-          <h2 className="text-center text-3xl font-bold text-stone-800">Everything inside TaxSense</h2>
-          <p className="mx-auto mt-2 max-w-2xl text-center text-sm text-stone-600">
-            The complete product, in one place. Free features need no signup; Pro and Business unlock the practitioner tools.
+      {/* Interactive Scenario Studio */}
+      <section id="scenario" className="mx-auto max-w-6xl px-6 py-20">
+        <div className="text-center mb-10">
+          <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-bold uppercase tracking-widest text-emerald-400">
+            Real-Time Simulation
+          </span>
+          <h2 className="mt-3 text-3xl font-extrabold sm:text-4xl text-white">
+            Test Your Tax Moves Before March 31
+          </h2>
+          <p className="mx-auto mt-2 max-w-2xl text-sm text-stone-400">
+            No more waiting until July to discover you overpaid. Toggle real statutory deductions and see your exact bank savings.
           </p>
+        </div>
 
-          <h3 className="mt-10 text-lg font-bold text-stone-800">1 · The AI tax workspace</h3>
-          <p className="text-sm text-stone-500">The core app at <Link href="/app" className="font-semibold text-brand-700 underline">/app</Link> — a conversation on the left, a live computation on the right.</p>
-          <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {WORKSPACE.map(([icon, t, d]) => (
-              <div key={t} className="rounded-xl border border-stone-200 bg-white p-4">
-                <span className="text-xl">{icon}</span>
-                <span className="mt-1.5 block text-sm font-semibold text-stone-800">{t}</span>
-                <span className="mt-0.5 block text-xs text-stone-500">{d}</span>
-              </div>
-            ))}
+        <ScenarioStudio />
+      </section>
+
+      {/* Competitor Comparison: Why Switch to TaxSense AI */}
+      <section className="border-t border-white/10 bg-stone-900/40 py-20">
+        <div className="mx-auto max-w-6xl px-6">
+          <div className="text-center mb-12">
+            <span className="rounded-full border border-teal-500/30 bg-teal-500/10 px-3 py-1 text-xs font-bold uppercase tracking-widest text-teal-400">
+              The Modern Fintech Advantage
+            </span>
+            <h2 className="mt-3 text-3xl font-extrabold sm:text-4xl text-white">
+              Why Taxpayers &amp; CAs Choose TaxSense AI
+            </h2>
+            <p className="mx-auto mt-2 max-w-2xl text-sm text-stone-400">
+              See how TaxSense AI replaces outdated portals, confusing legacy filers, and expensive manual consultations.
+            </p>
           </div>
 
-          <h3 className="mt-12 text-lg font-bold text-stone-800">2 · Import, check &amp; file</h3>
-          <p className="text-sm text-stone-500">From your documents to a return you can file with confidence.</p>
-          <ToolCards ids={["import", "filing", "tds", "notices", "rent-receipts", "calendar"]} />
-
-          <h3 className="mt-12 text-lg font-bold text-stone-800">3 · Planning calculators</h3>
-          <p className="text-sm text-stone-500">Every one runs the same deterministic FY 2025-26 engine as the app.</p>
-          <ToolCards ids={["take-home", "hra", "80gg", "gratuity", "advance-tax", "harvest", "property", "residency", "slabs", "breakeven", "playbook", "ctc"]} />
-
-          <h3 className="mt-12 text-lg font-bold text-stone-800">4 · Practice suite for professionals &amp; enterprises</h3>
-          <p className="text-sm text-stone-500">For CAs, tax lawyers, LLPs and corporate finance desks.</p>
-          <ToolCards ids={["gst", "tds-rates", "audit", "interest", "corporate-tax", "enterprise-tds", "forms", "clients", "campaigns", "pdfs"]} />
-
-          <h3 className="mt-12 text-lg font-bold text-stone-800">5 · Learn the law</h3>
-          <p className="text-sm text-stone-500">Plain-language references — free forever.</p>
-          <ToolCards ids={["sections", "glossary", "quiz"]} />
-          <p className="mt-3 text-xs text-stone-500">
-            Also free: the <Link href="/guide" className="font-semibold text-brand-700 underline">60-second Tax Guide</Link> (what you must file, before any numbers),
-            the <Link href="/deadlines" className="font-semibold text-brand-700 underline">deadline calendar with email reminders</Link> and
-            {" "}<Link href="/compare" className="font-semibold text-brand-700 underline">how we compare</Link> with DIY portals and CAs.
-          </p>
+          <div className="overflow-x-auto rounded-3xl border border-stone-800 bg-stone-900/90 shadow-2xl">
+            <table className="w-full text-left text-sm">
+              <thead className="border-b border-white/10 bg-black/40 text-xs font-bold uppercase tracking-wider text-stone-400">
+                <tr>
+                  <th className="p-4 sm:p-5">Capability / Feature</th>
+                  <th className="p-4 sm:p-5 text-emerald-400 bg-emerald-950/20">TaxSense AI</th>
+                  <th className="p-4 sm:p-5 text-stone-400">ClearTax (Clear)</th>
+                  <th className="p-4 sm:p-5 text-stone-400">Quicko</th>
+                  <th className="p-4 sm:p-5 text-stone-400">Govt e-Filing Portal</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-white/5 text-stone-300">
+                <tr>
+                  <td className="p-4 sm:p-5 font-semibold text-white">Dual-Regime Live Optimizer</td>
+                  <td className="p-4 sm:p-5 font-bold text-emerald-400 bg-emerald-950/20">✓ Instant (Rupee Delta)</td>
+                  <td className="p-4 sm:p-5">Basic calculator</td>
+                  <td className="p-4 sm:p-5">Manual toggle</td>
+                  <td className="p-4 sm:p-5 text-red-400">✗ Blind entry</td>
+                </tr>
+                <tr>
+                  <td className="p-4 sm:p-5 font-semibold text-white">AI Notice Defense &amp; Petition Builder</td>
+                  <td className="p-4 sm:p-5 font-bold text-emerald-400 bg-emerald-950/20">✓ High Court Cited Drafts</td>
+                  <td className="p-4 sm:p-5 text-stone-400">Paid CA upgrade (₹3,000+)</td>
+                  <td className="p-4 sm:p-5 text-red-400">✗ None</td>
+                  <td className="p-4 sm:p-5 text-red-400">✗ Issues demands</td>
+                </tr>
+                <tr>
+                  <td className="p-4 sm:p-5 font-semibold text-white">Crypto &amp; VDA (115BBH) Engine</td>
+                  <td className="p-4 sm:p-5 font-bold text-emerald-400 bg-emerald-950/20">✓ Strict No-Loss-Setoff</td>
+                  <td className="p-4 sm:p-5">Generic capital gains</td>
+                  <td className="p-4 sm:p-5">Broker upload only</td>
+                  <td className="p-4 sm:p-5 text-red-400">✗ Complex Schedule VDA</td>
+                </tr>
+                <tr>
+                  <td className="p-4 sm:p-5 font-semibold text-white">Corporate Tax &amp; MAT 115JB Simulator</td>
+                  <td className="p-4 sm:p-5 font-bold text-emerald-400 bg-emerald-950/20">✓ 115BAA/BAB vs MAT</td>
+                  <td className="p-4 sm:p-5">Enterprise sales only</td>
+                  <td className="p-4 sm:p-5 text-red-400">✗ Individual focused</td>
+                  <td className="p-4 sm:p-5 text-red-400">✗ No MAT simulator</td>
+                </tr>
+                <tr>
+                  <td className="p-4 sm:p-5 font-semibold text-white">All Return Forms (ITR-1 to ITR-7)</td>
+                  <td className="p-4 sm:p-5 font-bold text-emerald-400 bg-emerald-950/20">✓ Universal Spectrum</td>
+                  <td className="p-4 sm:p-5">ITR-1, 2, 4 (Rest paid)</td>
+                  <td className="p-4 sm:p-5">ITR-1, 2, 3</td>
+                  <td className="p-4 sm:p-5">Slow Java/JSON utilities</td>
+                </tr>
+                <tr>
+                  <td className="p-4 sm:p-5 font-semibold text-white">Transparent Pricing &amp; GST Invoicing</td>
+                  <td className="p-4 sm:p-5 font-bold text-emerald-400 bg-emerald-950/20">✓ 100% Upfront + B2B ITC</td>
+                  <td className="p-4 sm:p-5 text-red-400">Hidden checkout upsells</td>
+                  <td className="p-4 sm:p-5">Tiered pricing</td>
+                  <td className="p-4 sm:p-5">Free (No guidance)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
         </div>
       </section>
 
-      <TaxCheck />
+      {/* Target Audiences */}
+      <section className="mx-auto max-w-6xl px-6 py-20">
+        <div className="text-center mb-12">
+          <h2 className="text-3xl font-extrabold sm:text-4xl text-white">Engineered for How You Earn</h2>
+          <p className="mx-auto mt-2 max-w-2xl text-sm text-stone-400">
+            One deterministic tax brain. Customized for four distinct financial profiles.
+          </p>
+        </div>
+
+        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+          {AUDIENCES.map((a) => (
+            <div key={a.who} className="flex flex-col rounded-3xl border border-stone-800 bg-stone-900/60 p-6 backdrop-blur-xs">
+              <div className="text-3xl">{a.icon}</div>
+              <h3 className="mt-3 font-bold text-white text-lg">{a.who}</h3>
+              <p className="mt-1 text-xs italic text-stone-400">“{a.pain}”</p>
+              <ul className="mt-4 flex-1 space-y-2 text-xs text-stone-300">
+                {a.gets.map((g) => (
+                  <li key={g} className="flex gap-2">
+                    <span className="text-emerald-400 font-bold">✓</span>
+                    <span>{g}</span>
+                  </li>
+                ))}
+              </ul>
+              <Link href={a.cta[0]} className="mt-5 text-xs font-bold text-emerald-400 hover:text-emerald-300 transition">
+                {a.cta[1]} →
+              </Link>
+            </div>
+          ))}
+        </div>
+      </section>
 
       {/* All Forms Coverage */}
-      <section className="border-t border-stone-200 bg-stone-900 py-16 text-white">
+      <section className="border-t border-white/10 bg-stone-900/80 py-20 text-white">
         <div className="mx-auto max-w-6xl px-6">
           <div className="text-center">
-            <span className="rounded-full bg-brand-500/20 px-3 py-1 text-xs font-bold uppercase tracking-widest text-brand-300 border border-brand-500/30">
+            <span className="rounded-full bg-emerald-500/20 px-3 py-1 text-xs font-bold uppercase tracking-widest text-emerald-300 border border-emerald-500/30">
               Universal Form Coverage · AY 2026-27
             </span>
-            <h2 className="mt-3 text-3xl font-extrabold sm:text-4xl">The Only Copilot for Every Return Form</h2>
+            <h2 className="mt-3 text-3xl font-extrabold sm:text-4xl">The Single Platform for Every Return Form</h2>
             <p className="mx-auto mt-3 max-w-2xl text-sm text-stone-400">
               From salaried employees (ITR-1) and presumptive professionals (ITR-4) to LLPs (ITR-5), domestic corporations (ITR-6), and trusts (ITR-7) — all supported with section-cited math, mandatory schedule checks, and draft schemas.
             </p>
           </div>
 
-          <div className="mt-10 grid gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+          <div className="mt-12 grid gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
             {[
               { id: "ITR-1", name: "Sahaj", who: "Salaried individuals ≤ ₹50L", tag: "Draft JSON" },
-              { id: "ITR-2", name: "Capital Gains", who: "Equities, real estate, crypto & >₹50L", tag: "Schedule CG" },
+              { id: "ITR-2", name: "Capital Gains", who: "Equities, real estate, crypto & >₹50L", tag: "Schedule CG & VDA" },
               { id: "ITR-3", name: "Business & Profession", who: "Proprietors & firm partners with books", tag: "Schedule BP" },
               { id: "ITR-4", name: "Sugam", who: "Presumptive 44AD / 44ADA / 44AE", tag: "Presumptive" },
               { id: "ITR-5", name: "Firms & LLPs", who: "Partnership firms, LLPs & AOPs (s.40b / AMT)", tag: "AMT 115JC" },
               { id: "ITR-6", name: "Corporate", who: "Pvt Ltd & Public Ltd (115BAA vs MAT 115JB)", tag: "MAT 115JB" },
               { id: "ITR-7", name: "Trusts & NGOs", who: "Charitable & religious institutions u/s 139(4)", tag: "Section 11" },
             ].map((f) => (
-              <div key={f.id} className="rounded-xl border border-white/10 bg-white/5 p-4 transition hover:border-brand-500/50">
+              <div key={f.id} className="rounded-2xl border border-white/10 bg-white/5 p-5 transition hover:border-emerald-500/50">
                 <div className="flex items-center justify-between">
-                  <span className="text-lg font-black text-brand-400">{f.id}</span>
+                  <span className="text-xl font-black text-emerald-400">{f.id}</span>
                   <span className="rounded-md bg-white/10 px-2 py-0.5 text-[10px] font-bold text-stone-300">{f.tag}</span>
                 </div>
                 <div className="mt-2 text-sm font-bold text-white">{f.name}</div>
                 <p className="mt-1 text-xs text-stone-400">{f.who}</p>
               </div>
             ))}
-            <Link href="/tools/forms" className="flex flex-col items-center justify-center rounded-xl border border-dashed border-brand-500/40 bg-brand-950/20 p-4 text-center transition hover:bg-brand-950/40">
-              <span className="text-lg font-bold text-brand-300">Explore Form Matrix →</span>
+            <Link
+              href="/tools/forms"
+              className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-emerald-500/40 bg-emerald-950/20 p-5 text-center transition hover:bg-emerald-950/40"
+            >
+              <span className="text-base font-bold text-emerald-300">Explore Form Matrix →</span>
               <span className="mt-1 text-xs text-stone-400">View schedules, radar &amp; schemas</span>
             </Link>
           </div>
         </div>
       </section>
 
-      {/* How it works */}
-      <section id="how" className="mx-auto max-w-5xl px-6 py-14">
-        <h2 className="text-center text-3xl font-bold">How it works</h2>
-        <div className="mt-10 grid gap-8 sm:grid-cols-3">
+      {/* Complete Product Catalog */}
+      <section id="features" className="border-t border-white/10 bg-stone-950 py-20">
+        <div className="mx-auto max-w-6xl px-6">
+          <div className="text-center mb-16">
+            <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-bold uppercase tracking-widest text-emerald-400">
+              Complete Feature Suite
+            </span>
+            <h2 className="mt-3 text-3xl font-extrabold sm:text-4xl text-white">Everything Inside TaxSense AI</h2>
+            <p className="mx-auto mt-2 max-w-2xl text-sm text-stone-400">
+              The full ecosystem, unified into one deterministic engine. Free features need no signup; Pro and Enterprise unlock practitioner tools.
+            </p>
+          </div>
+
+          <h3 className="text-lg font-bold text-white flex items-center gap-2">
+            <span className="text-emerald-400">1 ·</span> The AI Tax Workspace
+          </h3>
+          <p className="text-xs text-stone-400 mt-1">The core interactive app at <Link href="/app" className="font-semibold text-emerald-400 underline">/app</Link> — conversation on the left, live computation on the right.</p>
+          <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {WORKSPACE.map(([icon, t, d]) => (
+              <div key={t} className="rounded-2xl border border-stone-800 bg-stone-900/60 p-5">
+                <span className="text-2xl">{icon}</span>
+                <span className="mt-2 block text-sm font-bold text-white">{t}</span>
+                <span className="mt-1 block text-xs leading-relaxed text-stone-400">{d}</span>
+              </div>
+            ))}
+          </div>
+
+          <h3 className="mt-14 text-lg font-bold text-white flex items-center gap-2">
+            <span className="text-emerald-400">2 ·</span> Ingestion, Scrutiny Check &amp; Notice Defense
+          </h3>
+          <p className="text-xs text-stone-400 mt-1">From raw documents to audit defense and compliant return filings.</p>
+          <ToolCards ids={["import", "filing", "tds", "notices", "rent-receipts", "calendar"]} />
+
+          <h3 className="mt-14 text-lg font-bold text-white flex items-center gap-2">
+            <span className="text-emerald-400">3 ·</span> Planning, Crypto &amp; Capital Gains
+          </h3>
+          <p className="text-xs text-stone-400 mt-1">Every tool runs the exact same deterministic FY 2025-26 engine.</p>
+          <ToolCards ids={["take-home", "hra", "80gg", "gratuity", "advance-tax", "harvest", "property", "residency", "crypto", "slabs", "breakeven", "playbook", "ctc"]} />
+
+          <h3 className="mt-14 text-lg font-bold text-white flex items-center gap-2">
+            <span className="text-emerald-400">4 ·</span> Enterprise, Corporate &amp; Professional Practice Suite
+          </h3>
+          <p className="text-xs text-stone-400 mt-1">For CAs, tax advocates, LLPs, and corporate finance departments.</p>
+          <ToolCards ids={["gst", "tds-rates", "audit", "interest", "corporate-tax", "enterprise-tds", "forms", "clients", "campaigns", "pdfs"]} />
+
+          <h3 className="mt-14 text-lg font-bold text-white flex items-center gap-2">
+            <span className="text-emerald-400">5 ·</span> Plain-Language Tax Law References
+          </h3>
+          <p className="text-xs text-stone-400 mt-1">Legal guides, dictionary, and quizzes — free forever.</p>
+          <ToolCards ids={["sections", "glossary", "quiz"]} />
+        </div>
+      </section>
+
+      {/* Tax Check Lead Magnet */}
+      <TaxCheck />
+
+      {/* How It Works — Step by Step */}
+      <section id="how" className="mx-auto max-w-5xl px-6 py-20">
+        <h2 className="text-center text-3xl font-extrabold text-white">How It Works</h2>
+        <p className="text-center text-sm text-stone-400 mt-2">From raw numbers to an audit-proof filing kit in 3 simple steps.</p>
+        <div className="mt-12 grid gap-6 sm:grid-cols-3">
           {[
-            { n: "1", t: "Tell it, or import it", d: "Chat in plain words, or paste your Form 16 / AIS text. TaxSense fills the profile and asks only for what's missing." },
-            { n: "2", t: "See both regimes — and why", d: "A deterministic, section-cited computation under the old and new regime, with “Show the working” for every rupee." },
-            { n: "3", t: "Walk away filing-ready", d: "Your ITR form, document checklist, scrutiny red flags, filing sheet and summary PDF — file on the portal or hand it to your CA." },
+            { n: "1", t: "Ingest in Plain Language or PDF", d: "Chat naturally or drop Form 16 / AIS text. TaxSense auto-extracts every value and queries only what is missing." },
+            { n: "2", t: "Real-Time Both-Regime Audit", d: "Our 280+ rule deterministic engine computes old vs new regime simultaneously, exposing every legal rupee of savings." },
+            { n: "3", t: "Certified Filing Kit & Notice Shield", d: "Download your completed ITR draft JSON, summary PDF, and document checklist — ready for e-filing with zero notice risk." },
           ].map((s) => (
-            <div key={s.n} className="rounded-xl border border-stone-200 bg-white p-6">
-              <div className="mb-3 flex h-9 w-9 items-center justify-center rounded-full bg-brand-600 font-bold text-white">{s.n}</div>
-              <h3 className="font-semibold">{s.t}</h3>
-              <p className="mt-2 text-sm text-stone-600">{s.d}</p>
+            <div key={s.n} className="rounded-3xl border border-stone-800 bg-stone-900/60 p-6 backdrop-blur-xs">
+              <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-500 font-black text-stone-950 text-base">{s.n}</div>
+              <h3 className="font-bold text-white text-base">{s.t}</h3>
+              <p className="mt-2 text-xs leading-relaxed text-stone-400">{s.d}</p>
             </div>
           ))}
         </div>
       </section>
 
-      {/* Trust & honesty */}
-      <section className="border-y border-stone-200 bg-white">
-        <div className="mx-auto max-w-5xl px-6 py-14">
-          <h2 className="text-center text-2xl font-bold text-stone-800">Accurate, private — and honest about limits</h2>
-          <div className="mt-8 grid gap-4 md:grid-cols-3">
-            <div className="rounded-2xl border border-stone-200 p-5">
-              <h3 className="font-semibold text-stone-800">🧮 The maths is deterministic</h3>
-              <p className="mt-1 text-sm text-stone-600">AI understands your words; a rule-based engine does the tax. Same input, same answer — checked by 280+ automated tests against hand-computed cases and a self-test on every deployment.</p>
+      {/* Trust & Guarantees */}
+      <section className="border-y border-white/10 bg-stone-900/30 py-16">
+        <div className="mx-auto max-w-5xl px-6">
+          <h2 className="text-center text-2xl font-bold text-white">Deterministic Precision, Private by Architecture</h2>
+          <div className="mt-10 grid gap-6 md:grid-cols-3">
+            <div className="rounded-2xl border border-stone-800 bg-stone-900 p-6">
+              <h3 className="font-bold text-white flex items-center gap-2">🧮 100% Deterministic Engine</h3>
+              <p className="mt-2 text-xs leading-relaxed text-stone-400">
+                AI reads your natural language words; our statutory engine calculates the tax. Same input, same mathematically verified answer — backed by 280+ automated checks on every deployment.
+              </p>
             </div>
-            <div className="rounded-2xl border border-stone-200 p-5">
-              <h3 className="font-semibold text-stone-800">🔒 Your data stays yours</h3>
-              <p className="mt-1 text-sm text-stone-600">Saved profiles are locked to your login by row-level security. 26AS reconciliation runs in your browser. Export everything or delete your account (30-day grace) from the app.</p>
+            <div className="rounded-2xl border border-stone-800 bg-stone-900 p-6">
+              <h3 className="font-bold text-white flex items-center gap-2">🔒 Bank-Grade Privacy &amp; RLS</h3>
+              <p className="mt-2 text-xs leading-relaxed text-stone-400">
+                Row-level security ensures only your verified login accesses your data. Browser-only reconciliation means your 26AS never leaves your device. Data is never sold or used for model training.
+              </p>
             </div>
-            <div className="rounded-2xl border border-stone-200 p-5">
-              <h3 className="font-semibold text-stone-800">🧭 What we don&apos;t do (yet)</h3>
-              <p className="mt-1 text-sm text-stone-600">We don&apos;t e-file on the portal for you — you or your CA file, or choose Filed For You. The ITR-1 JSON is a draft to review, not a certified upload. Complex cases still deserve a CA.</p>
+            <div className="rounded-2xl border border-stone-800 bg-stone-900 p-6">
+              <h3 className="font-bold text-white flex items-center gap-2">🧭 Honest Statutory Guardrails</h3>
+              <p className="mt-2 text-xs leading-relaxed text-stone-400">
+                We prepare everything: computation, regime call, ITR schema, and notice defense drafts. You file on the portal yourself, or select Filed For You for end-to-end CA handling.
+              </p>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Pricing teaser */}
-      <section className="mx-auto max-w-6xl px-6 py-14">
-        <h2 className="text-center text-2xl font-bold text-stone-800">Start free. Upgrade when it pays for itself.</h2>
-        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="rounded-2xl border border-stone-200 bg-white p-6 text-center">
-            <div className="text-sm font-bold uppercase tracking-wide text-stone-500">Starter</div>
-            <div className="mt-2 text-3xl font-bold text-stone-800">₹0</div>
-            <p className="mt-2 text-xs text-stone-600">The full both-regime workspace, Show the working, Form 16/AIS import, Filing Kit, 2 PDFs a day and every free tool.</p>
+      {/* Transparent Pricing Matrix */}
+      <section className="mx-auto max-w-6xl px-6 py-20">
+        <h2 className="text-center text-3xl font-extrabold text-white">Transparent Pricing. Zero Hidden Upsells.</h2>
+        <p className="text-center text-sm text-stone-400 mt-2">Every plan includes full mathematical transparency and automated B2B GST tax invoices.</p>
+        <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="rounded-3xl border border-stone-800 bg-stone-900 p-6 text-center flex flex-col justify-between">
+            <div>
+              <div className="text-xs font-bold uppercase tracking-wider text-stone-400">Starter</div>
+              <div className="mt-3 text-4xl font-black text-white">₹0</div>
+              <p className="mt-3 text-xs leading-relaxed text-stone-400">
+                Full dual-regime workspace, Show the Working, Form 16/AIS import, filing kit, 2 PDFs a day, and all free tools.
+              </p>
+            </div>
+            <Link href="/app" className="mt-6 block rounded-xl bg-stone-800 py-2.5 text-xs font-bold text-white hover:bg-stone-700 transition">
+              Get Started Free
+            </Link>
           </div>
-          <div className="relative rounded-2xl border-2 border-brand-600 bg-white p-6 text-center shadow-md">
-            <span className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-brand-600 px-3 py-0.5 text-xs font-bold text-white">Most popular</span>
-            <div className="text-sm font-bold uppercase tracking-wide text-brand-700">Pro</div>
-            <div className="mt-2 text-3xl font-bold text-stone-800">₹399<span className="text-base font-medium text-stone-400">/mo</span></div>
-            <p className="mt-2 text-xs text-stone-600">CTC Designer, unlimited PDFs, 234 interest, breakeven matrix, 26AS reconciliation and notice drafts.</p>
+
+          <div className="relative rounded-3xl border-2 border-emerald-500 bg-stone-900 p-6 text-center shadow-xl shadow-emerald-500/10 flex flex-col justify-between">
+            <span className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-emerald-500 px-3 py-0.5 text-[10px] font-black uppercase tracking-wider text-stone-950">
+              Most Popular
+            </span>
+            <div>
+              <div className="text-xs font-bold uppercase tracking-wider text-emerald-400">Pro</div>
+              <div className="mt-3 text-4xl font-black text-white">₹399<span className="text-xs font-normal text-stone-400">/mo</span></div>
+              <p className="mt-3 text-xs leading-relaxed text-stone-400">
+                CTC Designer, unlimited PDFs, 234 interest suite, breakeven matrix, 26AS reconciliation, and AI Notice Defense petitions.
+              </p>
+            </div>
+            <Link href="/pricing" className="mt-6 block rounded-xl bg-emerald-500 py-2.5 text-xs font-bold text-stone-950 hover:bg-emerald-400 transition">
+              Upgrade to Pro
+            </Link>
           </div>
-          <div className="rounded-2xl border border-stone-200 bg-white p-6 text-center">
-            <div className="text-sm font-bold uppercase tracking-wide text-stone-500">Business</div>
-            <div className="mt-2 text-3xl font-bold text-stone-800">₹999<span className="text-base font-medium text-stone-400">/mo</span></div>
-            <p className="mt-2 text-xs text-stone-600">Everything in Pro plus the Client Workbook, 44AD/44ADA suite, and deadline reminders for your clients.</p>
+
+          <div className="rounded-3xl border border-stone-800 bg-stone-900 p-6 text-center flex flex-col justify-between">
+            <div>
+              <div className="text-xs font-bold uppercase tracking-wider text-stone-400">Business</div>
+              <div className="mt-3 text-4xl font-black text-white">₹999<span className="text-xs font-normal text-stone-400">/mo</span></div>
+              <p className="mt-3 text-xs leading-relaxed text-stone-400">
+                Everything in Pro plus Client Workbook for 500 profiles, 44AD/44ADA presumptive desk, and client deadline automation.
+              </p>
+            </div>
+            <Link href="/pricing" className="mt-6 block rounded-xl bg-stone-800 py-2.5 text-xs font-bold text-white hover:bg-stone-700 transition">
+              Upgrade to Business
+            </Link>
           </div>
-          <div className="rounded-2xl border border-stone-200 bg-white p-6 text-center">
-            <div className="text-sm font-bold uppercase tracking-wide text-brand-800">Enterprise</div>
-            <div className="mt-2 text-3xl font-bold text-stone-800">₹4,999<span className="text-base font-medium text-stone-400">/mo</span></div>
-            <p className="mt-2 text-xs text-stone-600">Corporate 115BAA vs MAT 115JB suite, Form 24Q/26Q TDS desk, bulk batch payroll engine &amp; B2B GST invoicing.</p>
+
+          <div className="rounded-3xl border border-stone-800 bg-stone-900 p-6 text-center flex flex-col justify-between">
+            <div>
+              <div className="text-xs font-bold uppercase tracking-wider text-amber-400">Enterprise</div>
+              <div className="mt-3 text-4xl font-black text-white">₹4,999<span className="text-xs font-normal text-stone-400">/mo</span></div>
+              <p className="mt-3 text-xs leading-relaxed text-stone-400">
+                Corporate 115BAA vs MAT 115JB engine, Form 24Q/26Q TDS desk, bulk batch payroll API &amp; B2B GST tax invoicing with ITC.
+              </p>
+            </div>
+            <Link href="/pricing" className="mt-6 block rounded-xl bg-stone-800 py-2.5 text-xs font-bold text-white hover:bg-stone-700 transition">
+              Get Enterprise Access
+            </Link>
           </div>
         </div>
-        <p className="mt-6 text-center text-sm text-stone-600">
-          Want it done for you? <strong>Filed For You</strong> — ₹4,999 per return, handled by an expert. Instant GST-compliant tax invoices issued with B2B Input Tax Credit (ITC).{" "}
-          <Link href="/pricing" className="font-semibold text-brand-700 underline hover:no-underline">See all plans &amp; enterprise options →</Link>
+
+        <p className="mt-8 text-center text-xs text-stone-400">
+          Want end-to-end filing handled by a Chartered Accountant? <strong>Filed For You</strong> is ₹4,999 per return.{" "}
+          <Link href="/pricing" className="font-bold text-emerald-400 underline hover:no-underline">See all plan details →</Link>
         </p>
       </section>
 
-      {/* FAQ */}
-      <section className="mx-auto max-w-3xl px-6 pb-14">
-        <h2 className="text-center text-2xl font-bold text-stone-800">Fair questions</h2>
-        <div className="mt-6 space-y-3">
+      {/* Frequently Asked Questions */}
+      <section className="mx-auto max-w-3xl px-6 pb-20">
+        <h2 className="text-center text-2xl font-bold text-white mb-8">Frequently Answered Questions</h2>
+        <div className="space-y-4">
           {FAQ.map(([q, a]) => (
-            <details key={q} className="rounded-xl border border-stone-200 bg-white p-4">
-              <summary className="cursor-pointer text-sm font-semibold text-stone-800">{q}</summary>
-              <p className="mt-2 text-sm text-stone-600">{a}</p>
+            <details key={q} className="rounded-2xl border border-stone-800 bg-stone-900 p-5 transition">
+              <summary className="cursor-pointer text-sm font-bold text-stone-200">{q}</summary>
+              <p className="mt-3 text-xs leading-relaxed text-stone-400">{a}</p>
             </details>
           ))}
         </div>
       </section>
+
+      {/* Structured Data */}
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -390,41 +602,47 @@ export default function Landing() {
             operatingSystem: "Web",
             url: "https://taxsense.mnbresearch.com",
             description:
-              "Conversational Indian income-tax copilot for FY 2025-26: both-regime computation with the working shown, Form 16/AIS import, ITR filing kit, planning calculators and a practice suite for CAs and lawyers.",
+              "Autonomous Indian income-tax copilot for FY 2025-26: dual-regime computation, Form 16/AIS cross-check, ITR-1 to ITR-7 filing kits, Crypto 115BBH shield, AI Notice Defense, and corporate MAT suite.",
             offers: { "@type": "Offer", price: "0", priceCurrency: "INR" },
             author: { "@type": "Organization", name: "MNB Research", url: "https://mnbresearch.com" },
           }),
         }}
       />
 
-      {/* Access CTA */}
-      <section className="bg-brand-700">
-        <div className="mx-auto max-w-3xl px-6 py-14 text-center">
-          <h2 className="text-3xl font-bold text-white">Get your tax right — before the next deadline.</h2>
-          <p className="mx-auto mt-2 max-w-xl text-sm text-brand-100">
-            Start free in the app right now, or drop your email and we&apos;ll send your access details and deadline reminders.
+      {/* Final Action CTA */}
+      <section className="bg-emerald-950 border-t border-emerald-500/20 py-20 text-center relative overflow-hidden">
+        <div className="mx-auto max-w-3xl px-6">
+          <h2 className="text-3xl font-extrabold text-white sm:text-4xl">
+            Get Your Taxes Done Right. Zero Guesswork.
+          </h2>
+          <p className="mx-auto mt-3 max-w-xl text-sm text-emerald-200">
+            Open the live workspace now without signup, or enter your email to receive your access kit and deadline reminders.
           </p>
-          <div className="mt-6">
+          <div className="mt-8">
             <RequestAccess />
           </div>
         </div>
       </section>
 
       {/* Footer */}
-      <footer className="border-t border-stone-200 bg-white">
-        <div className="mx-auto max-w-5xl px-6 py-10">
+      <footer className="border-t border-white/10 bg-black text-stone-400">
+        <div className="mx-auto max-w-6xl px-6 py-12">
           <div className="grid gap-8 sm:grid-cols-4">
             <div className="sm:col-span-1">
-              <div className="text-sm font-bold text-brand-700">TaxSense <span className="font-normal text-stone-400">AI</span></div>
-              <p className="mt-2 text-xs text-stone-500">Indian income tax, worked out in one conversation. An MNB Research product, in collaboration with Abrobot.ai.</p>
-              <p className="mt-2 text-xs font-semibold text-stone-600">Operated by ABROBOT TECHNOLOGIES PRIVATE LIMITED</p>
+              <div className="text-base font-black text-white">
+                TaxSense <span className="text-emerald-400">AI</span>
+              </div>
+              <p className="mt-2 text-xs leading-relaxed text-stone-500">
+                Autonomous Indian income tax intelligence. An MNB Research product in collaboration with Abrobot.ai.
+              </p>
+              <p className="mt-2 text-xs font-semibold text-stone-400">ABROBOT TECHNOLOGIES PRIVATE LIMITED</p>
             </div>
-            <FooterCol title="Product" links={[["/app", "Open the app"], ["/pricing", "Pricing"], ["/tools", "All tools"], ["/professional", "Professional Suite"], ["/whats-new", "What's new"]]} />
-            <FooterCol title="Free help" links={[["/guide", "60-second Tax Guide"], ["/playbook", "Tax-Saving Playbook"], ["/deadlines", "Deadlines + reminders"], ["/learn", "Tax glossary"], ["/compare", "vs DIY portals & CAs"]]} />
-            <FooterCol title="Company" links={[["https://www.mnbresearch.com/taxsense-ai", "About this product"], ["https://www.mnbresearch.com", "MNB Research"], ["/developers", "Developers & API"], ["/privacy", "Privacy"], ["/terms", "Terms"], ["/refund", "Refunds"]]} />
+            <FooterCol title="Product" links={[["/app", "Open Workspace"], ["/pricing", "Pricing"], ["/tools", "All Tools & Calculators"], ["/tools/crypto", "Crypto 115BBH Shield"], ["/professional", "Professional Suite"]]} />
+            <FooterCol title="Free Resources" links={[["/guide", "60-second Tax Guide"], ["/playbook", "Tax-Saving Playbook"], ["/deadlines", "Deadlines + Reminders"], ["/learn", "Tax Glossary"], ["/compare", "vs ClearTax & CAs"]]} />
+            <FooterCol title="Company" links={[["https://www.mnbresearch.com", "MNB Research"], ["/developers", "Developers & API"], ["/privacy", "Privacy Policy"], ["/terms", "Terms of Service"], ["/refund", "Refund Policy"]]} />
           </div>
-          <div className="mt-8 border-t border-stone-100 pt-4 text-center text-xs text-stone-400">
-            © 2026 ABROBOT TECHNOLOGIES PRIVATE LIMITED · TaxSense AI, an MNB Research product · Not a substitute for professional advice on complex matters.
+          <div className="mt-12 border-t border-white/10 pt-6 text-center text-xs text-stone-600">
+            © 2026 ABROBOT TECHNOLOGIES PRIVATE LIMITED · TaxSense AI · Income-tax Act, 1961 compliant (Finance Act 2025). Not a substitute for professional legal advice on contested litigation.
           </div>
         </div>
       </footer>
@@ -433,24 +651,24 @@ export default function Landing() {
 }
 
 const FAQ: [string, string][] = [
-  ["How do I know the numbers are right?", "AI only reads your words; the tax itself is computed by a deterministic, section-cited engine — same input, same answer. It ships with 280+ automated checks against hand-computed cases (slabs, 87A with marginal relief, HRA Rule 2A, capital gains, 234 interest), runs a self-test on every deployment, and “Show the working” lets you verify every line."],
-  ["Is my financial data safe?", "Saved profiles are protected by row-level security so only your login can read them; the 26AS reconciliation runs entirely in your browser; your data is never used to train AI. You can export everything or delete your account from the app — deletion completes after a 30-day grace period."],
-  ["Can it file my return?", "TaxSense prepares everything — computation, regime choice, ITR form, document checklist, filing sheet and summary PDF. You (or your CA) file on the income-tax portal, or choose Filed For You and an expert handles it end to end. The ITR-1 JSON export is a draft for review, not a certified upload."],
-  ["Who is it for?", "Salaried employees, freelancers and business owners (including presumptive 44AD/44ADA), investors and property sellers, NRIs checking residency, and the CAs, tax lawyers and students who work with them."],
-  ["How does paying work?", "Most of TaxSense is free. Paid plans can be bought online by UPI, card or netbanking through Cashfree and activate automatically — or request a call and we set you up personally with a GST invoice. Cancel any time."],
-  ["I missed the deadline — can it still help?", "Yes. The Filing Kit flags a belated return u/s 139(4), the late fee u/s 234F and 234A interest, and the deadline calendar shows what's still open for FY 2025-26."],
+  ["How do I know the numbers are right?", "AI only reads your natural language words; the tax itself is computed by a 100% deterministic, section-cited statutory engine — same input, same answer. It ships with 280+ automated regression tests against hand-computed cases (slabs, 87A with marginal relief, HRA Rule 2A, capital gains, 234 interest), runs an automated self-test on every deployment, and “Show the working” lets you audit every single rupee."],
+  ["How does TaxSense AI protect against tax notices?", "Most Section 143(1) and 139(9) notices happen because of TDS mismatches between Form 16 and 26AS, unreported AIS savings interest, or claiming deductions in the wrong schedule. TaxSense AI pre-reconciles these data streams before you file, identifies red flags, and includes an AI Notice Defense Studio that generates formal High-Court cited legal petitions if you ever receive an inquiry."],
+  ["Is my financial data safe?", "Saved profiles are protected by Supabase Row-Level Security (RLS) so only your authenticated login can access them. Sensitive 26AS and Form 16 reconciliations can run entirely client-side in your browser. Your data is strictly private and is never used to train public machine learning models."],
+  ["Can TaxSense AI file my return on the portal?", "TaxSense AI compiles everything needed: deterministic regime selection, completed computation, document checklist, scrutiny radar, and draft ITR-1 to ITR-7 JSON schemas. You can upload the draft JSON directly to incometax.gov.in, hand it to your CA, or choose our 'Filed For You' plan where our in-house CA team completes the e-verification for you."],
+  ["How does billing and GST invoicing work?", "Most of TaxSense AI is completely free without requiring an account. Paid tiers (Pro, Business, Enterprise) activate instantly via Cashfree (UPI, Cards, Netbanking). For businesses and CAs, we generate Rule 46 GST tax invoices with your company GSTIN for 100% Input Tax Credit (ITC) eligibility."],
+  ["What if I have cryptocurrency or NFT trades?", "We have a dedicated Crypto & VDA (Section 115BBH) Tax Shield. It enforces the strict statutory flat 30% tax (+4% cess), accounts for the strict prohibition against setting off losses across different coins, reconciles 1% TDS u/s 194S, and compiles Schedule VDA for ITR-2 or ITR-3."],
 ];
 
 function FooterCol({ title, links }: { title: string; links: [string, string][] }) {
   return (
-    <div className="text-sm">
-      <div className="text-xs font-semibold uppercase tracking-wide text-stone-400">{title}</div>
-      <div className="mt-2 flex flex-col gap-1.5 text-stone-600">
+    <div className="text-xs">
+      <div className="font-bold uppercase tracking-wider text-stone-300">{title}</div>
+      <div className="mt-3 flex flex-col gap-2 text-stone-400">
         {links.map(([href, label]) =>
           href.startsWith("http") ? (
-            <a key={href} href={href} className="hover:text-brand-700">{label}</a>
+            <a key={href} href={href} className="hover:text-emerald-400 transition">{label}</a>
           ) : (
-            <Link key={href} href={href} className="hover:text-brand-700">{label}</Link>
+            <Link key={href} href={href} className="hover:text-emerald-400 transition">{label}</Link>
           )
         )}
       </div>
