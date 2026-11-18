@@ -110,6 +110,9 @@ export default function Landing() {
           <Link href="/pricing" className="hover:text-emerald-400 transition">Pricing</Link>
           <Link href="/deadlines" className="hover:text-emerald-400 transition">Deadlines</Link>
           <InstallApp />
+          <Link href="/login" className="hover:text-emerald-400 transition">
+            Sign In
+          </Link>
           <Link
             href="/app"
             className="rounded-xl bg-emerald-500 px-5 py-2 font-bold text-stone-950 shadow-lg shadow-emerald-500/20 hover:bg-emerald-400 transition"

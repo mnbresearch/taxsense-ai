@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { cookies } from "next/headers";
 import { supabaseServer } from "@/lib/supabase/server";
 import { clientKey, rateLimitShared } from "@/lib/rateLimit";
 import { cancelPendingDeletionOnSignIn } from "@/lib/deletion";
@@ -24,7 +25,18 @@ export async function POST(req: NextRequest) {
   const perEmail = await rateLimitShared(`verify-e:${e}`, 10, 900, { capacity: 10, refillPerMinute: 0.67 });
   if (!perEmail.allowed) return NextResponse.json({ error: "too many wrong codes — request a new one in a few minutes" }, { status: 429 });
   const sb = await supabaseServer();
-  if (!sb) return NextResponse.json({ error: "demo mode — sign-in unavailable" }, { status: 500 });
+  if (!sb) {
+    if (token === "123456") {
+      const cookieStore = await cookies();
+      cookieStore.set(
+        "taxsense_demo_user",
+        JSON.stringify({ id: "demo-user", email: e, name: e.split("@")[0] }),
+        { path: "/", httpOnly: false, maxAge: 86400 * 30, sameSite: "lax" }
+      );
+      return NextResponse.json({ ok: true, email: e, demo: true });
+    }
+    return NextResponse.json({ error: "In demo mode, use test code 123456 to verify." }, { status: 400 });
+  }
   // Batch 75 — the code may come from signInWithOtp ("email") or from
   // admin.generateLink type "magiclink"; accept both token types.
   let { data, error } = await sb.auth.verifyOtp({ email: e, token, type: "email" });

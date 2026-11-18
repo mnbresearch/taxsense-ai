@@ -28,7 +28,11 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "A code was sent recently — check your inbox (and spam) or try again in a few minutes." }, { status: 429 });
   await track("login_attempt");
   const sb = await supabaseServer();
-  if (!sb) return NextResponse.json({ message: "Demo mode — sign-in unavailable without Supabase." });
+  if (!sb) {
+    return NextResponse.json({
+      message: `Demo mode active: Enter code 123456 below to test OTP verification, or use Email + Password.`,
+    });
+  }
   const origin = req.nextUrl.origin;
 
   // Preferred: branded email with a device-independent 6-digit code.
