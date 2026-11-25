@@ -110,6 +110,9 @@ export default function Landing() {
           <Link href="/pricing" className="hover:text-emerald-400 transition">Pricing</Link>
           <Link href="/deadlines" className="hover:text-emerald-400 transition">Deadlines</Link>
           <InstallApp />
+          <Link href="/onboarding" className="hover:text-emerald-400 transition hidden sm:inline">
+            Personalize
+          </Link>
           <Link href="/login" className="hover:text-emerald-400 transition">
             Sign In
           </Link>

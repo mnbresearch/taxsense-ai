@@ -1,9 +1,10 @@
 "use client";
 
 /**
- * The TaxSense AI workspace (Sessions 3+4 UI):
- * left — conversational intake; right — live both-regime computation,
- * optimizer moves, and the filing-summary PDF download.
+ * The TaxSense AI Workspace & Personal Command Center:
+ * Features a dual-mode interface:
+ * 1. Personal Command Center (role-aware widgets, statutory radars & quick actions)
+ * 2. Classic Split Workspace (conversational AI intake & live both-regime computation)
  */
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
@@ -15,6 +16,22 @@ import { SAMPLES } from "./samples";
 import InstallApp from "../InstallApp";
 import { nextDeadline } from "@/lib/deadlines";
 import { trackEvent } from "../track";
+
+// Personalization Imports
+import { getLocalPreferences, saveLocalPreferences, syncPreferencesToServer } from "@/lib/personalization/storage";
+import { PERSONA_PROFILES } from "@/lib/personalization/presets";
+import type { UserPreferences } from "@/lib/personalization/types";
+import CustomizeDashboardModal from "./CustomizeDashboardModal";
+import TaxOverviewWidget from "./widgets/TaxOverviewWidget";
+import DeadlineTrackerWidget from "./widgets/DeadlineTrackerWidget";
+import CryptoVdaWidget from "./widgets/CryptoVdaWidget";
+import TdsRadarWidget from "./widgets/TdsRadarWidget";
+import NoticeDefenseWidget from "./widgets/NoticeDefenseWidget";
+import RegimeBreakevenWidget from "./widgets/RegimeBreakevenWidget";
+import ClientWorkbookWidget from "./widgets/ClientWorkbookWidget";
+import CorporateMatWidget from "./widgets/CorporateMatWidget";
+import QuickActionsWidget from "./widgets/QuickActionsWidget";
+import AiCopilotWidget from "./widgets/AiCopilotWidget";
 
 type Msg = { role: "user" | "assistant"; content: string };
 
@@ -39,23 +56,49 @@ export default function AppPage() {
   const scenarioCap = ent?.features.scenarios ?? 3;
   const [lang, setLang] = useState<Lang>("en");
 
-  // Batch 29 — bilingual UI. Restore preference; swap the opener if the
-  // conversation hasn't started yet.
+  // Personalization Engine State
+  const [prefs, setPrefs] = useState<UserPreferences>(() => getLocalPreferences());
+  const [viewMode, setViewMode] = useState<"personalized" | "classic">("personalized");
+  const [customizeOpen, setCustomizeOpen] = useState(false);
+
+  // Sync initial viewMode with stored preference
+  useEffect(() => {
+    const p = getLocalPreferences();
+    setPrefs(p);
+    if (p.preferredViewMode) setViewMode(p.preferredViewMode);
+  }, []);
+
+  function handleUpdatePreferences(updated: UserPreferences) {
+    setPrefs(updated);
+    saveLocalPreferences(updated);
+    syncPreferencesToServer(updated);
+  }
+
+  function handleToggleViewMode(mode: "personalized" | "classic") {
+    setViewMode(mode);
+    const updated: UserPreferences = {
+      ...prefs,
+      preferredViewMode: mode,
+      updatedAt: new Date().toISOString(),
+    };
+    handleUpdatePreferences(updated);
+  }
+
+  // Bilingual UI
   useEffect(() => {
     const saved = (localStorage.getItem("ts_lang") as Lang) ?? "en";
     if (saved === "hi") switchLang("hi", true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Batch 31 — welcome back: offer to restore the saved profile.
-  // Batch 38 — ?client=<label> loads a specific Client Workbook profile.
+  // Restore saved profile or client profile
   const [savedRec, setSavedRec] = useState<any>(null);
   const [restoreDismissed, setRestoreDismissed] = useState(false);
   const [profileLabel, setProfileLabel] = useState("My profile");
+
   useEffect(() => {
     const client = new URLSearchParams(window.location.search).get("client");
     if (client) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- browser-only state (window/localStorage/URL) is read after mount to keep SSR hydration stable
       setProfileLabel(client);
       setRestoreDismissed(true);
       fetch(`/api/profile?label=${encodeURIComponent(client)}`)
@@ -93,7 +136,6 @@ export default function AppPage() {
     ]);
   }
 
-  // Batch 32 — one-click sample profiles for an instant demo.
   function loadSample(id: string) {
     const smp = SAMPLES.find((x) => x.id === id);
     if (!smp) return;
@@ -105,18 +147,22 @@ export default function AppPage() {
     setLang(next);
     localStorage.setItem("ts_lang", next);
     setMessages((m) =>
-      m.length <= 1 ? [{ role: "assistant", content: next === "hi" ? HINDI_OPENER : OPENER }] : m
+      m.length === 1 && m[0].role === "assistant"
+        ? [{ role: "assistant", content: next === "hi" ? HINDI_OPENER : OPENER }]
+        : m
     );
+    if (!silent) trackEvent("feature_used", { feature: "lang_switch", lang: next });
   }
+
   const importRef = useRef<HTMLInputElement>(null);
   const bottom = useRef<HTMLDivElement>(null);
 
-  // Guide → chat handoff: /app?earns=business,professional tailors the opener.
+  // Guide deep link
   useEffect(() => {
-    const earns = new URLSearchParams(window.location.search).get("earns");
-    if (!earns) return;
-    const parts = earns.split(",").filter(Boolean);
-    if (parts.length === 0) return;
+    const hash = window.location.hash;
+    if (!hash || !hash.startsWith("#guide=")) return;
+    const parts = decodeURIComponent(hash.slice(7)).split(",").filter(Boolean);
+    if (!parts.length) return;
     const label = parts
       .map((p) => ({ salaried: "salary", business: "your business", professional: "freelancing/practice", rental: "rent", investor: "investments" } as any)[p] ?? p)
       .join(" + ");
@@ -125,11 +171,10 @@ export default function AppPage() {
       : parts.includes("professional")
         ? `Welcome from the Tax Guide! For your freelance/professional work: what were your gross receipts this year, roughly?`
         : `Welcome from the Tax Guide! You mentioned earning from ${label}. Let's get the numbers — what's the biggest income first?`;
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- browser-only state (window/localStorage/URL) is read after mount to keep SSR hydration stable
     setMessages([{ role: "assistant", content: opener }]);
   }, []);
 
-  // one-shot client error telemetry (no PII, rate-limited server-side)
+  // Telemetry error listener
   useEffect(() => {
     let sent = false;
     const h = (e: ErrorEvent) => {
@@ -165,14 +210,14 @@ export default function AppPage() {
 
   function loadScenario(s: any) {
     setState(s.state);
-    setMessages((m) => [...m, { role: "assistant", content: `Loaded ${s.name} — the computation on the right reflects it now.` }]);
+    setMessages((m) => [...m, { role: "assistant", content: `Loaded ${s.name} — the computation reflects it now.` }]);
   }
 
   useEffect(() => {
     bottom.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, busy]);
 
-  // recompute whenever the profile changes meaningfully
+  // Recompute on profile change
   useEffect(() => {
     const p = state?.profile;
     if (!p) return;
@@ -304,7 +349,7 @@ export default function AppPage() {
           setState(data.state);
           setMessages((m) => [
             ...m,
-            { role: "assistant", content: "Profile imported — your computation is refreshed on the right. Anything to update?" },
+            { role: "assistant", content: "Profile imported — your computation is refreshed. Anything to update?" },
           ]);
         }
       } catch {
@@ -367,18 +412,80 @@ export default function AppPage() {
     }
   }
 
+  const activePersonaMeta = PERSONA_PROFILES[prefs.persona];
+
   return (
-    <main className="mx-auto flex min-h-screen max-w-7xl flex-col px-4 py-4 lg:h-screen">
-      <header className="mb-3 flex items-center justify-between">
-        <Link href="/" className="text-lg font-bold text-brand-700">
-          TaxSense <span className="font-normal text-stone-400">AI</span>
-        </Link>
-        <div className="flex flex-wrap items-center justify-end gap-x-3 gap-y-1.5 text-xs text-stone-500">
+    <main className="mx-auto flex min-h-screen max-w-7xl flex-col px-4 py-4">
+      {/* Top Header Navigation */}
+      <header className="mb-3 flex flex-wrap items-center justify-between gap-3 border-b border-stone-200 pb-3">
+        <div className="flex items-center gap-3">
+          <Link href="/" className="text-lg font-black text-brand-700 tracking-tight flex items-center gap-1.5">
+            <span className="flex h-6 w-6 items-center justify-center rounded bg-emerald-600 text-xs font-bold text-white">TS</span>
+            <span>TaxSense <span className="font-normal text-stone-400">AI</span></span>
+          </Link>
+
+          {/* Active Persona Badge & Switcher */}
+          <button
+            onClick={() => setCustomizeOpen(true)}
+            className="flex items-center gap-1.5 rounded-full border border-stone-200 bg-stone-100 hover:bg-stone-200 px-3 py-1 text-xs font-semibold text-stone-800 transition"
+            title="Click to change your persona or reorder dashboard widgets"
+          >
+            <span>{activePersonaMeta.icon}</span>
+            <span>{activePersonaMeta.title.split(" ")[0]} Workspace</span>
+            <span className="text-[10px] text-stone-500 font-mono">▾</span>
+          </button>
+        </div>
+
+        {/* View Mode Toggle & Actions */}
+        <div className="flex flex-wrap items-center justify-end gap-x-2.5 gap-y-1.5 text-xs text-stone-600">
+          {/* View Mode Toggle */}
+          <div className="flex rounded-lg bg-stone-200/80 p-0.5 text-xs font-medium">
+            <button
+              onClick={() => handleToggleViewMode("personalized")}
+              className={`rounded-md px-2.5 py-1 transition flex items-center gap-1 ${
+                viewMode === "personalized"
+                  ? "bg-white text-stone-900 font-bold shadow-xs"
+                  : "text-stone-600 hover:text-stone-900"
+              }`}
+            >
+              <span>◫</span> Command Center
+            </button>
+            <button
+              onClick={() => handleToggleViewMode("classic")}
+              className={`rounded-md px-2.5 py-1 transition flex items-center gap-1 ${
+                viewMode === "classic"
+                  ? "bg-white text-stone-900 font-bold shadow-xs"
+                  : "text-stone-600 hover:text-stone-900"
+              }`}
+            >
+              <span>💬</span> Classic Chat
+            </button>
+          </div>
+
+          <button
+            onClick={() => setCustomizeOpen(true)}
+            className="rounded-lg border border-stone-300 bg-white px-2.5 py-1 text-xs font-semibold text-stone-700 hover:border-brand-600 transition"
+          >
+            ⚙️ Customize
+          </button>
+
+          <Link
+            href="/onboarding"
+            className="rounded-lg border border-stone-300 bg-white px-2.5 py-1 text-xs font-semibold text-stone-700 hover:border-brand-600 transition hidden sm:inline"
+          >
+            Discovery Wizard
+          </Link>
+
           {nextDl && (
-            <Link href="/deadlines" title={nextDl.detail} className="rounded-full bg-amber-100 px-2.5 py-1 font-semibold text-amber-800 hover:bg-amber-200">
-              ⏳ {nextDl.label} · {nextDl.days} {t("daysLeft", lang)}
+            <Link
+              href="/deadlines"
+              title={nextDl.detail}
+              className="rounded-full bg-amber-100 px-2.5 py-1 font-semibold text-amber-800 hover:bg-amber-200 hidden md:inline"
+            >
+              ⏳ {nextDl.days} {t("daysLeft", lang)}
             </Link>
           )}
+
           <button
             onClick={() => switchLang(lang === "en" ? "hi" : "en")}
             className="rounded-full border border-stone-300 px-2.5 py-1 font-semibold text-stone-600 hover:border-brand-600 hover:text-brand-700"
@@ -386,349 +493,391 @@ export default function AppPage() {
           >
             {lang === "en" ? "हिंदी" : "EN"}
           </button>
-          {provider && <span className="rounded-sm bg-stone-100 px-2 py-1">intake: {provider}</span>}
-          {profileLabel !== "My profile" && (
-            <span className="rounded-full bg-stone-100 px-2.5 py-1 font-semibold text-stone-600" title="Saving under this client">🗂 {profileLabel}</span>
-          )}
+
           <AccountControl ent={ent} />
-          {!ent?.active && (
-            <Link href="/pricing" className="rounded-full bg-brand-600 px-2.5 py-1 font-semibold text-white hover:bg-brand-700" title="Request a plan — we call you, you pay by UPI, access unlocks in minutes">
-              🔑 Request access
-            </Link>
-          )}
-          <Link href="/tools" className="hidden hover:text-brand-700 md:inline">Tools</Link>
-          <Link href="/professional" className="hidden font-semibold text-brand-700 hover:underline md:inline">For professionals</Link>
-          <Link href="/guide" className="hidden hover:text-brand-700 sm:inline">{t("taxGuide", lang)}</Link>
-          <Link href="/admin" className="hidden hover:text-brand-700 sm:inline">Admin</Link>
+
+          <Link href="/tools" className="hover:text-brand-700 hidden lg:inline font-medium">Tools</Link>
+          <Link href="/professional" className="hover:text-brand-700 hidden lg:inline font-medium">Practice</Link>
           <InstallApp compact />
         </div>
       </header>
 
+      {/* Saved Profile Banner */}
       {savedRec && !restoreDismissed && !result && messages.length <= 1 && (
         <div className="mb-3 flex items-center justify-between rounded-lg border border-brand-200 bg-brand-50 px-4 py-2.5 text-sm">
-          <span className="text-stone-700">
+          <span className="text-stone-700 text-xs sm:text-sm">
             👋 Welcome back — you have a saved profile
             {savedRec.updated_at && <span className="text-stone-500"> (updated {new Date(savedRec.updated_at).toLocaleDateString("en-IN", { day: "numeric", month: "short" })})</span>}.
           </span>
           <span className="flex gap-2">
-            <button onClick={restoreSaved} className="rounded-md bg-brand-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-brand-700">Restore it</button>
-            <button onClick={() => setRestoreDismissed(true)} className="rounded-md px-2 py-1.5 text-xs text-stone-500 hover:text-stone-700">Start fresh</button>
+            <button onClick={restoreSaved} className="rounded-md bg-brand-600 px-3 py-1 text-xs font-semibold text-white hover:bg-brand-700">Restore</button>
+            <button onClick={() => setRestoreDismissed(true)} className="rounded-md px-2 py-1 text-xs text-stone-500 hover:text-stone-700">Dismiss</button>
           </span>
         </div>
       )}
-      <div className="grid min-h-0 flex-1 gap-4 lg:grid-cols-[1.2fr_1fr]">
-        {/* Chat panel */}
-        <section className="flex h-[62vh] min-h-0 flex-col rounded-xl border border-stone-200 bg-white lg:h-auto">
-          <div className="min-h-0 flex-1 space-y-3 overflow-y-auto p-4">
-            {messages.map((m, i) => (
-              <div key={i} className={m.role === "user" ? "flex justify-end" : "flex justify-start"}>
-                <div
-                  className={
-                    "max-w-[85%] whitespace-pre-wrap rounded-2xl px-4 py-2.5 text-sm " +
-                    (m.role === "user"
-                      ? "rounded-br-sm bg-brand-600 text-white"
-                      : "rounded-bl-sm bg-stone-100 text-stone-800")
-                  }
-                >
-                  {m.content}
+
+      {/* ================= VIEW MODE 1: PERSONAL COMMAND CENTER ================= */}
+      {viewMode === "personalized" ? (
+        <div className="space-y-4">
+          {/* Persona Header Banner */}
+          <div className="rounded-2xl border border-stone-800 bg-linear-to-r from-stone-900 via-stone-950 to-stone-900 p-5 text-stone-100 flex flex-wrap items-center justify-between gap-4 shadow-xl">
+            <div className="flex items-center gap-3.5">
+              <span className="text-4xl">{activePersonaMeta.icon}</span>
+              <div>
+                <div className="flex items-center gap-2">
+                  <h1 className="text-lg font-bold text-white">{activePersonaMeta.title}</h1>
+                  <span className="rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-2 py-0.2 text-[10px] font-bold">
+                    Active Workspace
+                  </span>
                 </div>
+                <p className="text-xs text-stone-400 mt-0.5">{activePersonaMeta.tagline}</p>
               </div>
-            ))}
-            {busy && <div className="px-2 text-sm text-stone-400">{t("thinking", lang)}</div>}
-            <div ref={bottom} />
-          </div>
-          <div className="border-t border-stone-200 p-3">
-            {messages.length <= 1 && !busy && (
-              <div className="mb-2 flex flex-wrap gap-1.5">
-                <button
-                  onClick={pasteForm16}
-                  className="rounded-full border border-brand-600 bg-brand-50 px-3 py-1.5 text-xs font-semibold text-brand-700 hover:bg-brand-100"
-                >
-                  {t("pasteForm16", lang)}
-                </button>
-                {quickChips(lang).map((q) => (
-                  <button
-                    key={q}
-                    onClick={() => send(q)}
-                    className="rounded-full border border-stone-300 px-3 py-1.5 text-xs text-stone-600 hover:border-brand-600 hover:text-brand-700"
-                  >
-                    {q}
-                  </button>
-                ))}
-              </div>
-            )}
-            <div className="flex gap-2">
-              <input
-                value={input}
-                onChange={(e) => setInput(e.target.value)}
-                onKeyDown={(e) => e.key === "Enter" && send()}
-                placeholder={t("placeholder", lang)}
-                className="flex-1 rounded-lg border border-stone-300 px-3 py-2.5 text-sm outline-hidden focus:border-brand-600"
-              />
+            </div>
+
+            <div className="flex items-center gap-2">
               <button
-                onClick={() => send()}
-                disabled={busy}
-                className="rounded-lg bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-700 disabled:opacity-50"
+                onClick={() => setCustomizeOpen(true)}
+                className="rounded-xl border border-stone-700 bg-stone-800 hover:bg-stone-700 px-3.5 py-2 text-xs font-semibold text-white transition flex items-center gap-1.5"
               >
-                {t("send", lang)}
+                <span>⚙️</span> Customize Widgets
+              </button>
+              <button
+                onClick={() => handleToggleViewMode("classic")}
+                className="rounded-xl bg-emerald-500 hover:bg-emerald-400 px-3.5 py-2 text-xs font-bold text-stone-950 transition"
+              >
+                Open Full Chat ↗
               </button>
             </div>
           </div>
-        </section>
 
-        {/* Results panel */}
-        <section className="min-h-0 overflow-y-auto rounded-xl border border-stone-200 bg-white p-5">
-          {scenarios.length > 0 && (
-            <div className="mb-3 flex gap-2 overflow-x-auto">
-              {scenarios.map((s) => (
-                <button
-                  key={s.name}
-                  onClick={() => loadScenario(s)}
-                  className="min-w-[150px] rounded-lg border border-stone-200 bg-stone-50 p-2 text-left hover:border-brand-600"
-                  title="Click to load this scenario"
-                >
-                  <div className="text-[11px] font-semibold uppercase text-stone-500">{s.name}</div>
-                  <div className="text-sm font-bold text-brand-700">
-                    {inr(Math.min(s.old, s.new))}
-                  </div>
-                  <div className="text-[11px] text-stone-500">{s.recommended} regime</div>
-                </button>
-              ))}
-            </div>
-          )}
-          {cmp && (
-            <div className="mb-4 flex gap-1 rounded-lg bg-stone-100 p-1 text-sm font-medium">
-              {(["results", "planner"] as const).map((k) => (
-                <button
-                  key={k}
-                  onClick={() => setTab(k)}
-                  className={
-                    "flex-1 rounded-md py-1.5 capitalize " +
-                    (tab === k ? "bg-white text-brand-700 shadow-xs" : "text-stone-500 hover:text-stone-700")
-                  }
-                >
-                  {t(k, lang)}
-                </button>
-              ))}
-            </div>
-          )}
-          {cmp && tab === "planner" ? (
-            <Planner profile={state?.profile} />
-          ) : !cmp ? (
-            <div className="flex h-full flex-col items-center justify-center text-center text-stone-400">
-              <div className="text-4xl">🧮</div>
-              <p className="mt-3 max-w-xs text-sm">
-                {t("emptyState", lang)}
-              </p>
-              <div className="mt-5 w-full max-w-xs space-y-2 text-left">
-                <p className="text-center text-[11px] font-semibold uppercase tracking-wide text-stone-400">or explore with a sample</p>
-                {SAMPLES.map((smp) => (
-                  <button
-                    key={smp.id}
-                    onClick={() => loadSample(smp.id)}
-                    className="block w-full rounded-lg border border-stone-200 bg-stone-50 px-3 py-2 text-left transition hover:border-brand-600 hover:bg-brand-50"
-                  >
-                    <span className="block text-sm font-semibold text-stone-700">▶ {smp.label}</span>
-                    <span className="block text-[11px] text-stone-500">{smp.blurb}</span>
-                  </button>
-                ))}
-              </div>
-            </div>
-          ) : (
-            <div className="space-y-5">
-              <div className="rounded-lg bg-brand-50 p-4">
-                <div className="text-xs font-semibold uppercase tracking-wide text-brand-600">{t("recommendation", lang)}</div>
-                <div className="mt-1 text-xl font-bold text-brand-700">
-                  {cmp.recommended === "new" ? "New" : "Old"} regime
-                  {cmp.savings > 0 && <span className="font-medium text-stone-600"> — {t("saves", lang)} {inr(cmp.savings)}</span>}
-                </div>
-                {opt?.headline && <p className="mt-1 text-sm text-stone-600">{opt.headline}</p>}
-              </div>
+          {/* Dynamic Grid of Configured Widgets */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {prefs.activeLayout.widgets
+              .filter((w) => w.visible)
+              .map((widgetConfig) => {
+                const isFull = widgetConfig.size === "full";
+                const wrapperClass = isFull ? "md:col-span-2" : "col-span-1";
 
-              <div className="grid grid-cols-2 gap-3">
-                {(["old", "new"] as const).map((k) => (
+                switch (widgetConfig.widgetId) {
+                  case "tax_overview":
+                    return (
+                      <div key={widgetConfig.widgetId} className={wrapperClass}>
+                        <TaxOverviewWidget
+                          computation={result?.comparison}
+                          profile={state?.profile}
+                          onOpenPlanner={() => {
+                            handleToggleViewMode("classic");
+                            setTab("planner");
+                          }}
+                        />
+                      </div>
+                    );
+
+                  case "deadline_tracker":
+                    return (
+                      <div key={widgetConfig.widgetId} className={wrapperClass}>
+                        <DeadlineTrackerWidget />
+                      </div>
+                    );
+
+                  case "crypto_shield":
+                    return (
+                      <div key={widgetConfig.widgetId} className={wrapperClass}>
+                        <CryptoVdaWidget />
+                      </div>
+                    );
+
+                  case "tds_radar":
+                    return (
+                      <div key={widgetConfig.widgetId} className={wrapperClass}>
+                        <TdsRadarWidget />
+                      </div>
+                    );
+
+                  case "notice_radar":
+                    return (
+                      <div key={widgetConfig.widgetId} className={wrapperClass}>
+                        <NoticeDefenseWidget />
+                      </div>
+                    );
+
+                  case "regime_breakeven":
+                    return (
+                      <div key={widgetConfig.widgetId} className={wrapperClass}>
+                        <RegimeBreakevenWidget />
+                      </div>
+                    );
+
+                  case "client_roster":
+                    return (
+                      <div key={widgetConfig.widgetId} className={wrapperClass}>
+                        <ClientWorkbookWidget />
+                      </div>
+                    );
+
+                  case "corporate_mat":
+                    return (
+                      <div key={widgetConfig.widgetId} className={wrapperClass}>
+                        <CorporateMatWidget />
+                      </div>
+                    );
+
+                  case "quick_actions":
+                    return (
+                      <div key={widgetConfig.widgetId} className={wrapperClass}>
+                        <QuickActionsWidget
+                          onOpenPlanner={() => {
+                            handleToggleViewMode("classic");
+                            setTab("planner");
+                          }}
+                          onGeneratePdf={downloadPdf}
+                        />
+                      </div>
+                    );
+
+                  case "ai_assistant":
+                    return (
+                      <div key={widgetConfig.widgetId} className={wrapperClass}>
+                        <AiCopilotWidget
+                          onSendMessage={(msg) => {
+                            handleToggleViewMode("classic");
+                            send(msg);
+                          }}
+                          onOpenSplitChat={() => handleToggleViewMode("classic")}
+                          busy={busy}
+                        />
+                      </div>
+                    );
+
+                  default:
+                    return null;
+                }
+              })}
+          </div>
+        </div>
+      ) : (
+        /* ================= VIEW MODE 2: CLASSIC SPLIT WORKSPACE ================= */
+        <div className="grid min-h-0 flex-1 gap-4 lg:grid-cols-[1.2fr_1fr]">
+          {/* Chat panel */}
+          <section className="flex h-[62vh] min-h-0 flex-col rounded-xl border border-stone-200 bg-white lg:h-auto">
+            <div className="min-h-0 flex-1 space-y-3 overflow-y-auto p-4">
+              {messages.map((m, i) => (
+                <div key={i} className={m.role === "user" ? "flex justify-end" : "flex justify-start"}>
                   <div
-                    key={k}
                     className={
-                      "rounded-lg border p-4 " +
-                      (cmp.recommended === k ? "border-brand-600 bg-brand-50/50" : "border-stone-200")
+                      "max-w-[85%] whitespace-pre-wrap rounded-2xl px-4 py-2.5 text-sm " +
+                      (m.role === "user"
+                        ? "rounded-br-sm bg-brand-600 text-white"
+                        : "rounded-bl-sm bg-stone-100 text-stone-800")
                     }
                   >
-                    <div className="text-xs uppercase text-stone-500">{t(k === "old" ? "oldRegime" : "newRegime", lang)}</div>
-                    <div className="mt-1 text-2xl font-bold">{inr(cmp[k].totalTaxLiability)}</div>
-                    <div className="mt-1 text-xs text-stone-500">
-                      {t("on", lang)} {inr(cmp[k].totalIncome)} · {cmp[k].effectiveRatePct}% {t("effective", lang)}
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              {state?.profile?.taxesPaid > 0 && (() => {
-                const bal = cmp[cmp.recommended].totalTaxLiability - state.profile.taxesPaid;
-                return (
-                  <div className={"rounded-lg border p-3 text-sm font-semibold " + (bal <= 0 ? "border-green-200 bg-green-50 text-green-800" : "border-amber-200 bg-amber-50 text-amber-800")}>
-                    {bal <= 0
-                      ? `💰 Refund due: ${inr(-bal)} — you've already paid ${inr(state.profile.taxesPaid)} in TDS/advance tax.`
-                      : `⚠️ Still payable: ${inr(bal)} after ${inr(state.profile.taxesPaid)} already paid — see the advance-tax calendar in Planner.`}
-                  </div>
-                );
-              })()}
-
-              {score && (
-                <div className="rounded-lg border border-stone-200 p-4">
-                  <div className="flex items-center gap-4">
-                    <div className="relative h-20 w-20 flex-none">
-                      <svg viewBox="0 0 80 80" className="h-20 w-20 -rotate-90">
-                        <circle cx="40" cy="40" r="34" fill="none" stroke="#e7e5e4" strokeWidth="8" />
-                        <circle
-                          cx="40" cy="40" r="34" fill="none"
-                          stroke={score.score >= 70 ? "#0d5947" : score.score >= 40 ? "#d97706" : "#dc2626"}
-                          strokeWidth="8" strokeLinecap="round"
-                          strokeDasharray={`${(score.score / 100) * 213.6} 213.6`}
-                          style={{ transition: "stroke-dasharray 1s ease" }}
-                        />
-                      </svg>
-                      <div className="absolute inset-0 flex flex-col items-center justify-center">
-                        <span className="text-xl font-bold">{score.score}</span>
-                        <span className="text-[10px] font-semibold text-stone-500">{score.grade}</span>
-                      </div>
-                    </div>
-                    <div className="min-w-0">
-                      <div className="text-sm font-semibold">{t("taxHealthScore", lang)}</div>
-                      <p className="text-xs text-stone-600">{score.headline}</p>
-                    </div>
-                  </div>
-                  <div className="mt-3 space-y-1.5">
-                    {score.dimensions.filter((x: any) => x.tip).slice(0, 3).map((x: any) => (
-                      <div key={x.key} className="flex items-start gap-2 text-xs text-stone-600">
-                        <span className="mt-0.5 flex-none rounded-sm bg-stone-100 px-1.5 py-0.5 font-semibold text-stone-500">{x.earned}/{x.max}</span>
-                        <span>{x.tip}</span>
-                      </div>
-                    ))}
+                    {m.content}
                   </div>
                 </div>
-              )}
+              ))}
+              {busy && <div className="px-2 text-sm text-stone-400">{t("thinking", lang)}</div>}
+              <div ref={bottom} />
+            </div>
 
-              {opt?.suggestions?.length > 0 && (
-                <div>
-                  <div className="mb-2 text-sm font-semibold">{t("movesTitle", lang)}</div>
-                  <ul className="space-y-2">
-                    {opt.suggestions.slice(0, 4).map((s: any) => (
-                      <li key={s.id} className="flex items-start justify-between gap-3 rounded-lg border border-stone-200 p-3 text-sm">
-                        <span>{s.label}</span>
-                        <span className="whitespace-nowrap font-semibold text-brand-700">−{inr(s.taxSaved)}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-
-              {result?.insights?.length > 0 && (
-                <div>
-                  <div className="mb-2 text-sm font-semibold">{t("insightsTitle", lang)}</div>
-                  <ul className="space-y-2">
-                    {result.insights.map((ins: any) => (
-                      <li key={ins.kind} className="rounded-lg border border-brand-100 bg-brand-50/60 p-3">
-                        <div className="text-sm font-semibold text-brand-700">{ins.headline}</div>
-                        <p className="mt-0.5 text-xs text-stone-600">{ins.detail}</p>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-
-              <Link
-                href="/tools/filing"
-                className="block rounded-lg border border-brand-600 bg-brand-50 p-3 text-sm transition hover:bg-brand-100"
-              >
-                <span className="font-semibold text-brand-700">📋 Ready to file? Get your Filing Kit</span>{" "}
-                <span className="text-stone-600">
-                  — the right ITR form, your document checklist, scrutiny red flags and a portal walkthrough, built from this profile.
-                </span>{" "}
-                <span className="font-semibold text-brand-700">Open →</span>
-              </Link>
-
-              <Link
-                href="/pricing"
-                className="block rounded-lg border border-brand-200 bg-linear-to-r from-brand-50 to-emerald-50 p-3 text-sm transition hover:border-brand-600"
-              >
-                <span className="font-semibold text-brand-700">Want this working for you all year?</span>{" "}
-                <span className="text-stone-600">
-                  Pro (₹399/mo) adds unlimited PDFs, the CTC Designer and saved profiles — or let an expert file it for you.
-                </span>{" "}
-                <span className="font-semibold text-brand-700">See plans →</span>
-              </Link>
-
-              {state?.estimates?.length > 0 && (
-                <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">
-                  <strong>Estimates to verify:</strong> {state.estimates.join(" · ")}
+            <div className="border-t border-stone-200 p-3">
+              {messages.length <= 1 && !busy && (
+                <div className="mb-2 flex flex-wrap gap-1.5">
+                  <button
+                    onClick={pasteForm16}
+                    className="rounded-full border border-brand-600 bg-brand-50 px-3 py-1.5 text-xs font-semibold text-brand-700 hover:bg-brand-100"
+                  >
+                    {t("pasteForm16", lang)}
+                  </button>
+                  {quickChips(lang).map((q) => (
+                    <button
+                      key={q}
+                      onClick={() => send(q)}
+                      className="rounded-full border border-stone-300 px-3 py-1.5 text-xs text-stone-600 hover:border-brand-600 hover:text-brand-700"
+                    >
+                      {q}
+                    </button>
+                  ))}
                 </div>
               )}
 
               <div className="flex gap-2">
-                <button
-                  onClick={downloadPdf}
-                  className="flex-1 rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-700"
-                >
-                  {t("downloadPdf", lang)}
-                </button>
-                <button
-                  onClick={saveProfile}
-                  className="rounded-lg border border-stone-300 px-4 py-2.5 text-sm font-semibold text-stone-700 hover:border-brand-600"
-                >
-                  {t("save", lang)}
-                </button>
-              </div>
-              <div className="flex gap-3 text-xs text-stone-500">
-                {scenarios.length < 3 && (
-                  <button onClick={saveScenario} className="underline hover:text-brand-700">
-                    Save as scenario ({scenarios.length}/{scenarioCap})
-                  </button>
-                )}
-                <button onClick={shareResults} className="underline hover:text-brand-700">
-                  Share results (link)
-                </button>
-                <button onClick={emailResults} className="underline hover:text-brand-700">
-                  Email me my results
-                </button>
-                <button onClick={subscribeReminders} className="underline hover:text-brand-700">
-                  🔔 Deadline reminders
-                </button>
-                <button onClick={shareWhatsApp} className="underline hover:text-brand-700">
-                  Share on WhatsApp
-                </button>
-                <span className="ml-auto flex items-center gap-1.5">
-                  {fbSent ? (
-                    <span className="text-stone-400">Thanks for the feedback!</span>
-                  ) : (
-                    <>
-                      <span className="text-stone-400">Helpful?</span>
-                      <button onClick={() => sendFeedback(true)} className="hover:scale-110" title="Yes, helpful">👍</button>
-                      <button onClick={() => sendFeedback(false)} className="hover:scale-110" title="Not really">👎</button>
-                    </>
-                  )}
-                </span>
-                <button onClick={exportProfile} className="underline hover:text-brand-700">
-                  Export profile (JSON)
-                </button>
-                <button onClick={() => importRef.current?.click()} className="underline hover:text-brand-700">
-                  Import profile
-                </button>
                 <input
-                  ref={importRef}
-                  type="file"
-                  accept="application/json"
-                  className="hidden"
-                  onChange={(e) => e.target.files?.[0] && importProfile(e.target.files[0])}
+                  value={input}
+                  onChange={(e) => setInput(e.target.value)}
+                  onKeyDown={(e) => e.key === "Enter" && send()}
+                  placeholder={t("placeholder", lang)}
+                  className="flex-1 rounded-lg border border-stone-300 px-3 py-2.5 text-sm outline-hidden focus:border-brand-600"
                 />
+                <button
+                  onClick={() => send()}
+                  disabled={busy}
+                  className="rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-700 disabled:opacity-50"
+                >
+                  {t("send", lang)}
+                </button>
               </div>
-              <PdfHistory signedIn={!!ent?.signedIn} />
-              {saved && <p className="text-xs text-stone-500">{saved}</p>}
+
+              {messages.length <= 1 && (
+                <div className="mt-2 text-xs text-stone-400">
+                  Try a sample:{" "}
+                  {SAMPLES.map((s) => (
+                    <button
+                      key={s.id}
+                      onClick={() => loadSample(s.id)}
+                      className="mr-2 underline hover:text-stone-700"
+                    >
+                      {s.label}
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
-          )}
-        </section>
-      </div>
+          </section>
+
+          {/* Right computation panel */}
+          <section className="flex flex-col rounded-xl border border-stone-200 bg-stone-50 p-4">
+            <div className="mb-3 flex items-center justify-between border-b border-stone-200 pb-2">
+              <div className="flex gap-2">
+                <button
+                  onClick={() => setTab("results")}
+                  className={`rounded-md px-3 py-1 text-xs font-bold transition ${
+                    tab === "results"
+                      ? "bg-white text-stone-900 shadow-xs"
+                      : "text-stone-500 hover:text-stone-800"
+                  }`}
+                >
+                  Computation Results
+                </button>
+                <button
+                  onClick={() => setTab("planner")}
+                  className={`rounded-md px-3 py-1 text-xs font-bold transition ${
+                    tab === "planner"
+                      ? "bg-white text-stone-900 shadow-xs"
+                      : "text-stone-500 hover:text-stone-800"
+                  }`}
+                >
+                  What-If Planner Levers
+                </button>
+              </div>
+
+              {cmp && (
+                <span className="text-xs font-bold text-emerald-700">
+                  Save {inr(cmp.savings)} in {cmp.recommended}
+                </span>
+              )}
+            </div>
+
+            {tab === "planner" ? (
+              <Planner profile={state?.profile} />
+            ) : !cmp ? (
+              <div className="flex flex-1 flex-col items-center justify-center text-center text-xs text-stone-400">
+                <span className="text-3xl mb-2">⚡</span>
+                <p>Answer the intake questions or paste your Form 16 to see live computation under both regimes.</p>
+              </div>
+            ) : (
+              <div className="space-y-4 text-xs text-stone-700 overflow-y-auto max-h-[70vh] pr-1">
+                {/* Both Regimes Comparison Card */}
+                <div className="grid grid-cols-2 gap-3">
+                  <div
+                    className={`rounded-xl border p-3 ${
+                      cmp.recommended === "old"
+                        ? "border-emerald-500 bg-emerald-50"
+                        : "border-stone-200 bg-white"
+                    }`}
+                  >
+                    <span className="text-[10px] font-bold uppercase text-stone-500">Old Regime</span>
+                    <span className="text-lg font-black text-stone-900 block mt-0.5">
+                      {inr(cmp.old.totalTaxLiability)}
+                    </span>
+                    <span className="text-[10px] text-stone-500">
+                      Taxable: {inr(cmp.old.netTaxableIncome)}
+                    </span>
+                  </div>
+
+                  <div
+                    className={`rounded-xl border p-3 ${
+                      cmp.recommended === "new"
+                        ? "border-emerald-500 bg-emerald-50"
+                        : "border-stone-200 bg-white"
+                    }`}
+                  >
+                    <span className="text-[10px] font-bold uppercase text-stone-500">New Regime (115BAC)</span>
+                    <span className="text-lg font-black text-stone-900 block mt-0.5">
+                      {inr(cmp.new.totalTaxLiability)}
+                    </span>
+                    <span className="text-[10px] text-stone-500">
+                      Taxable: {inr(cmp.new.netTaxableIncome)}
+                    </span>
+                  </div>
+                </div>
+
+                {/* Optimization Advice */}
+                {opt?.insights?.length > 0 && (
+                  <div className="rounded-xl border border-stone-200 bg-white p-3 space-y-1.5">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-stone-500 block">
+                      Optimization Levers Identified
+                    </span>
+                    {opt.insights.map((ins: any, idx: number) => (
+                      <div key={idx} className="text-[11px] text-stone-700 border-t border-stone-100 pt-1.5">
+                        <strong className="text-emerald-700">{ins.title}</strong>: {ins.detail}
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {/* PDF and Save Actions */}
+                <div className="flex gap-2">
+                  <button
+                    onClick={downloadPdf}
+                    className="flex-1 rounded-xl bg-brand-600 py-2.5 text-xs font-bold text-white hover:bg-brand-700 transition"
+                  >
+                    {t("downloadPdf", lang)}
+                  </button>
+                  <button
+                    onClick={saveProfile}
+                    className="rounded-xl border border-stone-300 bg-white px-4 py-2.5 text-xs font-bold text-stone-700 hover:border-brand-600 transition"
+                  >
+                    {t("save", lang)}
+                  </button>
+                </div>
+
+                <div className="flex flex-wrap gap-2 text-[11px] text-stone-500 pt-2 border-t border-stone-200">
+                  <button onClick={shareResults} className="underline hover:text-brand-700">Share Link</button>
+                  <span>·</span>
+                  <button onClick={emailResults} className="underline hover:text-brand-700">Email Me</button>
+                  <span>·</span>
+                  <button onClick={shareWhatsApp} className="underline hover:text-brand-700">WhatsApp</button>
+                  <span>·</span>
+                  <button onClick={exportProfile} className="underline hover:text-brand-700">Export JSON</button>
+                </div>
+
+                <PdfHistory signedIn={!!ent?.signedIn} />
+                {saved && <p className="text-xs text-stone-500 font-medium">{saved}</p>}
+              </div>
+            )}
+          </section>
+        </div>
+      )}
+
+      {/* Hidden File Input for Import */}
+      <input
+        ref={importRef}
+        type="file"
+        accept="application/json"
+        className="hidden"
+        onChange={(e) => e.target.files?.[0] && importProfile(e.target.files[0])}
+      />
+
+      {/* Upsell Modal */}
       <UpsellModal message={upsell} onClose={() => setUpsell(null)} />
+
+      {/* Customize Dashboard Modal */}
+      <CustomizeDashboardModal
+        prefs={prefs}
+        isOpen={customizeOpen}
+        onClose={() => setCustomizeOpen(false)}
+        onUpdatePreferences={handleUpdatePreferences}
+      />
     </main>
   );
 }
