@@ -28,12 +28,16 @@ export async function POST(req: NextRequest) {
 
   const sb = await supabaseServer();
   if (!sb) {
-    demoStore.set("demo-user", {
+    const record = {
       profile,
       computation,
       intake_state: intakeState ?? null,
       updated_at: new Date().toISOString(),
-    });
+    };
+    demoStore.set(label, record);
+    if (label === "My profile") {
+      demoStore.set("demo-user", record);
+    }
     return NextResponse.json({ saved: true, mode: "demo" });
   }
   const { data: auth } = await sb.auth.getUser();
@@ -77,13 +81,13 @@ export async function POST(req: NextRequest) {
 /** Load the user's latest profile — or a specific one via ?label= (Batch 38). */
 export async function GET(req: NextRequest) {
   const sb = await supabaseServer();
+  const label = req.nextUrl.searchParams.get("label");
   if (!sb) {
-    const rec = demoStore.get("demo-user");
+    const rec = (label ? demoStore.get(label) : null) ?? demoStore.get("My profile") ?? demoStore.get("demo-user");
     return NextResponse.json({ record: rec ?? null, mode: "demo" });
   }
   const { data: auth } = await sb.auth.getUser();
   if (!auth.user) return NextResponse.json({ record: null, mode: "anonymous" });
-  const label = req.nextUrl.searchParams.get("label");
   let q = sb
     .from("tax_profiles")
     .select("profile, computation, intake_state, updated_at, label")
@@ -96,15 +100,18 @@ export async function GET(req: NextRequest) {
 
 /** Batch 57 — remove a saved profile/client by label. RLS scopes to the owner. */
 export async function DELETE(req: NextRequest) {
+  const label = req.nextUrl.searchParams.get("label");
+  if (!label) return NextResponse.json({ error: "label required" }, { status: 400 });
+
   const sb = await supabaseServer();
   if (!sb) {
-    demoStore.delete("demo-user");
+    demoStore.delete(label);
+    if (label === "My profile") demoStore.delete("demo-user");
     return NextResponse.json({ deleted: true, mode: "demo" });
   }
   const { data: auth } = await sb.auth.getUser();
   if (!auth.user) return NextResponse.json({ error: "sign in required" }, { status: 401 });
-  const label = req.nextUrl.searchParams.get("label");
-  if (!label) return NextResponse.json({ error: "label required" }, { status: 400 });
+
   const { data: gone, error } = await sb
     .from("tax_profiles")
     .delete()
