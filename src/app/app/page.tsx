@@ -18,9 +18,9 @@ import { nextDeadline } from "@/lib/deadlines";
 import { trackEvent } from "../track";
 
 // Personalization Imports
-import { getLocalPreferences, saveLocalPreferences, syncPreferencesToServer } from "@/lib/personalization/storage";
+import { getLocalPreferences, saveLocalPreferences, syncPreferencesToServer, setPersona } from "@/lib/personalization/storage";
 import { PERSONA_PROFILES } from "@/lib/personalization/presets";
-import type { UserPreferences } from "@/lib/personalization/types";
+import type { UserPersona, UserPreferences } from "@/lib/personalization/types";
 import CustomizeDashboardModal from "./CustomizeDashboardModal";
 import TaxOverviewWidget from "./widgets/TaxOverviewWidget";
 import DeadlineTrackerWidget from "./widgets/DeadlineTrackerWidget";
@@ -32,11 +32,14 @@ import ClientWorkbookWidget from "./widgets/ClientWorkbookWidget";
 import CorporateMatWidget from "./widgets/CorporateMatWidget";
 import QuickActionsWidget from "./widgets/QuickActionsWidget";
 import AiCopilotWidget from "./widgets/AiCopilotWidget";
+import DualActCrosswalkWidget from "./widgets/DualActCrosswalkWidget";
+import McpBridgeWidget from "./widgets/McpBridgeWidget";
+import PracticeAnalyticsWidget from "./widgets/PracticeAnalyticsWidget";
 
 type Msg = { role: "user" | "assistant"; content: string };
 
 const OPENER =
-  "Hi! I'm TaxSense AI — think of me as a CA who never makes you fill a form. Let's sort your FY 2025-26 taxes. To start: how do you earn — salary, freelancing/business, rent, stock sales, or a mix?";
+  "Hi! I'm TaxSense AI — think of me as a Senior CA who never makes you fill a form. Ready for AY 2026-27 & Tax Year 2026-27 (Income-tax Act 2025 + Finance Act 2026). How do you earn — salary, freelancing/44ADA, business, stocks/crypto, or managing client returns?";
 
 const inr = (n: number) => "₹" + Math.round(n).toLocaleString("en-IN");
 
@@ -60,6 +63,8 @@ export default function AppPage() {
   const [prefs, setPrefs] = useState<UserPreferences>(() => getLocalPreferences());
   const [viewMode, setViewMode] = useState<"personalized" | "classic">("personalized");
   const [customizeOpen, setCustomizeOpen] = useState(false);
+  const [editLayoutMode, setEditLayoutMode] = useState(false);
+  const [draggedWidgetId, setDraggedWidgetId] = useState<string | null>(null);
 
   // Sync initial viewMode with stored preference
   useEffect(() => {
@@ -524,7 +529,7 @@ export default function AppPage() {
             <div className="flex items-center gap-3.5">
               <span className="text-4xl">{activePersonaMeta.icon}</span>
               <div>
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <h1 className="text-lg font-bold text-white">{activePersonaMeta.title}</h1>
                   <span className="rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-2 py-0.2 text-[10px] font-bold">
                     Active Workspace
@@ -534,13 +539,49 @@ export default function AppPage() {
               </div>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <select
+                value={prefs.persona}
+                onChange={(e) => {
+                  const next = setPersona(prefs, e.target.value as UserPersona);
+                  setPrefs(next);
+                }}
+                aria-label="Switch active persona"
+                className="rounded-xl border border-stone-700 bg-stone-950 px-3 py-2 text-xs font-semibold text-emerald-300 focus:border-emerald-500 focus:outline-hidden"
+              >
+                {(Object.keys(PERSONA_PROFILES) as UserPersona[]).map((pKey) => (
+                  <option key={pKey} value={pKey}>
+                    {PERSONA_PROFILES[pKey].icon} {PERSONA_PROFILES[pKey].title}
+                  </option>
+                ))}
+              </select>
+
+              <button
+                type="button"
+                onClick={() => setEditLayoutMode(!editLayoutMode)}
+                className={`rounded-xl border px-3 py-2 text-xs font-semibold transition flex items-center gap-1.5 ${
+                  editLayoutMode
+                    ? "border-amber-400 bg-amber-500/20 text-amber-300"
+                    : "border-stone-700 bg-stone-800 hover:bg-stone-700 text-white"
+                }`}
+              >
+                <span>⠿</span> {editLayoutMode ? "Done Editing" : "Drag & Resize"}
+              </button>
+
               <button
                 onClick={() => setCustomizeOpen(true)}
                 className="rounded-xl border border-stone-700 bg-stone-800 hover:bg-stone-700 px-3.5 py-2 text-xs font-semibold text-white transition flex items-center gap-1.5"
               >
                 <span>⚙️</span> Customize Widgets
               </button>
+
+              <Link
+                href="/tools"
+                className="rounded-xl border border-stone-700 bg-stone-950 hover:border-emerald-500/50 px-3 py-2 text-xs font-semibold text-stone-200 transition"
+              >
+                My Ranked Tools ↗
+              </Link>
+
               <button
                 onClick={() => handleToggleViewMode("classic")}
                 className="rounded-xl bg-emerald-500 hover:bg-emerald-400 px-3.5 py-2 text-xs font-bold text-stone-950 transition"
@@ -550,108 +591,213 @@ export default function AppPage() {
             </div>
           </div>
 
+          {editLayoutMode && (
+            <div className="rounded-xl border border-amber-500/40 bg-amber-950/20 px-4 py-2.5 text-xs text-amber-200 flex flex-wrap items-center justify-between gap-2">
+              <span>
+                <strong>Interactive Layout Mode:</strong> Drag and drop any widget card onto another to reorder, or use the top-right controls on each card to resize (`Full` / `Half`) or hide.
+              </span>
+              <button
+                type="button"
+                onClick={() => setCustomizeOpen(true)}
+                className="underline font-bold text-amber-300 hover:text-white"
+              >
+                Restore hidden widgets →
+              </button>
+            </div>
+          )}
+
           {/* Dynamic Grid of Configured Widgets */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className={`grid grid-cols-1 md:grid-cols-2 ${prefs.themeDensity === "compact" ? "gap-3" : "gap-5"}`}>
             {prefs.activeLayout.widgets
               .filter((w) => w.visible)
-              .map((widgetConfig) => {
+              .map((widgetConfig, visIndex) => {
                 const isFull = widgetConfig.size === "full";
                 const wrapperClass = isFull ? "md:col-span-2" : "col-span-1";
 
+                const moveVisibleWidget = (dir: -1 | 1) => {
+                  const all = [...prefs.activeLayout.widgets];
+                  const fromIdx = all.findIndex((x) => x.widgetId === widgetConfig.widgetId);
+                  const visibleIds = all.filter((x) => x.visible).map((x) => x.widgetId);
+                  const targetVisId = visibleIds[visIndex + dir];
+                  if (fromIdx < 0 || !targetVisId) return;
+                  const toIdx = all.findIndex((x) => x.widgetId === targetVisId);
+                  const [moved] = all.splice(fromIdx, 1);
+                  all.splice(toIdx, 0, moved);
+                  handleUpdatePreferences({
+                    ...prefs,
+                    activeLayout: {
+                      ...prefs.activeLayout,
+                      widgets: all.map((w, i) => ({ ...w, order: i + 1 })),
+                    },
+                  });
+                };
+
+                const toggleCardSize = () => {
+                  handleUpdatePreferences({
+                    ...prefs,
+                    activeLayout: {
+                      ...prefs.activeLayout,
+                      widgets: prefs.activeLayout.widgets.map((w) =>
+                        w.widgetId === widgetConfig.widgetId
+                          ? { ...w, size: w.size === "full" ? "half" : "full" }
+                          : w
+                      ),
+                    },
+                  });
+                };
+
+                const hideCard = () => {
+                  handleUpdatePreferences({
+                    ...prefs,
+                    activeLayout: {
+                      ...prefs.activeLayout,
+                      widgets: prefs.activeLayout.widgets.map((w) =>
+                        w.widgetId === widgetConfig.widgetId ? { ...w, visible: false } : w
+                      ),
+                    },
+                  });
+                };
+
+                const handleDrop = (targetId: string) => {
+                  if (!draggedWidgetId || draggedWidgetId === targetId) return;
+                  const all = [...prefs.activeLayout.widgets];
+                  const fromIdx = all.findIndex((x) => x.widgetId === draggedWidgetId);
+                  const toIdx = all.findIndex((x) => x.widgetId === targetId);
+                  if (fromIdx < 0 || toIdx < 0) return;
+                  const [moved] = all.splice(fromIdx, 1);
+                  all.splice(toIdx, 0, moved);
+                  setDraggedWidgetId(null);
+                  handleUpdatePreferences({
+                    ...prefs,
+                    activeLayout: {
+                      ...prefs.activeLayout,
+                      widgets: all.map((w, i) => ({ ...w, order: i + 1 })),
+                    },
+                  });
+                };
+
+                let content: React.ReactNode = null;
                 switch (widgetConfig.widgetId) {
                   case "tax_overview":
-                    return (
-                      <div key={widgetConfig.widgetId} className={wrapperClass}>
-                        <TaxOverviewWidget
-                          computation={result?.comparison}
-                          profile={state?.profile}
-                          onOpenPlanner={() => {
-                            handleToggleViewMode("classic");
-                            setTab("planner");
-                          }}
-                        />
-                      </div>
+                    content = (
+                      <TaxOverviewWidget
+                        computation={result?.comparison}
+                        profile={state?.profile}
+                        onOpenPlanner={() => {
+                          handleToggleViewMode("classic");
+                          setTab("planner");
+                        }}
+                      />
                     );
-
+                    break;
                   case "deadline_tracker":
-                    return (
-                      <div key={widgetConfig.widgetId} className={wrapperClass}>
-                        <DeadlineTrackerWidget />
-                      </div>
-                    );
-
+                    content = <DeadlineTrackerWidget />;
+                    break;
                   case "crypto_shield":
-                    return (
-                      <div key={widgetConfig.widgetId} className={wrapperClass}>
-                        <CryptoVdaWidget />
-                      </div>
-                    );
-
+                    content = <CryptoVdaWidget />;
+                    break;
                   case "tds_radar":
-                    return (
-                      <div key={widgetConfig.widgetId} className={wrapperClass}>
-                        <TdsRadarWidget />
-                      </div>
-                    );
-
+                    content = <TdsRadarWidget />;
+                    break;
                   case "notice_radar":
-                    return (
-                      <div key={widgetConfig.widgetId} className={wrapperClass}>
-                        <NoticeDefenseWidget />
-                      </div>
-                    );
-
+                    content = <NoticeDefenseWidget />;
+                    break;
                   case "regime_breakeven":
-                    return (
-                      <div key={widgetConfig.widgetId} className={wrapperClass}>
-                        <RegimeBreakevenWidget />
-                      </div>
-                    );
-
+                    content = <RegimeBreakevenWidget />;
+                    break;
                   case "client_roster":
-                    return (
-                      <div key={widgetConfig.widgetId} className={wrapperClass}>
-                        <ClientWorkbookWidget />
-                      </div>
-                    );
-
+                    content = <ClientWorkbookWidget />;
+                    break;
                   case "corporate_mat":
-                    return (
-                      <div key={widgetConfig.widgetId} className={wrapperClass}>
-                        <CorporateMatWidget />
-                      </div>
-                    );
-
+                    content = <CorporateMatWidget />;
+                    break;
+                  case "act_crosswalk":
+                    content = <DualActCrosswalkWidget />;
+                    break;
+                  case "mcp_api_bridge":
+                    content = <McpBridgeWidget />;
+                    break;
+                  case "practice_analytics":
+                    content = <PracticeAnalyticsWidget />;
+                    break;
                   case "quick_actions":
-                    return (
-                      <div key={widgetConfig.widgetId} className={wrapperClass}>
-                        <QuickActionsWidget
-                          onOpenPlanner={() => {
-                            handleToggleViewMode("classic");
-                            setTab("planner");
-                          }}
-                          onGeneratePdf={downloadPdf}
-                        />
-                      </div>
+                    content = (
+                      <QuickActionsWidget
+                        onOpenPlanner={() => {
+                          handleToggleViewMode("classic");
+                          setTab("planner");
+                        }}
+                        onGeneratePdf={downloadPdf}
+                      />
                     );
-
+                    break;
                   case "ai_assistant":
-                    return (
-                      <div key={widgetConfig.widgetId} className={wrapperClass}>
-                        <AiCopilotWidget
-                          onSendMessage={(msg) => {
-                            handleToggleViewMode("classic");
-                            send(msg);
-                          }}
-                          onOpenSplitChat={() => handleToggleViewMode("classic")}
-                          busy={busy}
-                        />
-                      </div>
+                    content = (
+                      <AiCopilotWidget
+                        onSendMessage={(msg) => {
+                          handleToggleViewMode("classic");
+                          send(msg);
+                        }}
+                        onOpenSplitChat={() => handleToggleViewMode("classic")}
+                        busy={busy}
+                      />
                     );
-
-                  default:
-                    return null;
+                    break;
                 }
+
+                if (!content) return null;
+
+                return (
+                  <div
+                    key={widgetConfig.widgetId}
+                    draggable={editLayoutMode}
+                    onDragStart={() => editLayoutMode && setDraggedWidgetId(widgetConfig.widgetId)}
+                    onDragOver={(e) => {
+                      if (editLayoutMode) e.preventDefault();
+                    }}
+                    onDrop={() => editLayoutMode && handleDrop(widgetConfig.widgetId)}
+                    className={`${wrapperClass} relative group ${
+                      editLayoutMode ? "cursor-grab ring-1 ring-amber-500/40 rounded-2xl" : ""
+                    }`}
+                  >
+                    {editLayoutMode && (
+                      <div className="mb-1.5 flex items-center justify-between rounded-xl bg-stone-900/95 border border-amber-500/30 px-3 py-1.5 text-[11px]">
+                        <span className="font-mono text-amber-300 font-bold">⠿ Drag to reorder</span>
+                        <div className="flex items-center gap-1">
+                          <button
+                            type="button"
+                            onClick={() => moveVisibleWidget(-1)}
+                            className="rounded bg-stone-800 px-2 py-0.5 text-stone-200 hover:bg-stone-700"
+                          >
+                            ←
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => moveVisibleWidget(1)}
+                            className="rounded bg-stone-800 px-2 py-0.5 text-stone-200 hover:bg-stone-700"
+                          >
+                            →
+                          </button>
+                          <button
+                            type="button"
+                            onClick={toggleCardSize}
+                            className="rounded bg-stone-800 px-2 py-0.5 text-stone-200 hover:bg-stone-700"
+                          >
+                            {widgetConfig.size === "full" ? "Half Width" : "Full Width"}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={hideCard}
+                            className="rounded bg-red-950/60 px-2 py-0.5 text-red-300 hover:bg-red-900"
+                          >
+                            Hide ✕
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                    {content}
+                  </div>
+                );
               })}
           </div>
         </div>

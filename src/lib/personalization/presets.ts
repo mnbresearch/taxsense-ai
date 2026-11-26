@@ -150,10 +150,11 @@ export function getDefaultLayoutForPersona(persona: UserPersona): DashboardLayou
         widgets: [
           { widgetId: "tax_overview", order: 1, visible: true, size: "half" },
           { widgetId: "deadline_tracker", order: 2, visible: true, size: "half" },
-          { widgetId: "tds_radar", order: 3, visible: true, size: "half" },
-          { widgetId: "notice_radar", order: 4, visible: true, size: "half" },
-          { widgetId: "quick_actions", order: 5, visible: true, size: "full" },
-          { widgetId: "ai_assistant", order: 6, visible: true, size: "full" },
+          { widgetId: "act_crosswalk", order: 3, visible: true, size: "half" },
+          { widgetId: "tds_radar", order: 4, visible: true, size: "half" },
+          { widgetId: "notice_radar", order: 5, visible: true, size: "half" },
+          { widgetId: "quick_actions", order: 6, visible: true, size: "full" },
+          { widgetId: "ai_assistant", order: 7, visible: true, size: "full" },
         ],
       };
 
@@ -164,14 +165,17 @@ export function getDefaultLayoutForPersona(persona: UserPersona): DashboardLayou
         persona: "ca_practitioner",
         widgets: [
           { widgetId: "client_roster", order: 1, visible: true, size: "full" },
-          { widgetId: "notice_radar", order: 2, visible: true, size: "half" },
-          { widgetId: "tds_radar", order: 3, visible: true, size: "half" },
-          { widgetId: "deadline_tracker", order: 4, visible: true, size: "half" },
-          { widgetId: "regime_breakeven", order: 5, visible: true, size: "half" },
-          { widgetId: "tax_overview", order: 6, visible: true, size: "half" },
-          { widgetId: "corporate_mat", order: 7, visible: true, size: "half" },
-          { widgetId: "quick_actions", order: 8, visible: true, size: "full" },
-          { widgetId: "ai_assistant", order: 9, visible: true, size: "full" },
+          { widgetId: "practice_analytics", order: 2, visible: true, size: "half" },
+          { widgetId: "act_crosswalk", order: 3, visible: true, size: "half" },
+          { widgetId: "notice_radar", order: 4, visible: true, size: "half" },
+          { widgetId: "mcp_api_bridge", order: 5, visible: true, size: "half" },
+          { widgetId: "tds_radar", order: 6, visible: true, size: "half" },
+          { widgetId: "deadline_tracker", order: 7, visible: true, size: "half" },
+          { widgetId: "regime_breakeven", order: 8, visible: true, size: "half" },
+          { widgetId: "corporate_mat", order: 9, visible: true, size: "half" },
+          { widgetId: "tax_overview", order: 10, visible: true, size: "full" },
+          { widgetId: "quick_actions", order: 11, visible: true, size: "full" },
+          { widgetId: "ai_assistant", order: 12, visible: true, size: "full" },
         ],
       };
 
@@ -182,11 +186,14 @@ export function getDefaultLayoutForPersona(persona: UserPersona): DashboardLayou
         persona: "corporate_cfo",
         widgets: [
           { widgetId: "corporate_mat", order: 1, visible: true, size: "half" },
-          { widgetId: "deadline_tracker", order: 2, visible: true, size: "half" },
-          { widgetId: "tds_radar", order: 3, visible: true, size: "half" },
-          { widgetId: "notice_radar", order: 4, visible: true, size: "half" },
-          { widgetId: "quick_actions", order: 5, visible: true, size: "full" },
-          { widgetId: "ai_assistant", order: 6, visible: true, size: "full" },
+          { widgetId: "mcp_api_bridge", order: 2, visible: true, size: "half" },
+          { widgetId: "practice_analytics", order: 3, visible: true, size: "half" },
+          { widgetId: "act_crosswalk", order: 4, visible: true, size: "half" },
+          { widgetId: "deadline_tracker", order: 5, visible: true, size: "half" },
+          { widgetId: "tds_radar", order: 6, visible: true, size: "half" },
+          { widgetId: "notice_radar", order: 7, visible: true, size: "half" },
+          { widgetId: "quick_actions", order: 8, visible: true, size: "full" },
+          { widgetId: "ai_assistant", order: 9, visible: true, size: "full" },
         ],
       };
 

@@ -1,94 +1,138 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
 
-interface ClientRow {
+interface RosterClient {
   label: string;
-  panMask: string;
-  status: string;
-  regime: string;
-  totalTax: number;
+  updated_at: string;
+  recommended: "old" | "new" | null;
+  tax: number | null;
+  income: number | null;
 }
 
+const inr = (n: number) => "₹" + Math.round(n).toLocaleString("en-IN");
+
 export default function ClientWorkbookWidget() {
-  const [clients, setClients] = useState<ClientRow[]>([
-    { label: "Mridul Verma (Tech Consultant)", panMask: "ABCDE****F", status: "Computed", regime: "New", totalTax: 142000 },
-    { label: "Apex Retail Pvt Ltd", panMask: "AAACA****K", status: "115BAA Selected", regime: "22% Flat", totalTax: 485000 },
-    { label: "Dr. Ananya Rao (Clinic)", panMask: "BQZPR****M", status: "44ADA Eligible", regime: "New", totalTax: 88500 },
-  ]);
+  const [clients, setClients] = useState<RosterClient[]>([]);
+  const [search, setSearch] = useState("");
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    fetch("/api/profile/list")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (Array.isArray(d?.items)) setClients(d.items);
+      })
+      .catch(() => {})
+      .finally(() => setLoading(false));
+  }, []);
+
+  const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    if (!q) return clients;
+    return clients.filter((c) => c.label.toLowerCase().includes(q));
+  }, [clients, search]);
 
   return (
     <div className="rounded-2xl border border-stone-800 bg-stone-900/90 p-5 shadow-lg backdrop-blur-md flex flex-col justify-between h-full">
       <div>
-        <div className="flex items-center justify-between border-b border-stone-800 pb-3">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-stone-800 pb-3">
           <div className="flex items-center gap-2">
             <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-indigo-500/10 text-indigo-400 font-bold text-sm">
               🗂️
             </span>
             <div>
               <h3 className="text-sm font-bold text-white">Practice Client Roster</h3>
-              <p className="text-[11px] text-stone-400">Multi-client workbook &amp; quick workspace load</p>
+              <p className="text-[11px] text-stone-400">Live multi-client workbook &amp; instant workspace switch</p>
             </div>
           </div>
-          <Link
-            href="/pro/clients"
-            className="rounded-full bg-indigo-500/10 text-indigo-300 border border-indigo-500/30 px-2.5 py-0.5 text-[10px] font-bold"
-          >
-            Manage Roster ({clients.length})
-          </Link>
+          <div className="flex items-center gap-2">
+            <input
+              type="text"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Filter client..."
+              className="rounded-lg border border-stone-700 bg-stone-950 px-2.5 py-1 text-xs text-white placeholder-stone-500 w-36 focus:border-indigo-500 focus:outline-hidden"
+            />
+            <Link
+              href="/pro/clients"
+              className="rounded-full bg-indigo-500/10 text-indigo-300 border border-indigo-500/30 px-2.5 py-1 text-[10px] font-bold hover:bg-indigo-500/20"
+            >
+              Manage Roster ({clients.length})
+            </Link>
+          </div>
         </div>
 
-        <div className="mt-4 overflow-x-auto">
-          <table className="w-full text-left text-xs">
-            <thead>
-              <tr className="border-b border-stone-800 text-stone-500 text-[10px] uppercase font-bold tracking-wider">
-                <th className="pb-2">Client / Entity</th>
-                <th className="pb-2">Status</th>
-                <th className="pb-2">Regime</th>
-                <th className="pb-2 text-right">Computed Tax</th>
-                <th className="pb-2 text-right">Action</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-stone-800/60">
-              {clients.map((c) => (
-                <tr key={c.label} className="hover:bg-stone-800/30">
-                  <td className="py-2.5 pr-2 font-medium text-stone-200">
-                    <div>{c.label}</div>
-                    <span className="text-[10px] text-stone-500 font-mono">{c.panMask}</span>
-                  </td>
-                  <td className="py-2.5 pr-2">
-                    <span className="rounded-md bg-stone-800 px-2 py-0.5 text-[10px] text-stone-300">
-                      {c.status}
-                    </span>
-                  </td>
-                  <td className="py-2.5 pr-2 text-emerald-400 font-medium">{c.regime}</td>
-                  <td className="py-2.5 pr-2 text-right font-mono text-stone-200">
-                    ₹{c.totalTax.toLocaleString("en-IN")}
-                  </td>
-                  <td className="py-2.5 text-right">
-                    <Link
-                      href={`/app?client=${encodeURIComponent(c.label)}`}
-                      className="rounded-md bg-brand-600/30 border border-brand-500/40 px-2 py-1 text-[11px] font-bold text-brand-300 hover:bg-brand-600/50 transition"
-                    >
-                      Open ↗
-                    </Link>
-                  </td>
+        <div className="mt-4 overflow-x-auto max-h-60">
+          {loading ? (
+            <p className="text-xs text-stone-400 py-4">Loading practice roster…</p>
+          ) : filtered.length === 0 ? (
+            <p className="text-xs text-stone-500 py-4">No matching client profiles found.</p>
+          ) : (
+            <table className="w-full text-left text-xs">
+              <thead>
+                <tr className="border-b border-stone-800 text-stone-500 text-[10px] uppercase font-bold tracking-wider">
+                  <th className="pb-2">Client / Entity</th>
+                  <th className="pb-2">Regime</th>
+                  <th className="pb-2 text-right">Income</th>
+                  <th className="pb-2 text-right">Computed Tax</th>
+                  <th className="pb-2 text-right">Action</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody className="divide-y divide-stone-800/60">
+                {filtered.map((c) => (
+                  <tr key={c.label} className="hover:bg-stone-800/30">
+                    <td className="py-2.5 pr-2 font-medium text-stone-200">{c.label}</td>
+                    <td className="py-2.5 pr-2">
+                      <span
+                        className={`rounded-md px-2 py-0.5 text-[10px] font-bold uppercase ${
+                          c.recommended === "new"
+                            ? "bg-emerald-500/20 text-emerald-300"
+                            : "bg-amber-500/20 text-amber-300"
+                        }`}
+                      >
+                        {c.recommended ?? "Pending"}
+                      </span>
+                    </td>
+                    <td className="py-2.5 pr-2 text-right font-mono text-stone-400">
+                      {c.income != null ? inr(c.income) : "—"}
+                    </td>
+                    <td className="py-2.5 pr-2 text-right font-mono font-bold text-stone-200">
+                      {c.tax != null ? inr(c.tax) : "—"}
+                    </td>
+                    <td className="py-2.5 text-right">
+                      <Link
+                        href={`/app?client=${encodeURIComponent(c.label)}`}
+                        className="rounded-md bg-brand-600/30 border border-brand-500/40 px-2 py-1 text-[11px] font-bold text-brand-300 hover:bg-brand-600/50 transition"
+                      >
+                        Open ↗
+                      </Link>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
         </div>
       </div>
 
       <div className="mt-4 pt-3 border-t border-stone-800 flex items-center justify-between text-xs">
-        <span className="text-[11px] text-stone-500">All client computations remain strictly isolated u/s RLS.</span>
-        <Link
-          href="/pro/clients"
-          className="rounded-lg bg-stone-800 px-3 py-1.5 text-xs font-semibold text-stone-200 hover:bg-stone-700 transition"
-        >
-          Add Client Profile +
-        </Link>
+        <span className="text-[11px] text-stone-500">Protected by Supabase Row-Level Security &amp; Team Roles.</span>
+        <div className="flex items-center gap-2">
+          <Link
+            href="/tools/bulk-compute"
+            className="rounded-lg border border-stone-700 bg-stone-950 px-3 py-1.5 text-xs font-semibold text-stone-300 hover:text-white transition"
+          >
+            Batch CSV ⚡
+          </Link>
+          <Link
+            href="/pro/clients"
+            className="rounded-lg bg-stone-800 px-3 py-1.5 text-xs font-semibold text-stone-200 hover:bg-stone-700 transition"
+          >
+            Add Client + Team +
+          </Link>
+        </div>
       </div>
     </div>
   );

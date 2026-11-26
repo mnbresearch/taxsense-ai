@@ -105,6 +105,36 @@ export const ALL_WIDGETS: WidgetDefinition[] = [
     targetPersonas: ["salaried", "freelancer_consultant", "trader_investor", "ca_practitioner", "corporate_cfo", "hni_real_estate"],
     icon: "🤖",
   },
+  {
+    id: "act_crosswalk",
+    title: "Income-tax Act 1961 ↔ 2025 Crosswalk",
+    description: "Live instant lookup translating 1961 Act sections into Income-tax Act 2025 & Finance Act 2026 marks.",
+    category: "practice_compliance",
+    defaultSize: "half",
+    requiredFeatureId: "act_2025_crosswalk",
+    targetPersonas: ["ca_practitioner", "corporate_cfo", "freelancer_consultant", "hni_real_estate"],
+    icon: "📘",
+  },
+  {
+    id: "mcp_api_bridge",
+    title: "MCP Server & AI Agent API Bridge",
+    description: "Manage tsk_ API keys, copy Claude/Cursor/Antigravity MCP config, and run live MCP tax tool diagnostics.",
+    category: "corporate_mat",
+    defaultSize: "half",
+    requiredFeatureId: "api_platform",
+    targetPersonas: ["ca_practitioner", "corporate_cfo"],
+    icon: "🔌",
+  },
+  {
+    id: "practice_analytics",
+    title: "CA Firm Portfolio & Batch Audit Analytics",
+    description: "Live firm-wide regime distribution, aggregate tax liability managed, and one-click CSV batch audit launcher.",
+    category: "practice_compliance",
+    defaultSize: "half",
+    requiredFeatureId: "bulk_compute_audit",
+    targetPersonas: ["ca_practitioner", "corporate_cfo"],
+    icon: "📊",
+  },
 ];
 
 export function getWidgetById(id: string): WidgetDefinition | undefined {

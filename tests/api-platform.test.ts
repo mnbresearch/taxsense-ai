@@ -56,7 +56,7 @@ describe("key format & hashing", () => {
     expect(k.secretHash).toBe(hashSecret(k.secret));
     expect(k.secretHash).not.toContain(k.secret);
     expect(secretMatches(k.secret, k.secretHash)).toBe(true);
-    expect(secretMatches(k.secret.slice(0, -1) + "A", k.secretHash)).toBe(false);
+    expect(secretMatches(k.secret.slice(0, -1) + (k.secret.endsWith("A") ? "B" : "A"), k.secretHash)).toBe(false);
   });
   it("rejects malformed keys", () => {
     for (const bad of ["", "tsk_", "Bearer x", "tsk_zzzzzzzzzzzzzzzz_" + "a".repeat(43), "tsk_0123456789abcdef_short"]) expect(parseKey(bad)).toBeNull();

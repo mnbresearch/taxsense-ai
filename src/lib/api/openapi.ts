@@ -13,10 +13,10 @@ export function openApiSpec(baseUrl = "https://taxsense.mnbresearch.com") {
   return {
     openapi: "3.1.0",
     info: {
-      title: "TaxSense AI API",
-      version: "1.0.0",
+      title: "TaxSense AI API & MCP Platform",
+      version: "1.1.0",
       description:
-        "Indian income-tax computation (FY 2025-26 / AY 2026-27), Form 16/AIS parsing, deadlines, saved profiles and signed webhooks. " +
+        "Indian income-tax computation (AY 2026-27 / Tax Year 2026-27, Income-tax Act 1961 & 2025 + Finance Act 2026), batch compute, Form 16/AIS parsing, Model Context Protocol (MCP) agent server, deadlines, saved profiles and signed webhooks. " +
         "Authenticate with `Authorization: Bearer tsk_…`. Keys are created at /developers. Responses are `{ data }` or `{ error: { code, message }, requestId }`. " +
         "Computations are informational, not tax advice.",
       contact: { email: "contact@mnbresearch.com" },
@@ -66,6 +66,19 @@ export function openApiSpec(baseUrl = "https://taxsense.mnbresearch.com") {
         summary: "Compute tax under both regimes", security: sec("compute"),
         requestBody: { required: true, ...json({ type: "object", required: ["profile"], properties: { profile: { $ref: "#/components/schemas/TaxProfile" } } }) },
         responses: { "200": { description: "Computation", ...data({ $ref: "#/components/schemas/Computation" }) }, "400": err, "413": err, ...std } } },
+      "/batch-compute": { post: {
+        summary: "Bulk compute dual-regime tax & ITR form across up to 500 client profiles (JSON or CSV)", security: sec("compute"),
+        requestBody: { required: true, ...json({ type: "object", properties: { profiles: { type: "array", items: { $ref: "#/components/schemas/TaxProfile" } }, csv: { type: "string" } } }) },
+        responses: { "200": { description: "Batch summary & results" }, "400": err, "413": err, ...std } } },
+      "/mcp": {
+        get: { summary: "Model Context Protocol (MCP) server discovery & tool catalog", security: [], responses: { "200": { description: "MCP manifest" } } },
+        post: {
+          summary: "Execute MCP JSON-RPC 2.0 requests (tools/list, tools/call, resources/read, prompts/get)",
+          security: sec("mcp:tools"),
+          requestBody: { required: true, ...json({ type: "object", required: ["jsonrpc", "method"], properties: { jsonrpc: { type: "string", enum: ["2.0"] }, id: {}, method: { type: "string" }, params: { type: "object" } } }) },
+          responses: { "200": { description: "JSON-RPC 2.0 response" }, "400": err, ...std },
+        },
+      },
       "/documents/parse": { post: {
         summary: "Parse Form 16 (Part B) or AIS/TIS text — deterministic, nothing stored", security: sec("documents:parse"),
         requestBody: { required: true, ...json({ type: "object", required: ["text"], properties: { text: { type: "string", maxLength: 200000 }, kind: { type: "string", enum: ["form16", "ais"] } } }) },

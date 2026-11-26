@@ -121,7 +121,7 @@ export const PRO_TOOLS: ProTool[] = [
   },
   {
     id: "tds-rates", title: "TDS Desk", icon: "📑",
-    desc: "FY 2025-26 rates & thresholds (incl. the new 194T), 201(1A) interest both legs, 234E fees, deductor's calendar.",
+    desc: "AY 2026-27 & TY 2026-27 rates & thresholds (194T + consolidated 2025 Act Sec. 393), 201(1A) interest, 234E fees.",
     href: "/tools/tds-rates", segment: "practitioner", tier: "free",
   },
   {
@@ -194,6 +194,21 @@ export const PRO_TOOLS: ProTool[] = [
     id: "enterprise-tds", title: "Enterprise TDS & 194T Desk", icon: "📊",
     desc: "Form 24Q/26Q/27Q thresholds, Section 194T partner payments, 194H 2% rate, 234E late filing fees, and 206AA non-PAN rates.",
     href: "/tools/enterprise-tds", segment: "firm", tier: "pro",
+  },
+  {
+    id: "act-2025", title: "Income-tax Act 2025 Crosswalk", icon: "📘",
+    desc: "1961 Act ↔ Income-tax Act 2025 section translator, Finance Act 2026 marks, and flat 2% LRS TCS calculator.",
+    href: "/tools/act-2025", segment: "practitioner", tier: "free",
+  },
+  {
+    id: "bulk-compute", title: "CA Bulk Client Batch Audit", icon: "⚡",
+    desc: "Upload/paste up to 500 client rows via CSV — compute Old vs New savings & ITR forms simultaneously.",
+    href: "/tools/bulk-compute", segment: "firm", tier: "free",
+  },
+  {
+    id: "mcp-api", title: "MCP Server & REST API Keys", icon: "🤖",
+    desc: "Connect Claude Desktop, Cursor, or Antigravity to 10 deterministic tax tools with tsk_ API keys.",
+    href: "/developers", segment: "firm", tier: "free",
   },
 ];
 

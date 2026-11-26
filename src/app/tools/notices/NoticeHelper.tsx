@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { NOTICES } from "@/lib/notices";
 import {
@@ -29,12 +29,20 @@ export default function NoticeHelper() {
   const [pan, setPan] = useState("ABCDE1234F");
   const [name, setName] = useState("Rajiv Mehta");
   const [ay, setAy] = useState("AY 2026-27");
-  const [din, setDin] = useState("DIN202511048291048");
+  const [din, setDin] = useState("DIN202611048291048");
   const [demand, setDemand] = useState<number>(34_500);
   const [discrepancy, setDiscrepancy] = useState<DiscrepancyReason>("tds_26as_mismatch");
   const [explanation, setExplanation] = useState(
     "Employer deducted TDS in full under TAN DELT12345A but delayed depositing in the Central Govt account. Form 16 Part A issued by employer is enclosed."
   );
+
+  useEffect(() => {
+    const sp = new URLSearchParams(window.location.search);
+    const s = sp.get("section") as NoticeSection | null;
+    const iss = sp.get("issue") as DiscrepancyReason | null;
+    if (s && ["143(1)", "139(9)", "148A", "142(1)", "245", "154"].includes(s)) setNoticeSection(s);
+    if (iss) setDiscrepancy(iss);
+  }, []);
 
   const defenseResult = analyzeAndDraftNoticeDefense({
     noticeSection,
@@ -149,7 +157,8 @@ export default function NoticeHelper() {
                   onChange={(e) => setAy(e.target.value)}
                   className="mt-1 w-full rounded-lg border border-stone-300 p-2 text-sm font-semibold"
                 >
-                  <option value="AY 2026-27">AY 2026-27 (FY 2025-26)</option>
+                  <option value="TY 2026-27">TY 2026-27 (FY 2026-27 · Income-tax Act, 2025)</option>
+                  <option value="AY 2026-27">AY 2026-27 (FY 2025-26 · 1961 Act)</option>
                   <option value="AY 2025-26">AY 2025-26 (FY 2024-25)</option>
                   <option value="AY 2024-25">AY 2024-25 (FY 2023-24)</option>
                 </select>

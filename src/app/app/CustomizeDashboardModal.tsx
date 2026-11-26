@@ -1,8 +1,51 @@
 "use client";
 
+import { useState } from "react";
 import { ALL_WIDGETS, getWidgetById } from "@/lib/personalization/widgetRegistry";
 import { PERSONA_PROFILES, getDefaultLayoutForPersona } from "@/lib/personalization/presets";
 import type { DashboardWidgetConfig, UserPersona, UserPreferences } from "@/lib/personalization/types";
+
+const QUICK_TEMPLATES: Array<{
+  id: string;
+  label: string;
+  desc: string;
+  widgetIds: Array<{ id: string; size: "full" | "half" }>;
+}> = [
+  {
+    id: "ca_litigation",
+    label: "⚖️ CA Notice & Litigation",
+    desc: "2025 Act Crosswalk + Notice Studio + 26AS + Roster",
+    widgetIds: [
+      { id: "notice_radar", size: "half" },
+      { id: "act_crosswalk", size: "half" },
+      { id: "client_roster", size: "full" },
+      { id: "tds_radar", size: "half" },
+      { id: "deadline_tracker", size: "half" },
+    ],
+  },
+  {
+    id: "ca_bulk_mcp",
+    label: "🤖 AI & MCP Automation Firm",
+    desc: "MCP Agent Bridge + Batch Analytics + Roster + 2025 Act",
+    widgetIds: [
+      { id: "mcp_api_bridge", size: "half" },
+      { id: "practice_analytics", size: "half" },
+      { id: "client_roster", size: "full" },
+      { id: "act_crosswalk", size: "half" },
+      { id: "corporate_mat", size: "half" },
+    ],
+  },
+  {
+    id: "minimal_focus",
+    label: "✨ Essential Clean",
+    desc: "Only Core Tax Overview, Quick Actions & AI Copilot",
+    widgetIds: [
+      { id: "tax_overview", size: "full" },
+      { id: "quick_actions", size: "full" },
+      { id: "ai_assistant", size: "full" },
+    ],
+  },
+];
 
 export default function CustomizeDashboardModal({
   prefs,
@@ -15,15 +58,20 @@ export default function CustomizeDashboardModal({
   onClose: () => void;
   onUpdatePreferences: (updated: UserPreferences) => void;
 }) {
+  const [widgetFilter, setWidgetFilter] = useState("");
   if (!isOpen) return null;
 
   const currentWidgets = prefs.activeLayout.widgets;
   const activeWidgetIds = currentWidgets.map((w) => w.widgetId);
 
-  // Available widgets not yet in active layout
-  const unaddedWidgets = ALL_WIDGETS.filter((w) => !activeWidgetIds.includes(w.id));
+  const unaddedWidgets = ALL_WIDGETS.filter(
+    (w) =>
+      !activeWidgetIds.includes(w.id) &&
+      (!widgetFilter.trim() ||
+        w.title.toLowerCase().includes(widgetFilter.toLowerCase()) ||
+        w.description.toLowerCase().includes(widgetFilter.toLowerCase()))
+  );
 
-  // Handle reorder
   function moveWidget(index: number, direction: "up" | "down") {
     const newIdx = direction === "up" ? index - 1 : index + 1;
     if (newIdx < 0 || newIdx >= currentWidgets.length) return;
@@ -33,49 +81,38 @@ export default function CustomizeDashboardModal({
     copy[index] = copy[newIdx];
     copy[newIdx] = temp;
 
-    const reordered = copy.map((w, i) => ({ ...w, order: i + 1 }));
-
     onUpdatePreferences({
       ...prefs,
       activeLayout: {
         ...prefs.activeLayout,
-        widgets: reordered,
+        widgets: copy.map((w, i) => ({ ...w, order: i + 1 })),
       },
       updatedAt: new Date().toISOString(),
     });
   }
 
-  // Handle visibility toggle
   function toggleVisibility(widgetId: string) {
     const updated = currentWidgets.map((w) =>
       w.widgetId === widgetId ? { ...w, visible: !w.visible } : w
     );
     onUpdatePreferences({
       ...prefs,
-      activeLayout: {
-        ...prefs.activeLayout,
-        widgets: updated,
-      },
+      activeLayout: { ...prefs.activeLayout, widgets: updated },
       updatedAt: new Date().toISOString(),
     });
   }
 
-  // Handle size change
   function changeSize(widgetId: string, size: "full" | "half") {
     const updated = currentWidgets.map((w) =>
       w.widgetId === widgetId ? { ...w, size } : w
     );
     onUpdatePreferences({
       ...prefs,
-      activeLayout: {
-        ...prefs.activeLayout,
-        widgets: updated,
-      },
+      activeLayout: { ...prefs.activeLayout, widgets: updated },
       updatedAt: new Date().toISOString(),
     });
   }
 
-  // Add new widget
   function addWidget(widgetId: string) {
     const def = getWidgetById(widgetId);
     if (!def) return;
@@ -89,15 +126,31 @@ export default function CustomizeDashboardModal({
 
     onUpdatePreferences({
       ...prefs,
-      activeLayout: {
-        ...prefs.activeLayout,
-        widgets: [...currentWidgets, newWidget],
-      },
+      activeLayout: { ...prefs.activeLayout, widgets: [...currentWidgets, newWidget] },
       updatedAt: new Date().toISOString(),
     });
   }
 
-  // Reset to default
+  function applyTemplate(templateId: string) {
+    const tpl = QUICK_TEMPLATES.find((t) => t.id === templateId);
+    if (!tpl) return;
+    const widgets: DashboardWidgetConfig[] = tpl.widgetIds.map((w, idx) => ({
+      widgetId: w.id,
+      order: idx + 1,
+      visible: true,
+      size: w.size,
+    }));
+    onUpdatePreferences({
+      ...prefs,
+      activeLayout: { ...prefs.activeLayout, name: tpl.label, widgets },
+      updatedAt: new Date().toISOString(),
+    });
+  }
+
+  function toggleDensity(themeDensity: "compact" | "comfortable") {
+    onUpdatePreferences({ ...prefs, themeDensity, updatedAt: new Date().toISOString() });
+  }
+
   function handleResetDefault() {
     const defaultLayout = getDefaultLayoutForPersona(prefs.persona);
     onUpdatePreferences({
@@ -107,7 +160,6 @@ export default function CustomizeDashboardModal({
     });
   }
 
-  // Switch Persona
   function handleSwitchPersona(newPersona: UserPersona) {
     const defaultLayout = getDefaultLayoutForPersona(newPersona);
     onUpdatePreferences({
@@ -124,25 +176,63 @@ export default function CustomizeDashboardModal({
       onClick={onClose}
     >
       <div
-        className="w-full max-w-2xl max-h-[85vh] overflow-y-auto rounded-2xl border border-stone-800 bg-stone-900 p-6 shadow-2xl text-stone-100"
+        className="w-full max-w-3xl max-h-[88vh] overflow-y-auto rounded-2xl border border-stone-800 bg-stone-900 p-6 shadow-2xl text-stone-100"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-stone-800 pb-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-stone-800 pb-4">
           <div>
             <h2 className="text-lg font-bold text-white flex items-center gap-2">
               <span>⚙️</span> Customize Personal Command Center
             </h2>
             <p className="text-xs text-stone-400 mt-0.5">
-              Personalize which statutory cards, radars, and tools appear on your workspace.
+              Personalize widgets, apply workflow templates, switch roles, or tune grid density.
             </p>
           </div>
-          <button
-            onClick={onClose}
-            className="rounded-lg bg-stone-800 px-2.5 py-1 text-xs font-semibold text-stone-400 hover:text-white"
-          >
-            ✕ Close
-          </button>
+
+          <div className="flex items-center gap-2">
+            {/* Density Switch */}
+            <div className="flex rounded-lg border border-stone-700 bg-stone-950 p-0.5 text-[11px]">
+              {(["comfortable", "compact"] as const).map((d) => (
+                <button
+                  key={d}
+                  type="button"
+                  onClick={() => toggleDensity(d)}
+                  className={`rounded-md px-2.5 py-1 capitalize font-semibold transition ${
+                    prefs.themeDensity === d ? "bg-emerald-500 text-stone-950" : "text-stone-400 hover:text-white"
+                  }`}
+                >
+                  {d}
+                </button>
+              ))}
+            </div>
+            <button
+              onClick={onClose}
+              className="rounded-lg bg-stone-800 px-2.5 py-1 text-xs font-semibold text-stone-400 hover:text-white"
+            >
+              ✕ Close
+            </button>
+          </div>
+        </div>
+
+        {/* One-Click Workflow Templates */}
+        <div className="mt-5">
+          <label className="block text-xs font-bold uppercase tracking-wider text-stone-400 mb-2">
+            1-Click Workflow Templates
+          </label>
+          <div className="grid gap-2 sm:grid-cols-3">
+            {QUICK_TEMPLATES.map((tpl) => (
+              <button
+                key={tpl.id}
+                type="button"
+                onClick={() => applyTemplate(tpl.id)}
+                className="text-left rounded-xl border border-stone-800 bg-stone-950 p-3 hover:border-emerald-500/60 transition"
+              >
+                <span className="text-xs font-bold text-white block">{tpl.label}</span>
+                <span className="text-[10px] text-stone-400 block mt-1">{tpl.desc}</span>
+              </button>
+            ))}
+          </div>
         </div>
 
         {/* Persona Quick Switcher */}
@@ -182,15 +272,12 @@ export default function CustomizeDashboardModal({
             <label className="text-xs font-bold uppercase tracking-wider text-stone-400">
               Active Dashboard Widgets ({currentWidgets.filter((w) => w.visible).length} visible)
             </label>
-            <button
-              onClick={handleResetDefault}
-              className="text-[11px] text-emerald-400 hover:underline"
-            >
+            <button onClick={handleResetDefault} className="text-[11px] text-emerald-400 hover:underline">
               Reset to Persona Defaults
             </button>
           </div>
 
-          <div className="space-y-2">
+          <div className="space-y-2 max-h-64 overflow-y-auto pr-1">
             {currentWidgets.map((item, idx) => {
               const def = getWidgetById(item.widgetId);
               if (!def) return null;
@@ -218,17 +305,14 @@ export default function CustomizeDashboardModal({
                   </div>
 
                   <div className="flex items-center gap-1 shrink-0">
-                    {/* Size toggle */}
                     <button
                       type="button"
                       onClick={() => changeSize(item.widgetId, item.size === "full" ? "half" : "full")}
                       className="rounded bg-stone-900 border border-stone-800 px-2 py-1 text-[10px] text-stone-400 hover:text-white"
-                      title="Toggle between Half width and Full width"
+                      title="Toggle Full / Half width"
                     >
                       {item.size === "full" ? "↔ Full" : "◫ Half"}
                     </button>
-
-                    {/* Move up */}
                     <button
                       type="button"
                       disabled={idx === 0}
@@ -237,8 +321,6 @@ export default function CustomizeDashboardModal({
                     >
                       ↑
                     </button>
-
-                    {/* Move down */}
                     <button
                       type="button"
                       disabled={idx === currentWidgets.length - 1}
@@ -247,8 +329,6 @@ export default function CustomizeDashboardModal({
                     >
                       ↓
                     </button>
-
-                    {/* Visibility Toggle */}
                     <button
                       type="button"
                       onClick={() => toggleVisibility(item.widgetId)}
@@ -268,11 +348,20 @@ export default function CustomizeDashboardModal({
         </div>
 
         {/* Add Unadded Widgets */}
-        {unaddedWidgets.length > 0 && (
-          <div className="mt-6 pt-4 border-t border-stone-800">
-            <label className="block text-xs font-bold uppercase tracking-wider text-stone-400 mb-2">
-              Available Add-on Widgets
+        <div className="mt-6 pt-4 border-t border-stone-800">
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <label className="block text-xs font-bold uppercase tracking-wider text-stone-400">
+              Widget Catalog ({unaddedWidgets.length} available to add)
             </label>
+            <input
+              type="text"
+              value={widgetFilter}
+              onChange={(e) => setWidgetFilter(e.target.value)}
+              placeholder="Search widgets..."
+              className="rounded-lg border border-stone-700 bg-stone-950 px-2.5 py-1 text-xs text-white placeholder-stone-500 w-44 focus:border-emerald-500 focus:outline-hidden"
+            />
+          </div>
+          {unaddedWidgets.length > 0 ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               {unaddedWidgets.map((w) => (
                 <div
@@ -281,7 +370,10 @@ export default function CustomizeDashboardModal({
                 >
                   <div className="flex items-center gap-2 min-w-0">
                     <span className="text-base">{w.icon}</span>
-                    <span className="font-semibold text-stone-300 truncate">{w.title}</span>
+                    <div className="min-w-0">
+                      <span className="font-semibold text-stone-200 block truncate">{w.title}</span>
+                      <span className="text-[10px] text-stone-500 block truncate">{w.description}</span>
+                    </div>
                   </div>
                   <button
                     type="button"
@@ -293,8 +385,10 @@ export default function CustomizeDashboardModal({
                 </div>
               ))}
             </div>
-          </div>
-        )}
+          ) : (
+            <p className="text-xs text-stone-500">All matching widgets are already added to your dashboard.</p>
+          )}
+        </div>
 
         <div className="mt-6 pt-4 border-t border-stone-800 flex justify-end">
           <button

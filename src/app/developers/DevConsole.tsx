@@ -2,6 +2,7 @@
 
 /** Developer console: API keys (create / rotate / revoke) and webhook endpoints. */
 import { useCallback, useEffect, useState } from "react";
+import McpPlayground from "./McpPlayground";
 
 type Key = { id: string; key_id: string; kind: string; name: string; scopes: string[]; created_at: string; expires_at: string; revoked_at: string | null; last_used_at: string | null; status: string; requests30d: number };
 type Hook = { id: string; url: string; events: string[]; active: boolean; createdAt: string };
@@ -13,8 +14,9 @@ const SCOPES: Record<string, string> = {
   "profiles:read": "Read your saved profiles",
   "profiles:write": "Create / update / delete profiles",
   "webhooks:manage": "Manage webhook endpoints",
+  "mcp:tools": "Invoke TaxSense MCP Server (Claude, Cursor, Antigravity)",
 };
-const SERVICE_OK = ["compute", "documents:parse", "deadlines:read"];
+const SERVICE_OK = ["compute", "documents:parse", "deadlines:read", "mcp:tools"];
 const EVENTS = ["profile.saved", "profile.deleted", "plan.activated"];
 const fmt = (s: string | null) => (s ? new Date(s).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "—");
 const input = "rounded-lg border border-stone-300 px-3 py-2 text-sm outline-hidden focus:border-brand-600";
@@ -72,6 +74,15 @@ export default function DevConsole({ service = false }: { service?: boolean }) {
     const d = await call("/api/keys", "POST", { name, scopes, expiresInDays: days, kind: service ? "service" : "user" });
     if (d) { setSecret({ label: `API key "${d.key.name}"`, value: d.secret }); setName(""); load(); }
   }
+  async function createCaMcpPreset() {
+    const d = await call("/api/keys", "POST", {
+      name: `CA MCP Agent (${new Date().toLocaleDateString("en-IN", { day: "2-digit", month: "short" })})`,
+      scopes: service ? ["compute", "documents:parse", "deadlines:read", "mcp:tools"] : ["compute", "documents:parse", "deadlines:read", "profiles:read", "profiles:write", "mcp:tools"],
+      expiresInDays: 90,
+      kind: service ? "service" : "user",
+    });
+    if (d) { setSecret({ label: `CA MCP + API key "${d.key.name}"`, value: d.secret }); load(); }
+  }
   async function rotate(k: Key) {
     const h = window.prompt(`Rotate "${k.name}".\nHours the OLD key keeps working (0 = stop now, max 24):`, "0");
     if (h === null) return;
@@ -115,7 +126,17 @@ export default function DevConsole({ service = false }: { service?: boolean }) {
       {msg && <p className="rounded-lg bg-stone-100 p-3 text-sm text-stone-700">{msg}</p>}
 
       <section className="rounded-xl border border-stone-200 bg-white p-5">
-        <h3 className="font-semibold">{service ? "Service keys (MNB products)" : "Your API keys"}</h3>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h3 className="font-semibold">{service ? "Service keys (MNB products)" : "Your API & MCP keys"}</h3>
+          <button
+            type="button"
+            disabled={busy}
+            onClick={createCaMcpPreset}
+            className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-emerald-700 disabled:opacity-50"
+          >
+            ⚡ 1-Click Generate CA MCP + API Key
+          </button>
+        </div>
         {keys.length === 0 ? (
           <p className="mt-2 text-sm text-stone-500">No keys yet — create one below.</p>
         ) : (
@@ -199,6 +220,8 @@ export default function DevConsole({ service = false }: { service?: boolean }) {
           </form>
         </section>
       )}
+
+      {!service && <McpPlayground activeSecret={secret?.value} />}
     </div>
   );
 }

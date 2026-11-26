@@ -15,9 +15,9 @@ export default function AiCopilotWidget({
 
   const QUICK_PROMPTS = [
     "Salary ₹18L with ₹3L rent in Bengaluru — which regime saves more?",
-    "Sold equity shares with ₹2.4L LTCG — how much tax u/s 112A?",
-    "Freelance developer with ₹32L receipts — can I claim 44ADA?",
-    "Crypto trading: ₹4L gain on Bitcoin, ₹2L loss on Ethereum — what is tax?",
+    "Map old Section 143(1), 148A, and 80C to Income-tax Act, 2025 equivalents",
+    "Freelance developer with ₹32L receipts — can I claim 44ADA / Sec. 58?",
+    "Crypto trading: ₹4L gain on Bitcoin, ₹2L loss on Ethereum — what is tax u/s 115BBH?",
   ];
 
   function handleSubmit(e: React.FormEvent) {
@@ -38,7 +38,7 @@ export default function AiCopilotWidget({
           </span>
           <div>
             <h3 className="text-sm font-bold text-white">Conversational Tax Intelligence Copilot</h3>
-            <p className="text-[11px] text-stone-400">Section-cited, real-time advice grounded in Finance Act 2025</p>
+            <p className="text-[11px] text-stone-400">Section-cited advisor grounded in Income-tax Act 1961 &amp; 2025 + Finance Act 2026</p>
           </div>
         </div>
         {onOpenSplitChat && (

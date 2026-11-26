@@ -37,8 +37,8 @@ export default function ProCatalog() {
         <Link href="/" className="text-sm font-bold text-brand-700">TaxSense <span className="font-normal text-stone-400">AI</span></Link>
         <h1 className="mt-3 text-3xl font-bold text-stone-800">The Professional Suite</h1>
         <p className="mt-2 max-w-2xl text-sm text-stone-600">
-          Every tool below runs on the same deterministic FY 2025-26 engine that powers the workspace —
-          slabs, 87A with marginal relief, Rule 119A rounding, the lot. Explore everything; paid tools
+          Every tool below runs on the same deterministic Income-tax Act 1961 &amp; 2025 (AY 2026-27 / TY 2026-27) engine —
+          slabs, 87A/156 with marginal relief, Rule 119A rounding, and Finance Act 2026 updates. Explore everything; paid tools
           unlock the moment your plan is activated.
         </p>
         {ent?.active && (

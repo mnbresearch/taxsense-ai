@@ -235,7 +235,7 @@ export default function OnboardingWizard() {
                 Step 2 of 4 · {personaMeta.title}
               </span>
               <h2 className="mt-1 text-2xl sm:text-3xl font-extrabold text-white">
-                What are your primary tax objectives for FY 2025-26?
+                What are your primary tax objectives for TY 2026-27 / AY 2026-27?
               </h2>
               <p className="mt-2 text-xs sm:text-sm text-stone-400">
                 Select what you want TaxSense AI to prioritize on your active dashboard and alerts.
@@ -513,7 +513,7 @@ export default function OnboardingWizard() {
 
       {/* Footer note */}
       <div className="mt-12 text-center text-xs text-stone-600 border-t border-stone-900 pt-4">
-        TaxSense AI Statutory Platform · Grounds in Income-tax Act, 1961 (Finance Act 2025) · Row-Level Security
+        TaxSense AI Statutory Platform · Income-tax Act 1961 &amp; 2025 + Finance Act 2026 Compliant · Row-Level Security
       </div>
     </div>
   );

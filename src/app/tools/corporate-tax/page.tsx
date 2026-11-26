@@ -33,7 +33,7 @@ export default function CorporateTaxPage() {
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
               <span className="rounded-full bg-brand-50 px-3 py-1 text-xs font-bold uppercase tracking-wide text-brand-700 border border-brand-200">
-                Enterprise &amp; Corporate Suite · FY 2025-26
+                Enterprise &amp; Corporate Suite · AY 2026-27 &amp; TY 2026-27
               </span>
               <h1 className="mt-3 text-3xl font-extrabold text-stone-900">
                 Corporate Tax &amp; MAT Simulator

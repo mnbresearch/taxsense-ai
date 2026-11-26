@@ -90,8 +90,15 @@ export function analyzeAndDraftNoticeDefense(input: NoticeDefenseInput): NoticeD
         principle: "Scope of prima facie adjustments is limited to obvious, patent mistakes. Debatable deductions cannot be disallowed without regular assessment.",
       });
     } else if (input.discrepancyType === "section87a_rebate_denial") {
+      const isLegacyAy = ay.includes("2024-25") || ay.includes("2025-26");
+      const threshold = isLegacyAy ? "₹7,00,000" : "₹12,00,000";
+      const maxRebate = isLegacyAy ? "₹25,000" : "₹60,000";
       legalGrounds.push(
-        "Section 87A rebate applies to resident individuals having total income up to ₹7,00,000 under the New Tax Regime (Section 115BAC) up to ₹25,000. Marginal relief is statutorily guaranteed where income marginally exceeds ₹7L under the proviso."
+        `Section 87A rebate (corresponding to Section 156 of the Income-tax Act, 2025 for TY 2026-27 onwards) applies to resident individuals having total normal-rate income up to ${threshold} under the New Tax Regime (Section 115BAC / Section 202) up to ${maxRebate}. Marginal relief is statutorily guaranteed where income marginally exceeds ${threshold} under the proviso.`
+      );
+    } else if (input.discrepancyType === "ais_unreported_interest" || input.discrepancyType === "sft_high_value_transaction") {
+      legalGrounds.push(
+        "Summary CPC adjustment u/s 143(1) (Sec. 270(1)-(2) under 2025 Act) requires strict documentary matching against Form 26AS and TIS/AIS reconciliation schedules. Where bank interest is already offered under 'Income from Other Sources' or belongs to a minor/joint holder reported under another PAN, duplicate addition violates Section 143(1) mandate."
       );
     }
   } else if (input.noticeSection === "139(9)") {
@@ -104,22 +111,41 @@ export function analyzeAndDraftNoticeDefense(input: NoticeDefenseInput): NoticeD
       legalGrounds.push(
         "The return was filed in an improper form (e.g. ITR-1 used when capital gains or business income existed). The defect can be cured within 15 days by uploading the valid ITR XML/JSON."
       );
+    } else {
+      legalGrounds.push(
+        "The alleged defect u/s 139(9) is curable within 15 days (or extended window) by submitting a reconciled balance sheet/schedule or updated JSON utility."
+      );
     }
   } else if (input.noticeSection === "148A") {
     recommendedAction = "contest_148a_reply";
     legalGrounds.push(
-      "Section 148A(b) mandates giving an opportunity of being heard before issuing notice u/s 148. The AO must provide specific, unvague information suggesting income has escaped assessment."
+      "Section 148A(b) (corresponding to Section 281 show-cause inquiry u/s Income-tax Act, 2025) mandates giving an opportunity of being heard before issuing reassessment notice (Sec. 148 / Sec. 280). The AO must supply specific, verifiable tangible material rather than borrowed satisfaction."
     );
     caseLawPrecedents.push({
       citation: "Union of India v. Ashish Agarwal (2022) 444 ITR 1 (SC)",
       principle: "Strict compliance with Section 148A procedure is mandatory; vague or uncorroborated allegations cannot form the basis of reopening.",
     });
+  } else if (input.noticeSection === "142(1)") {
+    recommendedAction = "contest_148a_reply";
+    legalGrounds.push(
+      "In compliance with notice u/s 142(1), complete books, bank statements, and source confirmations are submitted electronically. Under Faceless Assessment SOPs, adverse additions cannot be framed without an explicit show-cause notice enclosing draft variations."
+    );
+  } else if (input.noticeSection === "154") {
+    recommendedAction = "file_rectification_154";
+    legalGrounds.push(
+      "Mistake apparent from record u/s 154: Computational mismatch, un-given TDS/self-assessment tax credit, or ignored Section 87A/156 marginal relief constitutes a patent error rectifiable within 4 years."
+    );
   } else if (input.noticeSection === "245") {
     recommendedAction = "object_to_setoff";
     legalGrounds.push(
       "Under Section 245, prior intimation to the assessee is mandatory before adjusting a current year refund against an old demand. If the past demand is under appeal or already rectified, the adjustment must be stayed."
     );
   }
+
+  const is2025ActPeriod = ay.toUpperCase().includes("TY 2026-27") || ay.toUpperCase().includes("2027-28");
+  const actCitationNote = is2025ActPeriod
+    ? "Governing Statute: Income-tax Act, 2025 (Tax Year 2026-27) — 143(1) ↔ Sec. 270(1)-(2), 148A ↔ Sec. 281, 148 ↔ Sec. 280."
+    : "Governing Statute: Income-tax Act, 1961 (read with transitional savings clause Sec. 536 of Income-tax Act, 2025).";
 
   // Compose draft formal petition
   const groundsList = legalGrounds.map((g, i) => `${i + 1}. ${g}`).join("\n\n");
@@ -132,9 +158,10 @@ export function analyzeAndDraftNoticeDefense(input: NoticeDefenseInput): NoticeD
 IN THE MATTER OF:
 Assessee Name: ${name}
 PAN: ${pan}
-Assessment Year: ${ay}
+Assessment / Tax Year: ${ay}
 Notice / Intimation Ref (DIN): ${din}
 Date of Notice: ${noticeDate}
+${actCitationNote}
 ${demand > 0 ? `Proposed Adjustment / Demand: ₹${demand.toLocaleString("en-IN")}` : ""}
 
 WRITTEN SUBMISSION / PETITION IN RESPONSE TO NOTICE UNDER SECTION ${input.noticeSection}

@@ -7,6 +7,18 @@ export interface ChangeEntry {
 
 export const CHANGELOG: ChangeEntry[] = [
   {
+    date: "2026-11-26",
+    title: "CA Practice Revolution: MCP Server, Income-tax Act 2025 Crosswalk & Customer-First Dashboard",
+    items: [
+      "Model Context Protocol (MCP) Server (/api/v1/mcp): 10 deterministic CA AI tools + 4 statutory resources + 3 prompt workflows ready for Claude Desktop, Cursor & Antigravity with scoped tsk_ API keys (mcp:tools) & live Playground (/developers)",
+      "Income-tax Act, 2025 & Finance Act 2026 Crosswalk (/tools/act-2025): Instant 1961 ↔ 2025 Act section mapping (87A→156, 115BAC→202, 148A→281, 194J→393), Sec. 536 continuity guidance, and Finance Act 2026 flat 2% LRS TCS working-capital calculator",
+      "Bulk Client Tax Audit & Batch Runner (/tools/bulk-compute): Client-side & API batch processor evaluating Old vs New regime savings across up to 500 CSV client rows simultaneously",
+      "Customer-First Intent Discovery (/tools): Adaptive 3-question discovery engine ranking & filtering ONLY your exact matched tools first at the top of the app, with Focused Mode toggle and instant workspace sync",
+      "Interactive & Customizable Command Center (/app): Added Drag-and-Drop widget reordering, inline live sandbox sliders on Tax Overview, Crypto 115BBH, Regime Breakeven Solver, Notice Triage & Corporate MAT, plus 3 new widgets (Dual-Act Crosswalk, MCP Bridge, Practice Analytics)",
+      "Comprehensive 2026 Comparison Matrix (/compare & homepage): Interactive 13-benchmark comparison against ClearTax, Quicko, Legacy CA Desktop suites, and the Govt Portal + CA Firm ROI Estimator",
+    ],
+  },
+  {
     date: "2026-10-27",
     title: "Enterprise Tax Intelligence, All-Forms Spectrum & Automated B2B GST Invoicing",
     items: [

@@ -132,7 +132,7 @@ export default function Landing() {
 
         <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-emerald-400 mb-6">
           <span className="h-2 w-2 rounded-full bg-emerald-400 animate-ping" />
-          Autonomous Indian Tax Intelligence · FY 2025-26 (AY 2026-27)
+          Autonomous Tax &amp; CA Intelligence · TY 2026-27 (Act 2025) &amp; AY 2026-27
         </div>
 
         {dl && (
@@ -188,13 +188,13 @@ export default function Landing() {
         </div>
 
         <p className="mt-4 text-xs text-stone-500">
-          Your numbers are never used to train public AI models. DPDP Act compliant · 280+ automated checks.
+          Your numbers are never used to train public AI models. DPDP Act compliant · 280+ statutory rule specs (422 verified automated checks).
         </p>
 
         <div className="mt-6 flex flex-wrap items-center justify-center gap-6 text-xs font-semibold text-stone-400">
           <span className="flex items-center gap-1.5"><span className="text-amber-400">🏆</span> Shark Tank India Featured</span>
-          <span className="flex items-center gap-1.5"><span className="text-emerald-400">📋</span> DPIIT Recognised Startup</span>
-          <span className="flex items-center gap-1.5"><span className="text-blue-400">🏛️</span> Finance Act 2025 Ready</span>
+          <span className="flex items-center gap-1.5"><span className="text-emerald-400">📘</span> Act 2025 &amp; Finance Act 2026 Ready</span>
+          <span className="flex items-center gap-1.5"><span className="text-blue-400">🤖</span> Built-in MCP Server + REST API</span>
           <span className="flex items-center gap-1.5"><span className="text-teal-400">⚡</span> MNB Research × Abrobot.ai</span>
         </div>
 
@@ -205,7 +205,7 @@ export default function Landing() {
               <span className="h-2.5 w-2.5 animate-pulse rounded-full bg-emerald-400" />
               <span className="text-xs font-bold text-emerald-300">Engine Verification Session</span>
             </div>
-            <span className="text-[10px] font-mono text-stone-400">Section 115BAC vs Old Regime</span>
+            <span className="text-[10px] font-mono text-stone-400">Section 115BAC / Sec. 202 vs Old Regime</span>
           </div>
           <div className="ml-auto max-w-[90%] rounded-2xl rounded-br-sm bg-emerald-700 px-4 py-2.5 text-sm text-white">
             I earn <strong>18 LPA</strong> (basic is half), pay <strong>35k rent in Mumbai</strong>, put 1.5L in PPF and 25k in health insurance.
@@ -225,10 +225,10 @@ export default function Landing() {
       <section className="border-y border-white/10 bg-stone-900/50">
         <div className="mx-auto grid max-w-6xl grid-cols-2 gap-6 px-6 py-10 text-center sm:grid-cols-4">
           {[
-            ["Both Regimes", "computed simultaneously for every profile"],
-            ["280+", "automated engine regression checks"],
-            ["25+ Tools", "covering individuals, LLPs, crypto & corporate"],
-            ["Form 16, AIS & 26AS", "instant cross-reconciliation engine"],
+            ["Dual-Act 1961 ↔ 2025", "Finance Act 2026 marks + Sec. 536 transition"],
+            ["280+", "statutory rule checks · 422 automated tests"],
+            ["10 MCP Agent Tools", "Claude, Cursor & Antigravity ready via API key"],
+            ["ITR-1 to ITR-7", "individuals, LLPs, crypto & corporates unified"],
           ].map(([h, s]) => (
             <div key={h}>
               <div className="text-2xl font-black text-emerald-400">{h}</div>
@@ -256,76 +256,140 @@ export default function Landing() {
       </section>
 
       {/* Competitor Comparison: Why Switch to TaxSense AI */}
-      <section className="border-t border-white/10 bg-stone-900/40 py-20">
-        <div className="mx-auto max-w-6xl px-6">
+      <section id="compare" className="border-t border-white/10 bg-stone-900/40 py-20">
+        <div className="mx-auto max-w-7xl px-6">
           <div className="text-center mb-12">
             <span className="rounded-full border border-teal-500/30 bg-teal-500/10 px-3 py-1 text-xs font-bold uppercase tracking-widest text-teal-400">
-              The Modern Fintech Advantage
+              Head-to-Head Market Benchmark · 2026
             </span>
             <h2 className="mt-3 text-3xl font-extrabold sm:text-4xl text-white">
-              Why Taxpayers &amp; CAs Choose TaxSense AI
+              Why Tax Consultants, CAs &amp; Taxpayers Choose TaxSense AI
             </h2>
             <p className="mx-auto mt-2 max-w-2xl text-sm text-stone-400">
-              See how TaxSense AI replaces outdated portals, confusing legacy filers, and expensive manual consultations.
+              Nothing else combines a deterministic Dual-Act engine, customizable role dashboards, CA team workbooks, bulk CSV compute, and an AI MCP Server.
             </p>
           </div>
 
           <div className="overflow-x-auto rounded-3xl border border-stone-800 bg-stone-900/90 shadow-2xl">
-            <table className="w-full text-left text-sm">
+            <table className="w-full min-w-[820px] text-left text-xs sm:text-sm">
               <thead className="border-b border-white/10 bg-black/40 text-xs font-bold uppercase tracking-wider text-stone-400">
                 <tr>
-                  <th className="p-4 sm:p-5">Capability / Feature</th>
-                  <th className="p-4 sm:p-5 text-emerald-400 bg-emerald-950/20">TaxSense AI</th>
+                  <th className="p-4 sm:p-5">Capability / Strategic Moat</th>
+                  <th className="p-4 sm:p-5 text-emerald-400 bg-emerald-950/30">TaxSense AI (2026)</th>
                   <th className="p-4 sm:p-5 text-stone-400">ClearTax (Clear)</th>
                   <th className="p-4 sm:p-5 text-stone-400">Quicko</th>
-                  <th className="p-4 sm:p-5 text-stone-400">Govt e-Filing Portal</th>
+                  <th className="p-4 sm:p-5 text-stone-400">CompuTax / Genius (CA)</th>
+                  <th className="p-4 sm:p-5 text-stone-400">Govt Portal</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-white/5 text-stone-300">
                 <tr>
-                  <td className="p-4 sm:p-5 font-semibold text-white">Dual-Regime Live Optimizer</td>
-                  <td className="p-4 sm:p-5 font-bold text-emerald-400 bg-emerald-950/20">✓ Instant (Rupee Delta)</td>
-                  <td className="p-4 sm:p-5">Basic calculator</td>
-                  <td className="p-4 sm:p-5">Manual toggle</td>
-                  <td className="p-4 sm:p-5 text-red-400">✗ Blind entry</td>
+                  <td className="p-4 sm:p-5 font-semibold text-white">1961 ↔ 2025 Act Crosswalk + FA 2026</td>
+                  <td className="p-4 sm:p-5 font-bold text-emerald-400 bg-emerald-950/20">✓ Dual-Act Translator &amp; LRS 2% Sim</td>
+                  <td className="p-4 sm:p-5">Static blog posts</td>
+                  <td className="p-4 sm:p-5">No section translator</td>
+                  <td className="p-4 sm:p-5">Yearly desktop patch</td>
+                  <td className="p-4 sm:p-5 text-red-400">✗ Split utilities</td>
+                </tr>
+                <tr>
+                  <td className="p-4 sm:p-5 font-semibold text-white">MCP Server + Scoped REST API Keys</td>
+                  <td className="p-4 sm:p-5 font-bold text-emerald-400 bg-emerald-950/20">✓ 10 CA MCP Tools (Claude/Cursor)</td>
+                  <td className="p-4 sm:p-5">Enterprise ₹2L+ contract</td>
+                  <td className="p-4 sm:p-5 text-red-400">✗ No public API/MCP</td>
+                  <td className="p-4 sm:p-5 text-red-400">✗ Closed local DB</td>
+                  <td className="p-4 sm:p-5 text-red-400">✗ Restricted ERI only</td>
+                </tr>
+                <tr>
+                  <td className="p-4 sm:p-5 font-semibold text-white">Customer-First Personalized Dashboard</td>
+                  <td className="p-4 sm:p-5 font-bold text-emerald-400 bg-emerald-950/20">✓ Intent-Ranked + Drag/Drop Widgets</td>
+                  <td className="p-4 sm:p-5 text-red-400">✗ Fixed layout</td>
+                  <td className="p-4 sm:p-5 text-red-400">✗ Static dashboard</td>
+                  <td className="p-4 sm:p-5 text-red-400">✗ Rigid menus</td>
+                  <td className="p-4 sm:p-5 text-red-400">✗ Form lists only</td>
+                </tr>
+                <tr>
+                  <td className="p-4 sm:p-5 font-semibold text-white">CA Client Workbook &amp; Team Roles</td>
+                  <td className="p-4 sm:p-5 font-bold text-emerald-400 bg-emerald-950/20">✓ Partner/Associate RBAC + RLS</td>
+                  <td className="p-4 sm:p-5">Separate CA tool</td>
+                  <td className="p-4 sm:p-5 text-red-400">✗ Individual only</td>
+                  <td className="p-4 sm:p-5">Local LAN / no cloud RBAC</td>
+                  <td className="p-4 sm:p-5 text-red-400">✗ Single PAN login</td>
+                </tr>
+                <tr>
+                  <td className="p-4 sm:p-5 font-semibold text-white">Bulk Client Compute (CSV Batch)</td>
+                  <td className="p-4 sm:p-5 font-bold text-emerald-400 bg-emerald-950/20">✓ 500 Clients in Milliseconds</td>
+                  <td className="p-4 sm:p-5">Excel upload queues</td>
+                  <td className="p-4 sm:p-5 text-red-400">✗ 1 by 1</td>
+                  <td className="p-4 sm:p-5">Sequential client calc</td>
+                  <td className="p-4 sm:p-5 text-red-400">✗ Manual per assessee</td>
                 </tr>
                 <tr>
                   <td className="p-4 sm:p-5 font-semibold text-white">AI Notice Defense &amp; Petition Builder</td>
-                  <td className="p-4 sm:p-5 font-bold text-emerald-400 bg-emerald-950/20">✓ High Court Cited Drafts</td>
-                  <td className="p-4 sm:p-5 text-stone-400">Paid CA upgrade (₹3,000+)</td>
+                  <td className="p-4 sm:p-5 font-bold text-emerald-400 bg-emerald-950/20">✓ DIN Check + HC Cited Drafts</td>
+                  <td className="p-4 sm:p-5">Paid upgrade (₹3,000+)</td>
                   <td className="p-4 sm:p-5 text-red-400">✗ None</td>
-                  <td className="p-4 sm:p-5 text-red-400">✗ Issues demands</td>
+                  <td className="p-4 sm:p-5">Static letter word docs</td>
+                  <td className="p-4 sm:p-5 text-red-400">✗ Sends the demands</td>
                 </tr>
                 <tr>
-                  <td className="p-4 sm:p-5 font-semibold text-white">Crypto &amp; VDA (115BBH) Engine</td>
-                  <td className="p-4 sm:p-5 font-bold text-emerald-400 bg-emerald-950/20">✓ Strict No-Loss-Setoff</td>
-                  <td className="p-4 sm:p-5">Generic capital gains</td>
-                  <td className="p-4 sm:p-5">Broker upload only</td>
-                  <td className="p-4 sm:p-5 text-red-400">✗ Complex Schedule VDA</td>
+                  <td className="p-4 sm:p-5 font-semibold text-white">Dual-Regime &amp; Breakeven Optimizer</td>
+                  <td className="p-4 sm:p-5 font-bold text-emerald-400 bg-emerald-950/20">✓ Live ₹ Delta + CTC Designer</td>
+                  <td className="p-4 sm:p-5">Basic post-entry check</td>
+                  <td className="p-4 sm:p-5">Manual toggle</td>
+                  <td className="p-4 sm:p-5">Computation table</td>
+                  <td className="p-4 sm:p-5 text-red-400">✗ Blind entry</td>
                 </tr>
                 <tr>
-                  <td className="p-4 sm:p-5 font-semibold text-white">Corporate Tax &amp; MAT 115JB Simulator</td>
-                  <td className="p-4 sm:p-5 font-bold text-emerald-400 bg-emerald-950/20">✓ 115BAA/BAB vs MAT</td>
-                  <td className="p-4 sm:p-5">Enterprise sales only</td>
-                  <td className="p-4 sm:p-5 text-red-400">✗ Individual focused</td>
-                  <td className="p-4 sm:p-5 text-red-400">✗ No MAT simulator</td>
+                  <td className="p-4 sm:p-5 font-semibold text-white">Crypto &amp; VDA (115BBH / Sec. 194) Shield</td>
+                  <td className="p-4 sm:p-5 font-bold text-emerald-400 bg-emerald-950/20">✓ Zero-Loss-Setoff + 194S + Sch VDA</td>
+                  <td className="p-4 sm:p-5">Paid crypto add-on</td>
+                  <td className="p-4 sm:p-5">Broker sync only</td>
+                  <td className="p-4 sm:p-5">Manual schedule fill</td>
+                  <td className="p-4 sm:p-5 text-red-400">✗ High rejection risk</td>
+                </tr>
+                <tr>
+                  <td className="p-4 sm:p-5 font-semibold text-white">Corporate 115BAA/Sec. 200 vs MAT 115JB</td>
+                  <td className="p-4 sm:p-5 font-bold text-emerald-400 bg-emerald-950/20">✓ Live Multi-Year Credit Simulator</td>
+                  <td className="p-4 sm:p-5">Enterprise tier only</td>
+                  <td className="p-4 sm:p-5 text-red-400">✗ No corporate suite</td>
+                  <td className="p-4 sm:p-5">✓ Supported offline</td>
+                  <td className="p-4 sm:p-5 text-red-400">✗ Schema only</td>
                 </tr>
                 <tr>
                   <td className="p-4 sm:p-5 font-semibold text-white">All Return Forms (ITR-1 to ITR-7)</td>
-                  <td className="p-4 sm:p-5 font-bold text-emerald-400 bg-emerald-950/20">✓ Universal Spectrum</td>
+                  <td className="p-4 sm:p-5 font-bold text-emerald-400 bg-emerald-950/20">✓ Full ITR-1 to 7 + Draft JSON</td>
                   <td className="p-4 sm:p-5">ITR-1, 2, 4 (Rest paid)</td>
                   <td className="p-4 sm:p-5">ITR-1, 2, 3</td>
+                  <td className="p-4 sm:p-5">✓ Supported offline</td>
                   <td className="p-4 sm:p-5">Slow Java/JSON utilities</td>
                 </tr>
                 <tr>
-                  <td className="p-4 sm:p-5 font-semibold text-white">Transparent Pricing &amp; GST Invoicing</td>
-                  <td className="p-4 sm:p-5 font-bold text-emerald-400 bg-emerald-950/20">✓ 100% Upfront + B2B ITC</td>
-                  <td className="p-4 sm:p-5 text-red-400">Hidden checkout upsells</td>
-                  <td className="p-4 sm:p-5">Tiered pricing</td>
-                  <td className="p-4 sm:p-5">Free (No guidance)</td>
+                  <td className="p-4 sm:p-5 font-semibold text-white">Form 16 &amp; 26AS Privacy Architecture</td>
+                  <td className="p-4 sm:p-5 font-bold text-emerald-400 bg-emerald-950/20">✓ 100% Browser Sandbox (No Upload)</td>
+                  <td className="p-4 sm:p-5 text-red-400">✗ Stores cloud creds</td>
+                  <td className="p-4 sm:p-5 text-red-400">✗ Server upload</td>
+                  <td className="p-4 sm:p-5">Local Windows storage</td>
+                  <td className="p-4 sm:p-5">TRACES disconnected</td>
+                </tr>
+                <tr>
+                  <td className="p-4 sm:p-5 font-semibold text-white">Pricing &amp; Automated B2B GST Invoices</td>
+                  <td className="p-4 sm:p-5 font-bold text-emerald-400 bg-emerald-950/20">✓ Free Forever · Pro ₹399 · B2B ITC</td>
+                  <td className="p-4 sm:p-5 text-red-400">Checkout upsell traps</td>
+                  <td className="p-4 sm:p-5">Per-return tiers</td>
+                  <td className="p-4 sm:p-5">₹15k–45k annual AMC</td>
+                  <td className="p-4 sm:p-5">Free (Zero advice)</td>
                 </tr>
               </tbody>
             </table>
+          </div>
+
+          <div className="mt-6 text-center">
+            <Link
+              href="/compare"
+              className="inline-flex items-center gap-2 rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-5 py-2.5 text-xs font-bold text-emerald-300 hover:bg-emerald-500/20 transition"
+            >
+              Open Full Interactive Benchmark &amp; CA Practice ROI Estimator →
+            </Link>
           </div>
         </div>
       </section>
@@ -366,7 +430,7 @@ export default function Landing() {
         <div className="mx-auto max-w-6xl px-6">
           <div className="text-center">
             <span className="rounded-full bg-emerald-500/20 px-3 py-1 text-xs font-bold uppercase tracking-widest text-emerald-300 border border-emerald-500/30">
-              Universal Form Coverage · AY 2026-27
+              Universal Form Coverage · AY 2026-27 &amp; TY 2026-27
             </span>
             <h2 className="mt-3 text-3xl font-extrabold sm:text-4xl">The Single Platform for Every Return Form</h2>
             <p className="mx-auto mt-3 max-w-2xl text-sm text-stone-400">
@@ -440,14 +504,14 @@ export default function Landing() {
           <h3 className="mt-14 text-lg font-bold text-white flex items-center gap-2">
             <span className="text-emerald-400">3 ·</span> Planning, Crypto &amp; Capital Gains
           </h3>
-          <p className="text-xs text-stone-400 mt-1">Every tool runs the exact same deterministic FY 2025-26 engine.</p>
+          <p className="text-xs text-stone-400 mt-1">Every tool runs the exact same deterministic Income-tax Act 1961 &amp; 2025 engine.</p>
           <ToolCards ids={["take-home", "hra", "80gg", "gratuity", "advance-tax", "harvest", "property", "residency", "crypto", "slabs", "breakeven", "playbook", "ctc"]} />
 
           <h3 className="mt-14 text-lg font-bold text-white flex items-center gap-2">
-            <span className="text-emerald-400">4 ·</span> Enterprise, Corporate &amp; Professional Practice Suite
+            <span className="text-emerald-400">4 ·</span> Enterprise, Corporate &amp; CA Practice Revolution
           </h3>
-          <p className="text-xs text-stone-400 mt-1">For CAs, tax advocates, LLPs, and corporate finance departments.</p>
-          <ToolCards ids={["gst", "tds-rates", "audit", "interest", "corporate-tax", "enterprise-tds", "forms", "clients", "campaigns", "pdfs"]} />
+          <p className="text-xs text-stone-400 mt-1">Built for CAs, tax consultants, LLPs, and corporate finance teams (Dual-Act 2025, MCP Agents &amp; Batch Compute).</p>
+          <ToolCards ids={["act-2025", "bulk-compute", "mcp-api", "gst", "tds-rates", "audit", "interest", "corporate-tax", "enterprise-tds", "forms", "clients", "campaigns", "pdfs"]} />
 
           <h3 className="mt-14 text-lg font-bold text-white flex items-center gap-2">
             <span className="text-emerald-400">5 ·</span> Plain-Language Tax Law References
@@ -644,11 +708,11 @@ export default function Landing() {
               <p className="mt-2 text-xs font-semibold text-stone-400">ABROBOT TECHNOLOGIES PRIVATE LIMITED</p>
             </div>
             <FooterCol title="Product" links={[["/app", "Open Workspace"], ["/pricing", "Pricing"], ["/tools", "All Tools & Calculators"], ["/tools/crypto", "Crypto 115BBH Shield"], ["/professional", "Professional Suite"]]} />
-            <FooterCol title="Free Resources" links={[["/guide", "60-second Tax Guide"], ["/playbook", "Tax-Saving Playbook"], ["/deadlines", "Deadlines + Reminders"], ["/learn", "Tax Glossary"], ["/compare", "vs ClearTax & CAs"]]} />
-            <FooterCol title="Company" links={[["https://www.mnbresearch.com", "MNB Research"], ["/developers", "Developers & API"], ["/privacy", "Privacy Policy"], ["/terms", "Terms of Service"], ["/refund", "Refund Policy"]]} />
+            <FooterCol title="Free Resources" links={[["/guide", "60-second Tax Guide"], ["/playbook", "Tax-Saving Playbook"], ["/deadlines", "Deadlines + Reminders"], ["/learn", "Tax Glossary"], ["/compare", "2026 Market Comparison"]]} />
+            <FooterCol title="Company" links={[["https://www.mnbresearch.com", "MNB Research"], ["/developers", "MCP Server & API Keys"], ["/privacy", "Privacy Policy"], ["/terms", "Terms of Service"], ["/refund", "Refund Policy"]]} />
           </div>
           <div className="mt-12 border-t border-white/10 pt-6 text-center text-xs text-stone-600">
-            © 2026 ABROBOT TECHNOLOGIES PRIVATE LIMITED · TaxSense AI · Income-tax Act, 1961 compliant (Finance Act 2025). Not a substitute for professional legal advice on contested litigation.
+            © 2026 ABROBOT TECHNOLOGIES PRIVATE LIMITED · TaxSense AI · Income-tax Act, 1961 &amp; 2025 + Finance Act 2026 compliant. Not a substitute for professional legal advice on contested litigation.
           </div>
         </div>
       </footer>

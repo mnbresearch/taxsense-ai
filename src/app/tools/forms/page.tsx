@@ -32,7 +32,7 @@ export default function FormsPage() {
         <div className="rounded-2xl border border-stone-200 bg-white p-8 shadow-xs">
           <div>
             <span className="rounded-full bg-brand-50 px-3 py-1 text-xs font-bold uppercase tracking-wide text-brand-700 border border-brand-200">
-              Statutory Form Architecture · AY 2026-27
+              Statutory Form Architecture · AY 2026-27 &amp; TY 2026-27
             </span>
             <h1 className="mt-3 text-3xl font-extrabold text-stone-900">
               All ITR Forms Navigator (ITR-1 to ITR-7)

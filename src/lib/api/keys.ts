@@ -21,12 +21,13 @@ export const SCOPES = {
   "profiles:read": "Read your saved tax profiles",
   "profiles:write": "Create, update and delete your saved tax profiles",
   "webhooks:manage": "Create, test, rotate and delete your webhook endpoints",
+  "mcp:tools": "Invoke TaxSense MCP Server tools & CA statutory workflows from AI agents",
 } as const;
 export type Scope = keyof typeof SCOPES;
 export const ALL_SCOPES = Object.keys(SCOPES) as Scope[];
 
 /** Service keys (MNB products) never touch a user's private data. */
-export const SERVICE_SCOPES: Scope[] = ["compute", "documents:parse", "deadlines:read"];
+export const SERVICE_SCOPES: Scope[] = ["compute", "documents:parse", "deadlines:read", "mcp:tools"];
 
 export const MIN_EXPIRY_DAYS = 1;
 export const MAX_EXPIRY_DAYS = 365;
