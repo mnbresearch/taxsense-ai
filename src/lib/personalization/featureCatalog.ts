@@ -375,6 +375,33 @@ export const ALL_FEATURES: FeatureDefinition[] = [
     route: "/tools/tds-rates",
     icon: "📑",
   },
+  {
+    id: "tax_audit_3cd",
+    name: "Form 3CD Tax Audit Suite (Sec. 44AB ↔ Sec. 58/59)",
+    description: "Clause 43B(h) MSME overdue disallowances, Clause 40A(3) cash ceilings, Clause 40(a)(ia) TDS defaults, and ready-to-sign ICAI audit observations.",
+    category: "practice_compliance",
+    product: PRODUCT_CODE,
+    targetPersonas: ["ca_practitioner", "corporate_cfo"],
+    subscriptionTier: "free",
+    route: "/tools/tax-audit-3cd",
+    associatedWidgets: ["tax_audit_suite"],
+    icon: "📑",
+    badge: "Clause 43B(h) + 40A(3)",
+    statutoryRef: "Sec. 44AB & Act 2025 Sec. 58/59",
+  },
+  {
+    id: "turnover_recon",
+    name: "GSTR vs ITR Turnover Reconciliation Engine",
+    description: "Reconcile audited P&L turnover with GSTR-1, GSTR-3B & AIS. Defend against Section 143(1)(a)(vi) mismatch notices with ICAI-compliant submission letters.",
+    category: "practice_compliance",
+    product: PRODUCT_CODE,
+    targetPersonas: ["ca_practitioner", "corporate_cfo"],
+    subscriptionTier: "free",
+    route: "/tools/turnover-reconciliation",
+    icon: "⚖️",
+    badge: "s.143(1)(a) Defense",
+    statutoryRef: "ICAI Guidance & CGST Sec. 7/13",
+  },
 
   // ---------- Corporate & Enterprise Tax ----------
   {

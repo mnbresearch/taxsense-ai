@@ -101,7 +101,7 @@ describe("Model Context Protocol (MCP) Server /api/v1/mcp", () => {
     const mRes = await mcpManifest();
     expect(mRes.status).toBe(200);
     const mData = await mRes.json();
-    expect(mData.tools.length).toBe(10);
+    expect(mData.tools.length).toBe(12);
     expect(mData.resources.length).toBe(4);
 
     const initRes = await mcpPost(rpcReq({ jsonrpc: "2.0", id: 1, method: "initialize" }));
@@ -110,7 +110,7 @@ describe("Model Context Protocol (MCP) Server /api/v1/mcp", () => {
 
     const listRes = await mcpPost(rpcReq({ jsonrpc: "2.0", id: 2, method: "tools/list" }));
     expect(listRes.status).toBe(200);
-    expect((await listRes.json()).result.tools).toHaveLength(10);
+    expect((await listRes.json()).result.tools).toHaveLength(12);
   });
 
   it("enforces authentication and mcp:tools scope on tools/call", async () => {
@@ -214,15 +214,50 @@ describe("Model Context Protocol (MCP) Server /api/v1/mcp", () => {
     );
     expect((await walkRes.json()).result.structuredContent.matches[0].section2025).toContain("281");
 
+    // 4. check_tax_audit_3cd_clause
+    const audit3cdRes = await mcpPost(
+      rpcReq(
+        {
+          jsonrpc: "2.0",
+          id: 4,
+          method: "tools/call",
+          params: {
+            name: "check_tax_audit_3cd_clause",
+            arguments: {
+              grossTurnover: 40_000_000,
+              netProfitPerProfitLoss: 3_000_000,
+              msmeInvoices: [
+                {
+                  id: "m1",
+                  supplierName: "Micro Tools",
+                  supplierType: "micro",
+                  invoiceAmount: 200_000,
+                  invoiceDate: "2026-01-10",
+                  hasWrittenAgreement: true,
+                  agreedDays: 45,
+                  actualPaymentDate: "2026-05-15",
+                },
+              ],
+            },
+          },
+        },
+        key
+      )
+    );
+    expect(audit3cdRes.status).toBe(200);
+    const audit3cdBody = await audit3cdRes.json();
+    expect(audit3cdBody.result.structuredContent.msmeClause43BhDisallowance).toBe(200_000);
+    expect(audit3cdBody.result.structuredContent.auditQualifications.length).toBeGreaterThanOrEqual(1);
+
     const resRead = await mcpPost(
-      rpcReq({ jsonrpc: "2.0", id: 4, method: "resources/read", params: { uri: "taxsense://statutes/finance-act-2026" } }, key)
+      rpcReq({ jsonrpc: "2.0", id: 5, method: "resources/read", params: { uri: "taxsense://statutes/finance-act-2026" } }, key)
     );
     expect(resRead.status).toBe(200);
     expect((await resRead.json()).result.contents[0].text).toContain("March 31");
 
     const prGet = await mcpPost(
       rpcReq(
-        { jsonrpc: "2.0", id: 5, method: "prompts/get", params: { name: "ca_client_regime_audit", arguments: { clientName: "Apex", grossIncome: "2400000" } } },
+        { jsonrpc: "2.0", id: 6, method: "prompts/get", params: { name: "ca_client_regime_audit", arguments: { clientName: "Apex", grossIncome: "2400000" } } },
         key
       )
     );

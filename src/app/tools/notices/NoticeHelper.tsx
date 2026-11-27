@@ -20,7 +20,7 @@ export default function NoticeHelper() {
   const ent = useEntitlements();
   const unlocked = !!ent?.features.proTools;
 
-  const [activeTab, setActiveTab] = useState<"studio" | "playbook">("studio");
+  const [activeTab, setActiveTab] = useState<"studio" | "playbook" | "matcher">("studio");
   const [sel, setSel] = useState<string | null>("143-1");
   const [copied, setCopied] = useState(false);
 
@@ -35,6 +35,21 @@ export default function NoticeHelper() {
   const [explanation, setExplanation] = useState(
     "Employer deducted TDS in full under TAN DELT12345A but delayed depositing in the Central Govt account. Form 16 Part A issued by employer is enclosed."
   );
+
+  // CPC 143(1) Matcher State
+  const [cpcGrossTaxpayer, setCpcGrossTaxpayer] = useState(1_450_000);
+  const [cpcGrossCpc, setCpcGrossCpc] = useState(1_450_000);
+  const [cpcDeductionsTaxpayer, setCpcDeductionsTaxpayer] = useState(250_000);
+  const [cpcDeductionsCpc, setCpcDeductionsCpc] = useState(150_000); // 1L disallowed by CPC
+  const [cpcRebateTaxpayer, setCpcRebateTaxpayer] = useState(25_000);
+  const [cpcRebateCpc, setCpcRebateCpc] = useState(0); // 87A denied by CPC!
+  const [cpcTdsTaxpayer, setCpcTdsTaxpayer] = useState(120_000);
+  const [cpcTdsCpc, setCpcTdsCpc] = useState(95_000); // 25k TDS short credited
+  const [cpcAdvanceTaxTaxpayer, setCpcAdvanceTaxTaxpayer] = useState(30_000);
+  const [cpcAdvanceTaxCpc, setCpcAdvanceTaxCpc] = useState(30_000);
+  const [cpcInterestTaxpayer, setCpcInterestTaxpayer] = useState(0);
+  const [cpcInterestCpc, setCpcInterestCpc] = useState(14_500); // 234B/C interest levied by CPC
+
 
   useEffect(() => {
     const sp = new URLSearchParams(window.location.search);
@@ -97,6 +112,17 @@ export default function NoticeHelper() {
             }`}
           >
             📖 2 · Notice Directory &amp; Response Playbook
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab("matcher")}
+            className={`pb-3 px-4 text-sm font-bold border-b-2 transition ${
+              activeTab === "matcher"
+                ? "border-brand-600 text-brand-700"
+                : "border-transparent text-stone-500 hover:text-stone-800"
+            }`}
+          >
+            🔍 3 · Direct CPC 143(1) Computation Matcher
           </button>
         </div>
       </header>
@@ -359,6 +385,294 @@ export default function NoticeHelper() {
               )}
             </section>
           )}
+        </div>
+      )}
+
+      {/* Tab 3: Direct CPC 143(1) Computation Matcher */}
+      {activeTab === "matcher" && (
+        <div className="space-y-6">
+          <div className="rounded-2xl border border-stone-200 bg-white p-6 shadow-sm">
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <span className="rounded-full bg-brand-100 px-3 py-1 text-xs font-bold text-brand-800">
+                  Direct Line-by-Line Reconciler
+                </span>
+                <h2 className="mt-2 text-xl font-bold text-stone-900">
+                  CPC Section 143(1) Intimation vs Return of Income Matcher
+                </h2>
+                <p className="mt-1 text-xs text-stone-600 max-w-2xl">
+                  Compare the exact numbers from the CPC Intimation order (Column &quot;As Computed u/s 143(1)&quot;) against your original ITR.
+                  Pinpoints erroneous 87A rebate denial, Chapter VI-A disallowances, TDS short credit, and excess Section 234 interest.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  const excessDemandEst =
+                    Math.round((cpcDeductionsTaxpayer - cpcDeductionsCpc) * 0.3) +
+                    (cpcRebateTaxpayer - cpcRebateCpc) +
+                    (cpcTdsTaxpayer - cpcTdsCpc) +
+                    (cpcInterestCpc - cpcInterestTaxpayer);
+                  setDemand(Math.max(1000, excessDemandEst));
+                  setNoticeSection("143(1)");
+                  if (cpcRebateTaxpayer > cpcRebateCpc) {
+                    setDiscrepancy("section87a_rebate_denial");
+                    setExplanation(
+                      "CPC has erroneously denied statutory rebate under Section 87A of ₹" +
+                        (cpcRebateTaxpayer - cpcRebateCpc).toLocaleString("en-IN") +
+                        " despite total taxable income being within the statutory threshold, contrary to statutory mandate and judicial precedents."
+                    );
+                  } else if (cpcTdsTaxpayer > cpcTdsCpc) {
+                    setDiscrepancy("tds_26as_mismatch");
+                    setExplanation(
+                      "CPC has failed to grant credit for TDS of ₹" +
+                        (cpcTdsTaxpayer - cpcTdsCpc).toLocaleString("en-IN") +
+                        " deducted by deductors as reflected in Form 16 / 26AS."
+                    );
+                  } else {
+                    setDiscrepancy("deduction_80c_disallowed");
+                    setExplanation(
+                      "Disallowance of Chapter VI-A deductions of ₹" +
+                        (cpcDeductionsTaxpayer - cpcDeductionsCpc).toLocaleString("en-IN") +
+                        " made under Section 143(1) without issuing prior communication."
+                    );
+                  }
+                  setActiveTab("studio");
+                }}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-brand-600 px-4 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-brand-700 transition"
+              >
+                🚀 Transfer to Petition Generator
+              </button>
+            </div>
+
+            {/* Line-by-Line Comparison Table */}
+            <div className="mt-6 overflow-hidden rounded-xl border border-stone-200">
+              <table className="w-full text-left text-xs">
+                <thead className="bg-stone-50 text-stone-600 border-b border-stone-200 font-bold uppercase tracking-wider text-[11px]">
+                  <tr>
+                    <th className="px-5 py-3">Computation Line Item</th>
+                    <th className="px-4 py-3 text-right">As in ITR (₹)</th>
+                    <th className="px-4 py-3 text-right">As by CPC (₹)</th>
+                    <th className="px-5 py-3 text-right">Variance / Discrepancy</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-stone-100">
+                  {/* Gross Total Income */}
+                  <tr className="hover:bg-stone-50">
+                    <td className="px-5 py-3 font-semibold text-stone-900">Gross Total Income</td>
+                    <td className="px-4 py-3 text-right">
+                      <input
+                        type="number"
+                        value={cpcGrossTaxpayer}
+                        onChange={(e) => setCpcGrossTaxpayer(Number(e.target.value) || 0)}
+                        className="w-32 rounded border border-stone-300 px-2 py-1 text-right font-mono"
+                      />
+                    </td>
+                    <td className="px-4 py-3 text-right">
+                      <input
+                        type="number"
+                        value={cpcGrossCpc}
+                        onChange={(e) => setCpcGrossCpc(Number(e.target.value) || 0)}
+                        className="w-32 rounded border border-stone-300 px-2 py-1 text-right font-mono"
+                      />
+                    </td>
+                    <td className="px-5 py-3 text-right font-mono font-bold">
+                      {cpcGrossCpc - cpcGrossTaxpayer !== 0 ? (
+                        <span className="text-rose-700">+₹{(cpcGrossCpc - cpcGrossTaxpayer).toLocaleString("en-IN")} Added</span>
+                      ) : (
+                        <span className="text-emerald-700">✓ Matched</span>
+                      )}
+                    </td>
+                  </tr>
+
+                  {/* Chapter VI-A Deductions */}
+                  <tr className="hover:bg-stone-50">
+                    <td className="px-5 py-3 font-semibold text-stone-900">
+                      Chapter VI-A Deductions (80C, 80D, etc.)
+                    </td>
+                    <td className="px-4 py-3 text-right">
+                      <input
+                        type="number"
+                        value={cpcDeductionsTaxpayer}
+                        onChange={(e) => setCpcDeductionsTaxpayer(Number(e.target.value) || 0)}
+                        className="w-32 rounded border border-stone-300 px-2 py-1 text-right font-mono"
+                      />
+                    </td>
+                    <td className="px-4 py-3 text-right">
+                      <input
+                        type="number"
+                        value={cpcDeductionsCpc}
+                        onChange={(e) => setCpcDeductionsCpc(Number(e.target.value) || 0)}
+                        className="w-32 rounded border border-stone-300 px-2 py-1 text-right font-mono"
+                      />
+                    </td>
+                    <td className="px-5 py-3 text-right font-mono font-bold">
+                      {cpcDeductionsTaxpayer - cpcDeductionsCpc > 0 ? (
+                        <span className="text-rose-700">
+                          -₹{(cpcDeductionsTaxpayer - cpcDeductionsCpc).toLocaleString("en-IN")} Disallowed
+                        </span>
+                      ) : (
+                        <span className="text-emerald-700">✓ Matched</span>
+                      )}
+                    </td>
+                  </tr>
+
+                  {/* Rebate u/s 87A */}
+                  <tr className="hover:bg-stone-50">
+                    <td className="px-5 py-3 font-semibold text-stone-900">
+                      Rebate under Section 87A (Sec. 156 of 2025 Act)
+                    </td>
+                    <td className="px-4 py-3 text-right">
+                      <input
+                        type="number"
+                        value={cpcRebateTaxpayer}
+                        onChange={(e) => setCpcRebateTaxpayer(Number(e.target.value) || 0)}
+                        className="w-32 rounded border border-stone-300 px-2 py-1 text-right font-mono"
+                      />
+                    </td>
+                    <td className="px-4 py-3 text-right">
+                      <input
+                        type="number"
+                        value={cpcRebateCpc}
+                        onChange={(e) => setCpcRebateCpc(Number(e.target.value) || 0)}
+                        className="w-32 rounded border border-stone-300 px-2 py-1 text-right font-mono"
+                      />
+                    </td>
+                    <td className="px-5 py-3 text-right font-mono font-bold">
+                      {cpcRebateTaxpayer - cpcRebateCpc > 0 ? (
+                        <span className="text-rose-700">
+                          -₹{(cpcRebateTaxpayer - cpcRebateCpc).toLocaleString("en-IN")} Denied by CPC!
+                        </span>
+                      ) : (
+                        <span className="text-emerald-700">✓ Granted</span>
+                      )}
+                    </td>
+                  </tr>
+
+                  {/* TDS Credit */}
+                  <tr className="hover:bg-stone-50">
+                    <td className="px-5 py-3 font-semibold text-stone-900">TDS &amp; TCS Tax Credits Allowed</td>
+                    <td className="px-4 py-3 text-right">
+                      <input
+                        type="number"
+                        value={cpcTdsTaxpayer}
+                        onChange={(e) => setCpcTdsTaxpayer(Number(e.target.value) || 0)}
+                        className="w-32 rounded border border-stone-300 px-2 py-1 text-right font-mono"
+                      />
+                    </td>
+                    <td className="px-4 py-3 text-right">
+                      <input
+                        type="number"
+                        value={cpcTdsCpc}
+                        onChange={(e) => setCpcTdsCpc(Number(e.target.value) || 0)}
+                        className="w-32 rounded border border-stone-300 px-2 py-1 text-right font-mono"
+                      />
+                    </td>
+                    <td className="px-5 py-3 text-right font-mono font-bold">
+                      {cpcTdsTaxpayer - cpcTdsCpc > 0 ? (
+                        <span className="text-rose-700">
+                          -₹{(cpcTdsTaxpayer - cpcTdsCpc).toLocaleString("en-IN")} Short-credited
+                        </span>
+                      ) : (
+                        <span className="text-emerald-700">✓ Fully Credited</span>
+                      )}
+                    </td>
+                  </tr>
+
+                  {/* Advance Tax */}
+                  <tr className="hover:bg-stone-50">
+                    <td className="px-5 py-3 font-semibold text-stone-900">Advance &amp; Self-Assessment Tax</td>
+                    <td className="px-4 py-3 text-right">
+                      <input
+                        type="number"
+                        value={cpcAdvanceTaxTaxpayer}
+                        onChange={(e) => setCpcAdvanceTaxTaxpayer(Number(e.target.value) || 0)}
+                        className="w-32 rounded border border-stone-300 px-2 py-1 text-right font-mono"
+                      />
+                    </td>
+                    <td className="px-4 py-3 text-right">
+                      <input
+                        type="number"
+                        value={cpcAdvanceTaxCpc}
+                        onChange={(e) => setCpcAdvanceTaxCpc(Number(e.target.value) || 0)}
+                        className="w-32 rounded border border-stone-300 px-2 py-1 text-right font-mono"
+                      />
+                    </td>
+                    <td className="px-5 py-3 text-right font-mono font-bold">
+                      {cpcAdvanceTaxTaxpayer - cpcAdvanceTaxCpc > 0 ? (
+                        <span className="text-rose-700">
+                          -₹{(cpcAdvanceTaxTaxpayer - cpcAdvanceTaxCpc).toLocaleString("en-IN")} Missing Challan
+                        </span>
+                      ) : (
+                        <span className="text-emerald-700">✓ Fully Credited</span>
+                      )}
+                    </td>
+                  </tr>
+
+                  {/* Interest u/s 234 */}
+                  <tr className="hover:bg-stone-50">
+                    <td className="px-5 py-3 font-semibold text-stone-900">
+                      Interest Levied u/s 234A / 234B / 234C
+                    </td>
+                    <td className="px-4 py-3 text-right">
+                      <input
+                        type="number"
+                        value={cpcInterestTaxpayer}
+                        onChange={(e) => setCpcInterestTaxpayer(Number(e.target.value) || 0)}
+                        className="w-32 rounded border border-stone-300 px-2 py-1 text-right font-mono"
+                      />
+                    </td>
+                    <td className="px-4 py-3 text-right">
+                      <input
+                        type="number"
+                        value={cpcInterestCpc}
+                        onChange={(e) => setCpcInterestCpc(Number(e.target.value) || 0)}
+                        className="w-32 rounded border border-stone-300 px-2 py-1 text-right font-mono"
+                      />
+                    </td>
+                    <td className="px-5 py-3 text-right font-mono font-bold">
+                      {cpcInterestCpc - cpcInterestTaxpayer > 0 ? (
+                        <span className="text-rose-700">
+                          +₹{(cpcInterestCpc - cpcInterestTaxpayer).toLocaleString("en-IN")} Excess Interest
+                        </span>
+                      ) : (
+                        <span className="text-emerald-700">✓ Zero</span>
+                      )}
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            {/* Automated Diagnosis & Remedy */}
+            <div className="mt-6 rounded-xl border border-amber-200 bg-amber-50 p-5 text-xs text-amber-900 leading-relaxed">
+              <div className="font-bold text-sm text-amber-950 flex items-center gap-1.5">
+                <span>🛡️ AI Statutory Diagnosis &amp; Remedy Strategy</span>
+              </div>
+              <ul className="mt-2 list-disc pl-5 space-y-1.5">
+                {cpcRebateTaxpayer > cpcRebateCpc && (
+                  <li>
+                    <strong>Erroneous Section 87A Rebate Denial:</strong> CPC software frequently restricts Section 87A rebate when income includes short-term capital gains (s.111A) or special rate gains. Judicial rulings (Bombay HC / ITAT) hold that Section 87A rebate is admissible from the total income tax payable. File Section 154 Rectification or Grievance on the e-filing portal.
+                  </li>
+                )}
+                {cpcDeductionsTaxpayer > cpcDeductionsCpc && (
+                  <li>
+                    <strong>Chapter VI-A Disallowance:</strong> The deduction of ₹{(cpcDeductionsTaxpayer - cpcDeductionsCpc).toLocaleString("en-IN")} was removed because the corresponding schedule or employer proof was not synced with the XML/JSON schema. An application under Section 154 with investment proofs is the appropriate remedy.
+                  </li>
+                )}
+                {cpcTdsTaxpayer > cpcTdsCpc && (
+                  <li>
+                    <strong>TDS Mismatch:</strong> ₹{(cpcTdsTaxpayer - cpcTdsCpc).toLocaleString("en-IN")} of TDS was not credited. Verify deductor&apos;s TAN and request deductor to file a correction statement in Form 24Q/26Q, then file rectification.
+                  </li>
+                )}
+                {cpcInterestCpc > cpcInterestTaxpayer && (
+                  <li>
+                    <strong>Consequential Interest u/s 234B/C:</strong> The excess interest of ₹{(cpcInterestCpc - cpcInterestTaxpayer).toLocaleString("en-IN")} is purely consequential to the above adjustments and will be automatically waived upon recomputation of tax liability.
+                  </li>
+                )}
+              </ul>
+            </div>
+          </div>
         </div>
       )}
     </main>

@@ -135,6 +135,16 @@ export const ALL_WIDGETS: WidgetDefinition[] = [
     targetPersonas: ["ca_practitioner", "corporate_cfo"],
     icon: "📊",
   },
+  {
+    id: "tax_audit_suite",
+    title: "Form 3CD Tax Audit & MSME 43B(h) Suite",
+    description: "Real-time audit disallowances: MSME overdue 43B(h), cash ceilings 40A(3), TDS 40(a)(ia) 30% defaults, and ICAI draft notes.",
+    category: "practice_compliance",
+    defaultSize: "half",
+    requiredFeatureId: "tax_audit_3cd",
+    targetPersonas: ["ca_practitioner", "corporate_cfo"],
+    icon: "📑",
+  },
 ];
 
 export function getWidgetById(id: string): WidgetDefinition | undefined {

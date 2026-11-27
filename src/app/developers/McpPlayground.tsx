@@ -111,6 +111,60 @@ const SAMPLE_CALLS: Record<string, { label: string; desc: string; args: string }
       2
     ),
   },
+  check_tax_audit_3cd_clause: {
+    label: "Form 3CD Clause 43B(h) & 40A(3) Audit",
+    desc: "Audit MSME 15/45 day limits, cash ceilings & produce ICAI notes",
+    args: JSON.stringify(
+      {
+        entityName: "Apex Forge LLP",
+        grossTurnover: 42000000,
+        netProfitPerProfitLoss: 3500000,
+        msmeInvoices: [
+          {
+            id: "1",
+            supplierName: "Micro Tools",
+            supplierType: "micro",
+            invoiceAmount: 250000,
+            invoiceDate: "2026-01-10",
+            hasWrittenAgreement: true,
+            agreedDays: 45,
+            actualPaymentDate: "2026-05-15",
+          },
+        ],
+        cashExpenditures: [
+          {
+            id: "c1",
+            payeeName: "Vendor Express",
+            natureOfPayment: "Factory repairs",
+            amount: 25000,
+            paymentDate: "2025-11-12",
+            isGoodsCarriage: false,
+            coveredByRule6DD: false,
+          },
+        ],
+      },
+      null,
+      2
+    ),
+  },
+  check_turnover_reconciliation: {
+    label: "GSTR vs ITR Turnover Reconciliation",
+    desc: "Reconcile P&L vs GSTR-1, AIS & draft s.143(1)(a)(vi) objection",
+    args: JSON.stringify(
+      {
+        entityName: "Nexus Logistics Pvt Ltd",
+        turnoverPerProfitLoss: 50000000,
+        turnoverPerGstr1: 58500000,
+        turnoverPerGstr3b: 58500000,
+        turnoverPerAis: 58500000,
+        advancesReceivedForServices: 4000000,
+        interStateBranchTransfers: 6000000,
+        exemptNonGstSuppliesInPl: 1500000,
+      },
+      null,
+      2
+    ),
+  },
 };
 
 export default function McpPlayground({ activeSecret }: { activeSecret?: string }) {

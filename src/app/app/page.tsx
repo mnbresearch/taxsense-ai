@@ -35,6 +35,7 @@ import AiCopilotWidget from "./widgets/AiCopilotWidget";
 import DualActCrosswalkWidget from "./widgets/DualActCrosswalkWidget";
 import McpBridgeWidget from "./widgets/McpBridgeWidget";
 import PracticeAnalyticsWidget from "./widgets/PracticeAnalyticsWidget";
+import TaxAuditWidget from "./widgets/TaxAuditWidget";
 
 type Msg = { role: "user" | "assistant"; content: string };
 
@@ -728,6 +729,9 @@ export default function AppPage() {
                     break;
                   case "practice_analytics":
                     content = <PracticeAnalyticsWidget />;
+                    break;
+                  case "tax_audit_suite":
+                    content = <TaxAuditWidget />;
                     break;
                   case "quick_actions":
                     content = (

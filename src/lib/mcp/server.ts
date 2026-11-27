@@ -19,6 +19,8 @@ import { upcomingDeadlines, DEADLINES } from "@/lib/deadlines";
 import { auditApplicability, partnerRemuneration } from "@/lib/audit44ab";
 import { TDS_SECTIONS } from "@/lib/tdsRates";
 import { NEW_REGIME_SLABS, REBATE_87A, STANDARD_DEDUCTION } from "@/lib/tax-engine/constants";
+import { calculateTaxAudit3Cd, type TaxAuditInput } from "@/lib/taxAudit3cd";
+import { computeTurnoverReconciliation, type TurnoverReconInput } from "@/lib/turnoverRecon";
 
 export const MCP_SERVER_INFO = {
   name: "taxsense-ai-mcp",
@@ -214,6 +216,57 @@ export const MCP_TOOLS: McpToolDef[] = [
         incomeAboveExemption: { type: "boolean", default: true },
         optedOut44ADRecently: { type: "boolean", default: false },
         partnershipBookProfit: { type: "number", description: "Optional book profit to compute s.40(b) partner salary cap" },
+      },
+    },
+  },
+  {
+    name: "check_tax_audit_3cd_clause",
+    description:
+      "Analyze Form 3CD tax audit disallowances under Section 44AB (Income-tax Act 1961) and Sections 58/59 (Income-tax Act 2025). Computes Clause 43B(h) MSME overdue payments with 15/45-day thresholds and Section 16 MSMED compound interest disallowance u/s 23, Clause 40A(3) cash expenditure limits (>₹10,000 / >₹35,000), Clause 40(a)(ia) 30% TDS defaults, and produces ICAI-compliant audit report qualifications.",
+    inputSchema: {
+      type: "object",
+      required: ["grossTurnover", "netProfitPerProfitLoss"],
+      properties: {
+        financialYear: { type: "string", default: "2025-26" },
+        assessmentYear: { type: "string", default: "2026-27" },
+        entityName: { type: "string", default: "Assessee" },
+        pan: { type: "string", default: "ABCDE1234F" },
+        entityType: { type: "string", enum: ["proprietorship", "partnership", "llp", "private_limited", "public_limited"], default: "llp" },
+        grossTurnover: { type: "number" },
+        netProfitPerProfitLoss: { type: "number" },
+        msmeInvoices: { type: "array", items: { type: "object" } },
+        cashExpenditures: { type: "array", items: { type: "object" } },
+        tdsDefaults: { type: "array", items: { type: "object" } },
+        statutoryLiabilities: { type: "array", items: { type: "object" } },
+        personalExpensesChargedToPl: { type: "number" },
+        penaltiesAndFinesChargedToPl: { type: "number" },
+        csrExpenditureChargedToPl: { type: "number" },
+      },
+    },
+  },
+  {
+    name: "check_turnover_reconciliation",
+    description:
+      "Reconcile audited P&L turnover with GSTR-1, GSTR-3B & AIS. Defend against Section 143(1)(a)(vi) mismatch notices with ICAI Guidance Note compliant schedule and ready-to-file written submission.",
+    inputSchema: {
+      type: "object",
+      required: ["turnoverPerProfitLoss", "turnoverPerGstr1"],
+      properties: {
+        financialYear: { type: "string", default: "2025-26" },
+        pan: { type: "string", default: "ABCDE1234F" },
+        entityName: { type: "string", default: "Assessee" },
+        turnoverPerProfitLoss: { type: "number" },
+        turnoverPerGstr1: { type: "number" },
+        turnoverPerGstr3b: { type: "number" },
+        turnoverPerAis: { type: "number" },
+        advancesReceivedForServices: { type: "number" },
+        interStateBranchTransfers: { type: "number" },
+        capitalAssetsGrossSaleValue: { type: "number" },
+        recoveryOfExpensesNotChargedToPl: { type: "number" },
+        exemptNonGstSuppliesInPl: { type: "number" },
+        unbilledRevenueRecognizedInPl: { type: "number" },
+        financialCreditNotesIssued: { type: "number" },
+        pureAgentReimbursements: { type: "number" },
       },
     },
   },
@@ -433,6 +486,49 @@ export function executeMcpTool(name: string, args: Record<string, unknown> = {})
           ? partnerRemuneration(Number(args.partnershipBookProfit))
           : null;
       return { isError: false, data: { audit, partnerRemunerationCap: partnerCap } };
+    }
+
+    case "check_tax_audit_3cd_clause": {
+      const input: TaxAuditInput = {
+        financialYear: String(args.financialYear || "2025-26"),
+        assessmentYear: String(args.assessmentYear || "2026-27"),
+        entityName: String(args.entityName || "Assessee"),
+        pan: String(args.pan || "ABCDE1234F"),
+        entityType: (args.entityType as TaxAuditInput["entityType"]) || "llp",
+        grossTurnover: Number(args.grossTurnover || 0),
+        netProfitPerProfitLoss: Number(args.netProfitPerProfitLoss || 0),
+        msmeInvoices: Array.isArray(args.msmeInvoices) ? (args.msmeInvoices as TaxAuditInput["msmeInvoices"]) : [],
+        cashExpenditures: Array.isArray(args.cashExpenditures) ? (args.cashExpenditures as TaxAuditInput["cashExpenditures"]) : [],
+        tdsDefaults: Array.isArray(args.tdsDefaults) ? (args.tdsDefaults as TaxAuditInput["tdsDefaults"]) : [],
+        statutoryLiabilities: Array.isArray(args.statutoryLiabilities) ? (args.statutoryLiabilities as TaxAuditInput["statutoryLiabilities"]) : [],
+        personalExpensesChargedToPl: Number(args.personalExpensesChargedToPl || 0),
+        penaltiesAndFinesChargedToPl: Number(args.penaltiesAndFinesChargedToPl || 0),
+        csrExpenditureChargedToPl: Number(args.csrExpenditureChargedToPl || 0),
+      };
+      const res = calculateTaxAudit3Cd(input);
+      return { isError: false, data: res };
+    }
+
+    case "check_turnover_reconciliation": {
+      const input: TurnoverReconInput = {
+        financialYear: String(args.financialYear || "2025-26"),
+        pan: String(args.pan || "ABCDE1234F"),
+        entityName: String(args.entityName || "Assessee"),
+        turnoverPerProfitLoss: Number(args.turnoverPerProfitLoss || 0),
+        turnoverPerGstr1: Number(args.turnoverPerGstr1 || 0),
+        turnoverPerGstr3b: Number(args.turnoverPerGstr3b || args.turnoverPerGstr1 || 0),
+        turnoverPerAis: Number(args.turnoverPerAis || args.turnoverPerGstr1 || 0),
+        advancesReceivedForServices: Number(args.advancesReceivedForServices || 0),
+        interStateBranchTransfers: Number(args.interStateBranchTransfers || 0),
+        capitalAssetsGrossSaleValue: Number(args.capitalAssetsGrossSaleValue || 0),
+        recoveryOfExpensesNotChargedToPl: Number(args.recoveryOfExpensesNotChargedToPl || 0),
+        exemptNonGstSuppliesInPl: Number(args.exemptNonGstSuppliesInPl || 0),
+        unbilledRevenueRecognizedInPl: Number(args.unbilledRevenueRecognizedInPl || 0),
+        financialCreditNotesIssued: Number(args.financialCreditNotesIssued || 0),
+        pureAgentReimbursements: Number(args.pureAgentReimbursements || 0),
+      };
+      const res = computeTurnoverReconciliation(input);
+      return { isError: false, data: res };
     }
 
     default:

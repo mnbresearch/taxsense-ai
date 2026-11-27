@@ -226,8 +226,8 @@ export default function Landing() {
         <div className="mx-auto grid max-w-6xl grid-cols-2 gap-6 px-6 py-10 text-center sm:grid-cols-4">
           {[
             ["Dual-Act 1961 ↔ 2025", "Finance Act 2026 marks + Sec. 536 transition"],
-            ["280+", "statutory rule checks · 422 automated tests"],
-            ["10 MCP Agent Tools", "Claude, Cursor & Antigravity ready via API key"],
+            ["280+", "statutory rule checks · 430+ automated tests"],
+            ["12 MCP Agent Tools", "Claude, Cursor & Antigravity ready via API key"],
             ["ITR-1 to ITR-7", "individuals, LLPs, crypto & corporates unified"],
           ].map(([h, s]) => (
             <div key={h}>
@@ -293,11 +293,27 @@ export default function Landing() {
                 </tr>
                 <tr>
                   <td className="p-4 sm:p-5 font-semibold text-white">MCP Server + Scoped REST API Keys</td>
-                  <td className="p-4 sm:p-5 font-bold text-emerald-400 bg-emerald-950/20">✓ 10 CA MCP Tools (Claude/Cursor)</td>
+                  <td className="p-4 sm:p-5 font-bold text-emerald-400 bg-emerald-950/20">✓ 12 CA MCP Tools (Claude/Cursor)</td>
                   <td className="p-4 sm:p-5">Enterprise ₹2L+ contract</td>
                   <td className="p-4 sm:p-5 text-red-400">✗ No public API/MCP</td>
                   <td className="p-4 sm:p-5 text-red-400">✗ Closed local DB</td>
                   <td className="p-4 sm:p-5 text-red-400">✗ Restricted ERI only</td>
+                </tr>
+                <tr>
+                  <td className="p-4 sm:p-5 font-semibold text-white">Form 3CD Tax Audit Suite (43B(h) / 40A(3))</td>
+                  <td className="p-4 sm:p-5 font-bold text-emerald-400 bg-emerald-950/20">✓ Auto MSME 15/45d check + ICAI Notes</td>
+                  <td className="p-4 sm:p-5 text-red-400">✗ Manual entry only</td>
+                  <td className="p-4 sm:p-5 text-red-400">✗ No 43B(h) engine</td>
+                  <td className="p-4 sm:p-5">Legacy desktop dongle</td>
+                  <td className="p-4 sm:p-5 text-red-400">✗ Offline utility only</td>
+                </tr>
+                <tr>
+                  <td className="p-4 sm:p-5 font-semibold text-white">GSTR vs ITR Turnover Reconciliation</td>
+                  <td className="p-4 sm:p-5 font-bold text-emerald-400 bg-emerald-950/20">✓ Auto P&amp;L vs GSTR-1 &amp; s.143(1) Letter</td>
+                  <td className="p-4 sm:p-5 text-red-400">✗ Excel template</td>
+                  <td className="p-4 sm:p-5 text-red-400">✗ None</td>
+                  <td className="p-4 sm:p-5">Separate disconnected suite</td>
+                  <td className="p-4 sm:p-5 text-red-400">✗ Issues notice</td>
                 </tr>
                 <tr>
                   <td className="p-4 sm:p-5 font-semibold text-white">Customer-First Personalized Dashboard</td>
