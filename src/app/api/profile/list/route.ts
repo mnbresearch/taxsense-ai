@@ -72,7 +72,7 @@ export async function GET() {
   if (!sb) {
     seedDemoStoreIfEmpty();
     const items = Array.from(demoStore.entries()).map(([label, rec]) => {
-      const comp = rec.computation as any;
+      const comp = rec.computation as SavedRow["computation"];
       const recRegime = comp?.recommended;
       return {
         label,

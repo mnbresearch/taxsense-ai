@@ -1,12 +1,11 @@
 import { describe, it, expect } from "vitest";
 import {
-  ALL_FEATURES,
   MODULE_CATEGORIES,
   getFeatureById,
   getFeaturesByCategory,
   getFeaturesForPersona,
 } from "@/lib/personalization/featureCatalog";
-import { ALL_WIDGETS, getWidgetById } from "@/lib/personalization/widgetRegistry";
+import { ALL_WIDGETS } from "@/lib/personalization/widgetRegistry";
 import { PERSONA_PROFILES, getDefaultLayoutForPersona } from "@/lib/personalization/presets";
 import {
   createInitialPreferences,

@@ -2,7 +2,7 @@
  * MNB Research Personalization Presets — TaxSense AI
  * Tailored persona profiles and default dashboard layouts.
  */
-import type { DashboardLayout, DashboardWidgetConfig, UserPersona } from "./types";
+import type { DashboardLayout, UserPersona } from "./types";
 
 export interface PersonaMetadata {
   id: UserPersona;

@@ -40,8 +40,10 @@ export default function NoticeHelper() {
     const sp = new URLSearchParams(window.location.search);
     const s = sp.get("section") as NoticeSection | null;
     const iss = sp.get("issue") as DiscrepancyReason | null;
-    if (s && ["143(1)", "139(9)", "148A", "142(1)", "245", "154"].includes(s)) setNoticeSection(s);
-    if (iss) setDiscrepancy(iss);
+    Promise.resolve().then(() => {
+      if (s && ["143(1)", "139(9)", "148A", "142(1)", "245", "154"].includes(s)) setNoticeSection(s);
+      if (iss) setDiscrepancy(iss);
+    });
   }, []);
 
   const defenseResult = analyzeAndDraftNoticeDefense({

@@ -37,9 +37,21 @@ export default function TeamWorkspaceModal({
   }
 
   useEffect(() => {
-    if (isOpen) {
-      loadTeam();
-    }
+    if (!isOpen) return;
+    let cancelled = false;
+    fetch("/api/workspace/team")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((d) => {
+        if (cancelled || !d) return;
+        setMembers(d.members || []);
+        setInvites(d.invites || []);
+        if (d.workspaceName) setWorkspaceName(d.workspaceName);
+        if (d.plan) setPlan(d.plan);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
   }, [isOpen]);
 
   async function handleSendInvite(e: React.FormEvent) {

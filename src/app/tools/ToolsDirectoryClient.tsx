@@ -33,10 +33,17 @@ export default function ToolsDirectoryClient() {
   const [savedNotice, setSavedNotice] = useState<string>("");
 
   useEffect(() => {
-    const p = getLocalPreferences();
-    setPrefs(p);
-    setRole(p.persona);
-    setIntentId(ROLE_INTENTS[p.persona]?.[0]?.id ?? "");
+    let cancelled = false;
+    Promise.resolve().then(() => {
+      if (cancelled) return;
+      const p = getLocalPreferences();
+      setPrefs(p);
+      setRole(p.persona);
+      setIntentId(ROLE_INTENTS[p.persona]?.[0]?.id ?? "");
+    });
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   function handleRoleChange(nextRole: UserPersona) {

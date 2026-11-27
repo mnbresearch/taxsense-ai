@@ -2,7 +2,7 @@
 
 import { useState, useMemo } from "react";
 import Link from "next/link";
-import { computeBoth, emptyProfile, type ComparisonResult } from "@/lib/tax-engine";
+import { computeBoth, emptyProfile, type ComparisonResult, type TaxProfile } from "@/lib/tax-engine";
 
 const inr = (n: number) => "₹" + Math.round(n).toLocaleString("en-IN");
 
@@ -12,7 +12,7 @@ export default function TaxOverviewWidget({
   onOpenPlanner,
 }: {
   computation?: ComparisonResult | null;
-  profile?: any;
+  profile?: Partial<TaxProfile> | null;
   onOpenPlanner?: () => void;
 }) {
   const [sandboxSalary, setSandboxSalary] = useState<number>(18_00_000);
@@ -59,7 +59,9 @@ export default function TaxOverviewWidget({
               <h3 className="text-sm font-bold text-white">
                 Tax Liability &amp; Regime Call
                 {hasWorkspaceComp && (
-                  <span className="ml-2 text-[10px] font-semibold text-emerald-400">● Live Workspace</span>
+                  <span className="ml-2 text-[10px] font-semibold text-emerald-400">
+                    ● Live Workspace{profile?.age ? ` (${profile.age}y)` : ""}
+                  </span>
                 )}
               </h3>
               <p className="text-[11px] text-stone-400">

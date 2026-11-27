@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { emptyProfile, computeBoth } from "@/lib/tax-engine";
+import { emptyProfile } from "@/lib/tax-engine";
 
 export interface NewClientPayload {
   label: string;

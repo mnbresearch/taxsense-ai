@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
@@ -12,8 +12,8 @@ export default function LoginClient() {
   const router = useRouter();
 
   const initialMode = searchParams.get("mode") === "signup" ? "signup" : "signin";
+  const next = searchParams.get("next") || "/app";
   const [mode, setMode] = useState<AuthMode>(initialMode);
-  const [next, setNext] = useState("/app");
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -25,16 +25,11 @@ export default function LoginClient() {
   const [otpSent, setOtpSent] = useState(false);
 
   const [busy, setBusy] = useState(false);
-  const [errorMsg, setErrorMsg] = useState("");
-  const [successMsg, setSuccessMsg] = useState("");
-
-  useEffect(() => {
-    const nextParam = searchParams.get("next");
-    if (nextParam) setNext(nextParam);
-
+  const [errorMsg, setErrorMsg] = useState(() => {
     const errorParam = searchParams.get("error");
-    if (errorParam) setErrorMsg(decodeURIComponent(errorParam));
-  }, [searchParams]);
+    return errorParam ? decodeURIComponent(errorParam) : "";
+  });
+  const [successMsg, setSuccessMsg] = useState("");
 
   // Google OAuth Handler
   async function handleGoogleSignIn() {

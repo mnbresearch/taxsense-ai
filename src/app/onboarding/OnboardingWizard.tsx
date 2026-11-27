@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { PERSONA_PROFILES } from "@/lib/personalization/presets";
-import { MODULE_CATEGORIES, ALL_FEATURES, getFeaturesForPersona } from "@/lib/personalization/featureCatalog";
+import { MODULE_CATEGORIES, ALL_FEATURES } from "@/lib/personalization/featureCatalog";
 import { ALL_WIDGETS } from "@/lib/personalization/widgetRegistry";
 import { completeOnboarding, getLocalPreferences } from "@/lib/personalization/storage";
 import type { FeaturePriority, ModuleCategory, OnboardingResponse, UserPersona } from "@/lib/personalization/types";

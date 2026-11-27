@@ -5,9 +5,8 @@
  * Provides centralized client roster management, bulk status audits,
  * team workspace collaboration, and round-trip workspace synchronization.
  */
-import { useEffect, useState, useMemo } from "react";
+import { useEffect, useState, useMemo, useCallback } from "react";
 import Link from "next/link";
-import { useEntitlements } from "../../app/Account";
 import AddClientModal from "./AddClientModal";
 import TeamWorkspaceModal from "./TeamWorkspaceModal";
 
@@ -22,7 +21,6 @@ interface ClientRow {
 }
 
 export default function Workbook() {
-  const ent = useEntitlements();
   const [items, setItems] = useState<ClientRow[] | null>(null);
   const [status, setStatus] = useState<"loading" | "ok" | "locked" | "anonymous">("loading");
   const [search, setSearch] = useState("");
@@ -32,7 +30,7 @@ export default function Workbook() {
   const [addModalOpen, setAddModalOpen] = useState(false);
   const [teamModalOpen, setTeamModalOpen] = useState(false);
 
-  async function load() {
+  const load = useCallback(async () => {
     try {
       const res = await fetch("/api/profile/list");
       if (res.status === 401) {
@@ -49,10 +47,33 @@ export default function Workbook() {
     } catch {
       setStatus("locked");
     }
-  }
+  }, []);
 
   useEffect(() => {
-    load();
+    let cancelled = false;
+    fetch("/api/profile/list")
+      .then(async (res) => {
+        if (cancelled) return;
+        if (res.status === 401) {
+          setStatus("anonymous");
+          return;
+        }
+        if (res.status === 402) {
+          setStatus("locked");
+          return;
+        }
+        const d = await res.json();
+        if (!cancelled) {
+          setItems(d.items ?? []);
+          setStatus("ok");
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setStatus("locked");
+      });
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   async function removeClient(label: string) {

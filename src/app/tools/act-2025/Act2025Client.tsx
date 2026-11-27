@@ -98,7 +98,7 @@ export default function Act2025Client() {
             <label className="block text-xs font-semibold text-stone-700 mb-1">Remittance Purpose</label>
             <select
               value={lrsPurpose}
-              onChange={(e) => setLrsPurpose(e.target.value as any)}
+              onChange={(e) => setLrsPurpose(e.target.value as "tour" | "education_nonloan" | "medical")}
               className="w-full rounded-lg border border-stone-300 bg-white p-2.5 text-xs font-semibold text-stone-800"
             >
               <option value="tour">Overseas Tour Package</option>

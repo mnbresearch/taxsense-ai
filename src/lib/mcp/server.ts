@@ -12,6 +12,7 @@ import { searchActCrosswalk, ACT_CROSSWALK, FINANCE_ACT_2026_MARKS } from "@/lib
 import { analyzeAndDraftNoticeDefense, type NoticeSection, type DiscrepancyReason } from "@/lib/noticeDefense";
 import { computeInterest234 } from "@/lib/tax-engine/interest";
 import { computeCorporateTax } from "@/lib/corporateTax";
+import type { TaxProfile } from "@/lib/tax-engine/types";
 import { computeVdaTax, type VdaTransaction } from "@/lib/cryptoTax";
 import { importDocument, fieldsToPartialProfile } from "@/lib/intake/docImport";
 import { upcomingDeadlines, DEADLINES } from "@/lib/deadlines";
@@ -305,7 +306,7 @@ export function executeMcpTool(name: string, args: Record<string, unknown> = {})
         if (args.profiles.length > 500) {
           return { isError: true, data: { error: "Batch size cannot exceed 500 profiles." } };
         }
-        return { isError: false, data: batchComputeProfiles(args.profiles as any[]) };
+        return { isError: false, data: batchComputeProfiles(args.profiles as Array<Partial<TaxProfile> & { id?: string }>) };
       }
       if (typeof args.csv === "string" && args.csv.trim()) {
         const parsed = parseCsvBatch(args.csv);
@@ -373,15 +374,18 @@ export function executeMcpTool(name: string, args: Record<string, unknown> = {})
 
     case "compute_crypto_vda": {
       const rawTrades = Array.isArray(args.trades) ? args.trades : [];
-      const trades: VdaTransaction[] = rawTrades.map((t: any, idx: number) => ({
-        id: String(t.id ?? `vda_${idx + 1}`),
-        assetName: String(t.assetName ?? "BTC"),
-        assetType: t.assetType ?? "crypto",
-        saleDate: String(t.saleDate ?? "2026-11-15"),
-        saleConsideration: Number(t.saleConsideration ?? 0),
-        costOfAcquisition: Number(t.costOfAcquisition ?? 0),
-        tdsDeducted194S: t.tdsDeducted194S !== undefined ? Number(t.tdsDeducted194S) : undefined,
-      }));
+      const trades: VdaTransaction[] = rawTrades.map((item, idx) => {
+        const t = (item && typeof item === "object" ? item : {}) as Record<string, unknown>;
+        return {
+          id: String(t.id ?? `vda_${idx + 1}`),
+          assetName: String(t.assetName ?? "BTC"),
+          assetType: (t.assetType as VdaTransaction["assetType"]) ?? "crypto",
+          saleDate: String(t.saleDate ?? "2026-11-15"),
+          saleConsideration: Number(t.saleConsideration ?? 0),
+          costOfAcquisition: Number(t.costOfAcquisition ?? 0),
+          tdsDeducted194S: t.tdsDeducted194S !== undefined ? Number(t.tdsDeducted194S) : undefined,
+        };
+      });
       return { isError: false, data: computeVdaTax(trades) };
     }
 

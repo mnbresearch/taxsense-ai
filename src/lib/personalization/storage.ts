@@ -3,7 +3,6 @@
  * Seamless multi-level state resolution with server sync and local fallback.
  */
 import type {
-  DashboardLayout,
   DashboardWidgetConfig,
   FeatureRuntimeState,
   OnboardingResponse,
@@ -206,7 +205,7 @@ export function completeOnboarding(
 
   // If user marked specific modules as essential or important, ensure their widgets are prioritized
   const essentialFeatureIds = Object.entries(onboardingData.featurePriorities)
-    .filter(([_, priority]) => priority === "essential" || priority === "important")
+    .filter(([, priority]) => priority === "essential" || priority === "important")
     .map(([id]) => id);
 
   const prioritizedWidgets = baseLayout.widgets.map((widget) => {

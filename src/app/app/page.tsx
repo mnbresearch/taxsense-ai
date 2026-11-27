@@ -68,9 +68,16 @@ export default function AppPage() {
 
   // Sync initial viewMode with stored preference
   useEffect(() => {
-    const p = getLocalPreferences();
-    setPrefs(p);
-    if (p.preferredViewMode) setViewMode(p.preferredViewMode);
+    let cancelled = false;
+    Promise.resolve().then(() => {
+      if (cancelled) return;
+      const p = getLocalPreferences();
+      setPrefs(p);
+      if (p.preferredViewMode) setViewMode(p.preferredViewMode);
+    });
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   function handleUpdatePreferences(updated: UserPreferences) {
@@ -104,11 +111,11 @@ export default function AppPage() {
   useEffect(() => {
     const client = new URLSearchParams(window.location.search).get("client");
     if (client) {
-      setProfileLabel(client);
-      setRestoreDismissed(true);
       fetch(`/api/profile?label=${encodeURIComponent(client)}`)
         .then((r) => r.json())
         .then((d) => {
+          setProfileLabel(client);
+          setRestoreDismissed(true);
           if (!d?.record?.profile) return;
           const st = d.record.intake_state?.profile
             ? d.record.intake_state
@@ -169,14 +176,16 @@ export default function AppPage() {
     const parts = decodeURIComponent(hash.slice(7)).split(",").filter(Boolean);
     if (!parts.length) return;
     const label = parts
-      .map((p) => ({ salaried: "salary", business: "your business", professional: "freelancing/practice", rental: "rent", investor: "investments" } as any)[p] ?? p)
+      .map((p) => ({ salaried: "salary", business: "your business", professional: "freelancing/practice", rental: "rent", investor: "investments" } as Record<string, string>)[p] ?? p)
       .join(" + ");
     const opener = parts.includes("business")
       ? `Welcome from the Tax Guide! Since you run a business, let's start there: what was your total turnover this year, roughly? (If you're on the presumptive scheme, that's the only number I really need.)`
       : parts.includes("professional")
         ? `Welcome from the Tax Guide! For your freelance/professional work: what were your gross receipts this year, roughly?`
         : `Welcome from the Tax Guide! You mentioned earning from ${label}. Let's get the numbers — what's the biggest income first?`;
-    setMessages([{ role: "assistant", content: opener }]);
+    Promise.resolve().then(() => {
+      setMessages([{ role: "assistant", content: opener }]);
+    });
   }, []);
 
   // Telemetry error listener

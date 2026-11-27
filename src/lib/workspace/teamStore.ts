@@ -2,7 +2,7 @@
  * In-Memory & Cloud Workspace Team Store
  * Manages team rosters, invites, and role assignments for CA practice firms.
  */
-import type { WorkspaceInvite, WorkspaceMember, WorkspaceRole, WorkspaceTeamData } from "./types";
+import type { WorkspaceInvite, WorkspaceMember, WorkspaceRole } from "./types";
 
 const INITIAL_MEMBERS: WorkspaceMember[] = [
   {
