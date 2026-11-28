@@ -207,8 +207,18 @@ export const PRO_TOOLS: ProTool[] = [
   },
   {
     id: "mcp-api", title: "MCP Server & REST API Keys", icon: "🤖",
-    desc: "Connect Claude Desktop, Cursor, or Antigravity to 10 deterministic tax tools with tsk_ API keys.",
+    desc: "Connect Claude Desktop, Cursor, or Antigravity to 12 deterministic tax tools with tsk_ API keys.",
     href: "/developers", segment: "firm", tier: "free",
+  },
+  {
+    id: "tax-audit-3cd", title: "Form 3CD Tax Audit Suite", icon: "📑",
+    desc: "Clause 43B(h) MSME 45-day overdue calculator, Clause 40A(3) cash limits, Clause 40(a)(ia) TDS defaults & ICAI audit notes.",
+    href: "/tools/tax-audit-3cd", segment: "firm", tier: "free",
+  },
+  {
+    id: "turnover-recon", title: "GSTR vs ITR Turnover Recon", icon: "⚖️",
+    desc: "Reconcile audited P&L turnover with GSTR-1, GSTR-3B & AIS; draft ready-to-file Section 143(1)(a)(vi) objection letters.",
+    href: "/tools/turnover-reconciliation", segment: "firm", tier: "free",
   },
 ];
 
