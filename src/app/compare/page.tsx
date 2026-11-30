@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/compare" },
   title: "TaxSense AI vs DIY Tax Portals vs a Traditional CA — Honest Comparison | FY 2025-26",
   description:
     "How does TaxSense AI compare to filling forms on a DIY tax portal or hiring a traditional CA? An honest side-by-side on cost, speed, optimisation depth and when each option wins.",

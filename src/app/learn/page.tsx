@@ -4,6 +4,7 @@ import { GLOSSARY } from "@/lib/glossary";
 import RemindMe from "../deadlines/RemindMe";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/learn" },
   title: "Indian Income-Tax Glossary FY 2025-26 — 87A, 80C, HRA, 44AD Explained | TaxSense AI",
   description:
     "Plain-English answers to every income-tax term that matters for FY 2025-26: Section 87A rebate, 80C, 80D, HRA, LTCG 112A, 44AD/44ADA, advance tax, ITR notices and more.",

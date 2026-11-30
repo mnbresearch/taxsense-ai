@@ -5,6 +5,10 @@ import InstallApp from "./InstallApp";
 import { PRO_TOOLS, type ProTool } from "@/lib/pro";
 import { nextDeadline } from "@/lib/deadlines";
 
+// Title and description come from the root layout. The canonical is set per
+// page: a canonical in the layout would be inherited by every child route.
+export const metadata = { alternates: { canonical: "/" } };
+
 /**
  * Landing page — full product overview.
  * Every feature listed here exists in the app today; tool cards are rendered
