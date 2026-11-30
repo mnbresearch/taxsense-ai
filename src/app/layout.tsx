@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
+  // Bing Webmaster Tools site verification (the code is per account, not secret).
+  verification: { other: { "msvalidate.01": "7EBA14D1AD3C44002B53A08BC8A77D1E" } },
   metadataBase: new URL("https://taxsense.mnbresearch.com"),
   title: "TaxSense AI — file smarter, not harder",
   description:
