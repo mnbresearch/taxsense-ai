@@ -5,6 +5,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return [
     { url: base, changeFrequency: "weekly", priority: 1 },
     { url: `${base}/app`, changeFrequency: "weekly", priority: 0.9 },
+    { url: `${base}/platform`, changeFrequency: "monthly", priority: 0.9 },
+    { url: `${base}/connectors`, changeFrequency: "monthly", priority: 0.8 },
     { url: `${base}/guide`, changeFrequency: "weekly", priority: 0.9 },
     { url: `${base}/pricing`, changeFrequency: "weekly", priority: 0.9 },
     { url: `${base}/deadlines`, changeFrequency: "weekly", priority: 0.8 },

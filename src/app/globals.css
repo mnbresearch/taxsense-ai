@@ -26,3 +26,8 @@
     border-color: var(--color-gray-200, currentcolor);
   }
 }
+
+/* A mobile home page measured 403px wide in a 390px viewport (a decorative
+   element past the edge), which lets the whole page slide sideways. Clip,
+   rather than hide, so sticky headers keep working. */
+html, body { overflow-x: clip; }

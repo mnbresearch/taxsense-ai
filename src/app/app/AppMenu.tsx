@@ -54,6 +54,7 @@ const GROUPS: { title: string; items: { href: string; label: string; icon?: stri
     title: "Account",
     items: [
       { href: "/pricing", label: "Plans & pricing", icon: "🔑" },
+      { href: "/account", label: "Your data", icon: "🗄️" },
       { href: "/whats-new", label: "What's new", icon: "✨" },
       { href: "/admin", label: "Admin", icon: "🛠️" },
     ],

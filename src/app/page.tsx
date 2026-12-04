@@ -4,6 +4,9 @@ import TaxCheck from "./TaxCheck";
 import InstallApp from "./InstallApp";
 import { PRO_TOOLS, type ProTool } from "@/lib/pro";
 import { nextDeadline } from "@/lib/deadlines";
+import { FAQ } from "@/lib/faq";
+import { CONNECTORS, featured as featuredConnectors } from "@/lib/connectors";
+import { ConnectorTile } from "./_marketing/Chrome";
 
 // Title and description come from the root layout. The canonical is set per
 // page: a canonical in the layout would be inherited by every child route.
@@ -99,6 +102,8 @@ export default function Landing() {
           TaxSense <span className="font-normal text-stone-400">AI</span>
         </div>
         <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
+          <Link href="/platform" className="text-stone-600 hover:text-brand-700">Platform</Link>
+          <Link href="/connectors" className="text-stone-600 hover:text-brand-700">Connectors</Link>
           <a href="#features" className="text-stone-600 hover:text-brand-700">Features</a>
           <Link href="/tools" className="text-stone-600 hover:text-brand-700">Tools</Link>
           <Link href="/professional" className="text-stone-600 hover:text-brand-700">For professionals</Link>
@@ -314,6 +319,33 @@ export default function Landing() {
         </p>
       </section>
 
+      {/* Connectors — rendered from src/lib/connectors.ts, which names the code behind each one */}
+      <section id="connectors" className="border-y border-stone-200 bg-white">
+        <div className="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-6 py-14 lg:grid-cols-5 lg:items-center">
+          <div className="lg:col-span-2">
+            <h2 className="text-2xl font-bold text-stone-800">From your Form 16 to the portal, nothing re-typed.</h2>
+            <p className="mt-2 text-sm text-stone-600">
+              Form 16, AIS and 26AS in; the income-tax portal, your CA, your calendar and your own software out — {CONNECTORS.length} connections in all.
+            </p>
+            <div className="mt-4 flex flex-wrap gap-4 text-sm">
+              <Link href="/connectors" className="font-semibold text-brand-700 hover:underline">See every connector →</Link>
+              <Link href="/platform" className="font-semibold text-stone-600 hover:text-brand-700">Tour the platform</Link>
+            </div>
+          </div>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:col-span-3">
+            {featuredConnectors().map((c) => (
+              <Link key={c.id} href="/connectors" className="flex items-center gap-3 rounded-xl border border-stone-200 bg-stone-50 p-3.5 transition hover:border-brand-600">
+                <ConnectorTile c={c} size={40} />
+                <span className="min-w-0">
+                  <span className="block text-sm font-semibold text-stone-800">{c.name}</span>
+                  <span className="block truncate text-xs text-stone-500">{c.what}</span>
+                </span>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* FAQ */}
       <section className="mx-auto max-w-3xl px-6 pb-14">
         <h2 className="text-center text-2xl font-bold text-stone-800">Fair questions</h2>
@@ -376,9 +408,9 @@ export default function Landing() {
               <p className="mt-2 text-xs text-stone-500">Indian income tax, worked out in one conversation. An MNB Research product, in collaboration with Abrobot.ai.</p>
               <p className="mt-2 text-xs font-semibold text-stone-600">Operated by ABROBOT TECHNOLOGIES PRIVATE LIMITED</p>
             </div>
-            <FooterCol title="Product" links={[["/app", "Open the app"], ["/pricing", "Pricing"], ["/tools", "All tools"], ["/professional", "Professional Suite"], ["/whats-new", "What's new"]]} />
+            <FooterCol title="Product" links={[["/platform", "Platform"], ["/connectors", "Connectors"], ["/app", "Open the app"], ["/pricing", "Pricing"], ["/tools", "All tools"], ["/professional", "Professional Suite"], ["/whats-new", "What's new"]]} />
             <FooterCol title="Free help" links={[["/guide", "60-second Tax Guide"], ["/playbook", "Tax-Saving Playbook"], ["/deadlines", "Deadlines + reminders"], ["/learn", "Tax glossary"], ["/compare", "vs DIY portals & CAs"]]} />
-            <FooterCol title="Company" links={[["https://www.mnbresearch.com/taxsense-ai", "About this product"], ["https://www.mnbresearch.com", "MNB Research"], ["/developers", "Developers & API"], ["/privacy", "Privacy"], ["/terms", "Terms"], ["/refund", "Refunds"]]} />
+            <FooterCol title="Company" links={[["https://www.mnbresearch.com/taxsense-ai", "About this product"], ["https://www.mnbresearch.com", "MNB Research"], ["/developers", "Developers & API"], ["/account", "Your data"], ["/privacy", "Privacy"], ["/terms", "Terms"], ["/refund", "Refunds"]]} />
           </div>
           <div className="mt-8 border-t border-stone-100 pt-4 text-center text-xs text-stone-400">
             © 2026 ABROBOT TECHNOLOGIES PRIVATE LIMITED · TaxSense AI, an MNB Research product · Not a substitute for professional advice on complex matters.
@@ -389,14 +421,7 @@ export default function Landing() {
   );
 }
 
-const FAQ: [string, string][] = [
-  ["How do I know the numbers are right?", "AI only reads your words; the tax itself is computed by a deterministic, section-cited engine — same input, same answer. It ships with 280+ automated checks against hand-computed cases (slabs, 87A with marginal relief, HRA Rule 2A, capital gains, 234 interest), runs a self-test on every deployment, and “Show the working” lets you verify every line."],
-  ["Is my financial data safe?", "Saved profiles are protected by row-level security so only your login can read them; the 26AS reconciliation runs entirely in your browser; your data is never used to train AI. You can export everything or delete your account from the app — deletion completes after a 30-day grace period."],
-  ["Can it file my return?", "TaxSense prepares everything — computation, regime choice, ITR form, document checklist, filing sheet and summary PDF. You (or your CA) file on the income-tax portal, or choose Filed For You and an expert handles it end to end. The ITR-1 JSON export is a draft for review, not a certified upload."],
-  ["Who is it for?", "Salaried employees, freelancers and business owners (including presumptive 44AD/44ADA), investors and property sellers, NRIs checking residency, and the CAs, tax lawyers and students who work with them."],
-  ["How does paying work?", "Most of TaxSense is free. Paid plans can be bought online by UPI, card or netbanking through Cashfree and activate automatically — or request a call and we set you up personally with a GST invoice. Cancel any time."],
-  ["I missed the deadline — can it still help?", "Yes. The Filing Kit flags a belated return u/s 139(4), the late fee u/s 234F and 234A interest, and the deadline calendar shows what's still open for FY 2025-26."],
-];
+
 
 function FooterCol({ title, links }: { title: string; links: [string, string][] }) {
   return (

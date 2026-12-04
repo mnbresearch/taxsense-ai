@@ -7,6 +7,15 @@ export interface ChangeEntry {
 
 export const CHANGELOG: ChangeEntry[] = [
   {
+    date: "2026-12-04",
+    title: "The platform, the connectors, and your data in your hands",
+    items: [
+      "New: /platform — how a year moves through TaxSense, from a conversation or your Form 16 to a filed return",
+      "New: /connectors — Form 16, AIS and 26AS in; ITR-1 JSON, filing sheet, PDF, calendar, reminders, WhatsApp share and the API out",
+      "Your data: download everything we hold, or delete your account with a 30-day grace period, from the app menu",
+    ],
+  },
+  {
     date: "2026-08-30",
     title: "The Practice Suite — GST, TDS and audit move in",
     items: [
