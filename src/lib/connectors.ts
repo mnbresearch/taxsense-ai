@@ -93,6 +93,27 @@ export function featured(): Connector[] {
   return FEATURED_IDS.map((id) => by.get(id)).filter((c): c is Connector => Boolean(c));
 }
 
+/**
+ * Each tile's mark: the company's own logo, or a plain icon for a capability
+ * that is not a company (email, CSV, a QR code). Files live in public/logos,
+ * sources in public/logos/SOURCES.md; the connectors test fails when a
+ * connector has no logo or its file is missing.
+ */
+export const LOGOS: Record<string, string> = {
+  "26as": "/logos/26as.svg",
+  "ais": "/logos/ais.png",
+  "calendar": "/logos/calendar.svg",
+  "filing_sheet": "/logos/filing_sheet.svg",
+  "form16": "/logos/form16.svg",
+  "itr1_json": "/logos/itr1_json.svg",
+  "pdf": "/logos/pdf.svg",
+  "reminders": "/logos/reminders.svg",
+  "rent_receipts": "/logos/rent_receipts.svg",
+  "rest_api": "/logos/rest_api.svg",
+  "webhooks": "/logos/webhooks.svg",
+  "whatsapp_share": "/logos/whatsapp_share.svg",
+};
+
 export function tileHue(name: string): number {
   let h = 0;
   for (const ch of name) h = (h * 31 + ch.charCodeAt(0)) % 360;

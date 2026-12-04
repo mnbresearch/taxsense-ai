@@ -4,7 +4,7 @@
  * src/app/page.tsx, so moving between them reads as one site. Server component.
  */
 import Link from "next/link";
-import { monogram, tileHue, type Connector } from "@/lib/connectors";
+import { LOGOS, monogram, tileHue, type Connector } from "@/lib/connectors";
 
 const NAV: [string, string][] = [
   ["/platform", "Platform"],
@@ -72,8 +72,22 @@ export function SiteFooter() {
   );
 }
 
-/** A lettermark. TaxSense never redraws another organisation's logo. */
-export function ConnectorTile({ c, size = 44 }: { c: Pick<Connector, "name">; size?: number }) {
+/** The organisation's own logo from public/logos, or a lettermark if a file is ever missing. */
+export function ConnectorTile({ c, size = 44 }: { c: Pick<Connector, "id" | "name">; size?: number }) {
+  const logo = LOGOS[c.id];
+  if (logo) {
+    // White chip: the ground every brand kit draws its mark for.
+    return (
+      <span
+        aria-hidden="true"
+        className="inline-flex shrink-0 items-center justify-center rounded-xl bg-white"
+        style={{ width: size, height: size, boxShadow: "inset 0 0 0 1px rgba(15,23,42,.10), 0 1px 2px rgba(15,23,42,.06)" }}
+      >
+        {/* eslint-disable-next-line @next/next/no-img-element -- a small static brand file */}
+        <img src={logo} alt="" loading="lazy" decoding="async" style={{ width: size * 0.64, height: size * 0.64, objectFit: "contain" }} />
+      </span>
+    );
+  }
   const h = tileHue(c.name);
   return (
     <span

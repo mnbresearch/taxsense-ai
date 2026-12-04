@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { readFileSync, existsSync } from "fs";
-import { CONNECTORS, FEATURED_IDS, KIND_LABEL, KIND_ORDER, featured, monogram } from "@/lib/connectors";
+import { CONNECTORS, FEATURED_IDS, KIND_LABEL, KIND_ORDER, LOGOS, featured, monogram } from "@/lib/connectors";
 import { PRO_TOOLS } from "@/lib/pro";
 import { FAQ, PAGE_FAQS, faqsByQuestion } from "@/lib/faq";
 import { computeBoth, emptyProfile } from "@/lib/tax-engine";
@@ -116,5 +116,15 @@ describe("your data is reachable", () => {
     expect(readFileSync("src/app/app/AppMenu.tsx", "utf8")).toContain('href: "/account"');
     expect(readFileSync("src/app/page.tsx", "utf8")).toContain('"/account"');
     expect(FAQ.find(([q]) => q === "Is my financial data safe?")?.[1]).toContain("/account");
+  });
+});
+
+describe("logos", () => {
+  it("every connector shows a logo whose file is shipped", () => {
+    for (const c of CONNECTORS) {
+      expect(LOGOS[c.id], `${c.id} has no logo`).toBeTruthy();
+      expect(existsSync(`public${LOGOS[c.id]}`), LOGOS[c.id]).toBe(true);
+    }
+    expect(existsSync("public/logos/SOURCES.md")).toBe(true);
   });
 });
