@@ -1,0 +1,33 @@
+# TaxSense AI — MNB Research
+
+> Deterministic Indian Direct Tax, Form 3CD Audit, GSTR Reconciliation, Notice Defense & MCP Infrastructure.
+
+TaxSense AI (`https://taxsense.mnbresearch.com`) is built by MNB Research (`https://www.mnbresearch.com`) in collaboration with Abrobot Technologies Private Limited. AI parses natural-language inputs and documents; our deterministic TypeScript statutory engine computes every rupee across 280+ statutory rule checks (434 automated tests in the test suite) covering both the Income-tax Act, 1961 (AY 2026-27) and the Income-tax Act, 2025 + Finance Act, 2026 (Tax Year 2026-27).
+
+## Who It Serves
+- Chartered Accountants (CAs) & Tax Advocates: Multi-client workbooks, Form 3CD Clause 43B(h) MSME overdue disallowances, Clause 40A(3) cash ceilings, GSTR-1 vs ITR turnover reconciliation, Section 234A/B/C interest (Rule 119A), and bulk 500-row CSV compute.
+- Corporate Finance Teams & Developers: Section 115BAA vs MAT 115JB simulator, Form 24Q/26Q/194T TDS desk, scoped `tsk_` REST API keys, HMAC-SHA256 webhooks, and a 12-tool JSON-RPC 2.0 Model Context Protocol (MCP) server (`/api/v1/mcp`).
+- Salaried Employees, Consultants (44ADA), & Crypto/Equity Investors: Old vs New Regime comparison, HRA Rule 2A, CTC Designer, Crypto VDA Section 115BBH + 194S TDS shield, and Section 143(1) / 148A Notice Defense.
+
+## Verified Metrics & Pricing (Consistent Across Site & Checkout)
+- Automated regression suite: 434 passing tests across 50 test files covering 280+ statutory checks.
+- Return forms supported: ITR-1 through ITR-7.
+- MCP tools exposed: 12 deterministic direct tax tools at `/api/v1/mcp`.
+- Pricing:
+  - Starter Sandbox: ₹0 / forever
+  - Pro Practitioner: ₹1,499 / month (or ₹14,999 / year)
+  - Business CA Firm: ₹4,999 / month (or ₹49,999 / year)
+  - Enterprise & API: ₹19,999 / month (or ₹1,99,999 / year)
+  - Filed For You (CA-assisted return): ₹7,999 / return
+  - Concierge: ₹9,999 / month (or ₹99,999 / year)
+
+## Key Pages
+- Workspace: https://taxsense.mnbresearch.com/app
+- Tools Directory: https://taxsense.mnbresearch.com/tools
+- Form 3CD Tax Audit Suite: https://taxsense.mnbresearch.com/tools/tax-audit-3cd
+- GSTR vs ITR Turnover Reconciliation: https://taxsense.mnbresearch.com/tools/turnover-reconciliation
+- Act 1961 to 2025 Crosswalk: https://taxsense.mnbresearch.com/tools/act-2025
+- Notice Defense Studio: https://taxsense.mnbresearch.com/tools/notices
+- Developer & MCP Console: https://taxsense.mnbresearch.com/developers
+- Pricing: https://taxsense.mnbresearch.com/pricing
+- About MNB Research & TaxSense AI: https://taxsense.mnbresearch.com/about

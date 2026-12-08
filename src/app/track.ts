@@ -38,7 +38,18 @@ export function trackPageView(path: string) {
   send({ type: "pageview", path, referrer: document.referrer || undefined });
 }
 
-export type ClientEvent = "plan_selected" | "onboarding_completed" | "feature_used";
+export type ClientEvent =
+  | "plan_selected"
+  | "onboarding_completed"
+  | "feature_used"
+  | "cta_click"
+  | "nav_open"
+  | "nav_jump"
+  | "section_view"
+  | "show_more"
+  | "swipe_row_scroll"
+  | "demo_interact"
+  | "scroll_depth";
 export function trackEvent(event: ClientEvent, props: Record<string, string | number | boolean> = {}) {
   send({ type: "event", event, props, path: location.pathname });
 }

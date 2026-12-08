@@ -4,7 +4,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const base = "https://taxsense.mnbresearch.com";
   return [
     { url: base, changeFrequency: "weekly", priority: 1 },
+    { url: `${base}/about`, changeFrequency: "monthly", priority: 0.7 },
     { url: `${base}/app`, changeFrequency: "weekly", priority: 0.9 },
+    { url: `${base}/tools/tax-audit-3cd`, changeFrequency: "weekly", priority: 0.9 },
+    { url: `${base}/tools/turnover-reconciliation`, changeFrequency: "weekly", priority: 0.9 },
+    { url: `${base}/tools/act-2025`, changeFrequency: "weekly", priority: 0.9 },
+    { url: `${base}/tools/bulk-compute`, changeFrequency: "weekly", priority: 0.8 },
     { url: `${base}/guide`, changeFrequency: "weekly", priority: 0.9 },
     { url: `${base}/pricing`, changeFrequency: "weekly", priority: 0.9 },
     { url: `${base}/deadlines`, changeFrequency: "weekly", priority: 0.8 },

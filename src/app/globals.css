@@ -1,3 +1,12 @@
+/*
+ * TaxSense AI — Brand & Design Tokens (MNB Research Playbook)
+ * -------------------------------------------------------------------------
+ * Canvas (Light Editorial): #FAF9F6 (warm alabaster), #F3F1EC (soft stone)
+ * Ink / Dark Band:          #111110 (obsidian ink), #141413 (deep charcoal)
+ * Signature Accent:         #2B32B2 (sovereign indigo)
+ * Secondary Accent:         #10B981 / #0D5947 (statutory emerald)
+ * Type Pairing:             Instrument Serif (display italic) + Plus Jakarta Sans (UI) + JetBrains Mono (data/sections)
+ */
 @import 'tailwindcss';
 
 @theme {
@@ -12,14 +21,18 @@
   --color-brand-900: #052720;
 }
 
-/*
-  The default border color has changed to `currentcolor` in Tailwind CSS v4,
-  so we've added these compatibility styles to make sure everything still
-  looks the same as it did with Tailwind CSS v3.
+:root {
+  --ts-canvas: #FAF9F6;
+  --ts-ink: #111110;
+  --ts-indigo: #2B32B2;
+  --ts-emerald: #10B981;
+  --sn-bg: #111110;
+  --sn-glass: rgba(17, 17, 16, 0.88);
+  --sn-ac: #10B981;
+  --sn-ac-soft: rgba(16, 185, 129, 0.18);
+  --sn-ac-fg: #052720;
+}
 
-  If we ever want to remove these styles, we need to add an explicit border
-  color utility to any element that depends on these defaults.
-*/
 @layer base {
   html {
     scroll-behavior: smooth;
@@ -39,4 +52,17 @@
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

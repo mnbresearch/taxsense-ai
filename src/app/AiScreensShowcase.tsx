@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { trackEvent } from "./track";
 
 type ScreenId = "copilot" | "notice" | "audit" | "mcp";
 type CopilotPreset = "salaried" | "consultant" | "crypto";
@@ -122,7 +123,10 @@ export default function AiScreensShowcase() {
             <button
               key={s.id}
               type="button"
-              onClick={() => setActive(s.id)}
+              onClick={() => {
+                setActive(s.id);
+                trackEvent("demo_interact", { component: `ai_screen_${s.id}` });
+              }}
               className={`whitespace-nowrap rounded-full px-4 py-2 text-xs sm:text-sm font-semibold transition-all duration-300 border ${
                 isActive
                   ? "border-stone-900 bg-stone-900 text-white shadow-md"
@@ -190,7 +194,10 @@ export default function AiScreensShowcase() {
                       <button
                         key={k}
                         type="button"
-                        onClick={() => setPreset(k)}
+                        onClick={() => {
+                          setPreset(k);
+                          trackEvent("demo_interact", { component: `copilot_preset_${k}` });
+                        }}
                         className={`rounded-full px-3 py-1 text-[11px] font-semibold transition ${
                           preset === k
                             ? "bg-[#2B32B2] text-white"
@@ -323,6 +330,9 @@ export default function AiScreensShowcase() {
                 </div>
               )}
             </div>
+            <p className="mt-2.5 text-center text-[11px] text-stone-500">
+              Example. Names and figures are illustrative; not live taxpayer data.
+            </p>
           </div>
         </div>
       </div>

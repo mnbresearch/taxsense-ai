@@ -163,20 +163,22 @@ export default function Landing() {
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
           <div className="flex items-center gap-3">
             <Link href="/" className="flex items-center gap-2.5 text-lg font-extrabold tracking-tight text-stone-900">
-              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-stone-900 text-xs font-black text-white">
-                TS
-              </span>
+              <svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true" className="rounded-lg bg-stone-900 p-1">
+                <rect x="4" y="16" width="4" height="8" rx="1" fill="#94A3B8" />
+                <rect x="12" y="10" width="4" height="14" rx="1" fill="#FFFFFF" />
+                <rect x="20" y="4" width="4" height="20" rx="1" fill="#10B981" />
+              </svg>
               <span>
                 TaxSense <span className="font-serif italic font-normal text-[#2B32B2]">AI</span>
               </span>
             </Link>
             <a
-              href="https://www.mnbresearch.com"
+              href="https://www.mnbresearch.com?utm_source=taxsense&utm_medium=referral&utm_campaign=mnb_endorsement"
               target="_blank"
               rel="noopener noreferrer"
               className="hidden sm:inline-flex items-center gap-1 rounded-full border border-stone-300 bg-white px-2.5 py-0.5 text-[11px] font-semibold text-stone-600 hover:border-[#2B32B2] hover:text-[#2B32B2] transition"
             >
-              MNB Research
+              A product of MNB Research
             </a>
           </div>
 
@@ -212,16 +214,16 @@ export default function Landing() {
         {/* Sarvam-style atmospheric warm saffron + indigo light mesh */}
         <div className="pointer-events-none absolute -top-20 left-1/2 -translate-x-1/2 h-[420px] w-[780px] rounded-full bg-gradient-to-tr from-[#2B32B2]/12 via-amber-400/15 to-emerald-400/10 blur-3xl" />
 
-        <div className="mx-auto max-w-5xl relative xl:pl-16">
+        <div className="mx-auto max-w-5xl relative">
           <div className="inline-flex flex-wrap items-center justify-center gap-2 mb-7">
             <a
-              href="https://www.mnbresearch.com"
+              href="https://www.mnbresearch.com?utm_source=taxsense&utm_medium=referral&utm_campaign=mnb_endorsement"
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 rounded-full border border-[#2B32B2]/20 bg-white/80 px-4 py-1 text-[11px] font-bold uppercase tracking-wider text-[#2B32B2] shadow-xs hover:border-[#2B32B2]/50 transition"
             >
               <span className="h-1.5 w-1.5 rounded-full bg-[#2B32B2] animate-pulse" />
-              Sovereign Direct Tax AI · By MNB Research
+              Built by MNB Research · Dual-Act 1961 &amp; 2025
             </a>
             {dl && (
               <Link
@@ -233,27 +235,27 @@ export default function Landing() {
             )}
           </div>
 
-          <h1 className="text-4xl font-extrabold tracking-tight text-stone-900 sm:text-6xl lg:text-[4.25rem] leading-[1.06]">
-            India&apos;s Most Advanced AI for{" "}
-            <span className="font-serif italic font-normal text-[#2B32B2]">
-              Tax, Audits &amp; Notice Defense.
+          <h1 className="text-4xl font-extrabold tracking-tight text-stone-900 sm:text-6xl lg:text-[4.15rem] leading-[1.08]">
+            Tax, Form 3CD audits, and notices.{" "}
+            <span className="font-serif italic font-normal text-[#2B32B2] block sm:inline">
+              Computed to the rupee, with every section cited.
             </span>
           </h1>
 
           <p className="mx-auto mt-6 max-w-2xl text-sm sm:text-lg text-stone-600 leading-relaxed">
-            Compute Old vs New Regime down to the rupee, audit Form 3CD &amp; GSTR-1, draft High Court-cited notice replies, and connect AI agents via 12 MCP tools.
+            For Chartered Accountants, finance teams, and Indian taxpayers. Compare Old vs New Regime, audit Clause 43B(h), reconcile GSTR-1, and connect agents via 12 MCP tools — backed by 434 automated tests.
           </p>
 
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
             <Link
               href="/app"
-              className="w-full sm:w-auto rounded-full bg-stone-900 px-8 py-3.5 text-sm sm:text-base font-bold text-white shadow-lg shadow-stone-900/15 hover:bg-[#2B32B2] transition"
+              className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center rounded-full bg-stone-900 px-8 py-3.5 text-sm sm:text-base font-bold text-white shadow-lg shadow-stone-900/15 hover:bg-[#2B32B2] transition"
             >
-              Open Live Workspace -&gt;
+              Compute my tax free -&gt;
             </Link>
             <Link
               href="/developers"
-              className="w-full sm:w-auto rounded-full border border-stone-300 bg-white px-7 py-3.5 text-sm sm:text-base font-semibold text-stone-800 hover:border-stone-500 transition"
+              className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center rounded-full border border-stone-300 bg-white px-7 py-3.5 text-sm sm:text-base font-semibold text-stone-800 hover:border-stone-500 transition"
             >
               Explore APIs &amp; MCP
             </Link>
@@ -432,17 +434,17 @@ export default function Landing() {
 
       {/* 6. DARK OBSIDIAN BAND — COMPETITOR COMPARISON MATRIX */}
       <section id="compare" className="bg-[#111110] text-stone-100 px-4 py-16 sm:px-6 sm:py-24">
-        <div className="mx-auto max-w-6xl xl:pl-16">
+        <div className="mx-auto max-w-6xl">
           <div className="text-center mb-10">
             <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-[11px] font-bold uppercase tracking-widest text-emerald-400">
-              2026 Market Benchmark
+              2026 Capability Comparison
             </span>
             <h2 className="mt-3 text-3xl font-extrabold text-white sm:text-5xl tracking-tight">
-              Ranked #1 Against{" "}
-              <span className="font-serif italic font-normal text-emerald-400">Every Alternative</span>
+              Side-by-Side{" "}
+              <span className="font-serif italic font-normal text-emerald-400">Capability Matrix</span>
             </h2>
             <p className="mt-2 text-xs sm:text-sm text-stone-400">
-              Head-to-head capability benchmark versus ClearTax, Quicko, CompuTax/Genius, and the Government Portal.
+              Factual feature comparison versus ClearTax, Quicko, CompuTax/Genius, and the Government Portal.
             </p>
           </div>
 
@@ -452,7 +454,7 @@ export default function Landing() {
                 <tr>
                   <th className="sticky left-0 z-10 bg-stone-950 p-4">Capability</th>
                   <th className="bg-emerald-950/40 p-4 text-emerald-400 border-x border-emerald-500/30">
-                    #1 TaxSense AI
+                    TaxSense AI
                   </th>
                   <th className="p-4">ClearTax</th>
                   <th className="p-4">Quicko</th>
@@ -488,35 +490,35 @@ export default function Landing() {
 
       {/* 7. MNB RESEARCH SOVEREIGN ARCHITECTURE SECTION */}
       <section id="mnb" className="border-t border-stone-200/80 bg-[#FAF9F6] px-4 py-16 sm:px-6">
-        <div className="mx-auto max-w-6xl xl:pl-16">
+        <div className="mx-auto max-w-6xl">
           <div className="relative overflow-hidden rounded-[2rem] border border-stone-200 bg-white p-6 sm:p-10 shadow-lg">
             <div className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-[#2B32B2]/10 blur-3xl" />
             <div className="relative flex flex-col md:flex-row md:items-center justify-between gap-6">
               <div className="max-w-2xl">
                 <span className="inline-block rounded-full bg-[#2B32B2]/10 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#2B32B2]">
-                  Controls-First Enterprise AI
+                  A Product of MNB Research
                 </span>
                 <h2 className="mt-3 text-2xl sm:text-3xl font-extrabold text-stone-900">
                   Engineered by MNB Research x Abrobot.ai
                 </h2>
                 <p className="mt-2 text-xs sm:text-sm text-stone-600 leading-relaxed">
-                  Part of the MNB Research sovereign enterprise AI ecosystem alongside MNB Cortex, AuditFlow, NyayaAI, and MNB Omni Caller. Protected by Supabase Row-Level Security, browser sandboxing, and 434 automated tests.
+                  Part of the MNB Research AI product suite across voice (OMNI), law (NyayaAI), tax (TaxSense), audit (AuditFlow), and operations (Cortex). Protected by Supabase Row-Level Security, browser sandboxing, and 434 automated tests.
                 </p>
               </div>
               <div className="flex flex-col sm:flex-row gap-3 flex-none">
                 <a
-                  href="https://www.mnbresearch.com"
+                  href="https://www.mnbresearch.com?utm_source=taxsense&utm_medium=referral&utm_campaign=mnb_endorsement"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="rounded-full bg-stone-900 px-6 py-3 text-center text-xs sm:text-sm font-bold text-white hover:bg-[#2B32B2] transition"
+                  className="min-h-[44px] inline-flex items-center justify-center rounded-full bg-stone-900 px-6 py-3 text-center text-xs sm:text-sm font-bold text-white hover:bg-[#2B32B2] transition"
                 >
                   Visit MNB Research
                 </a>
                 <Link
-                  href="/developers"
-                  className="rounded-full border border-stone-300 bg-white px-6 py-3 text-center text-xs sm:text-sm font-bold text-stone-800 hover:border-stone-500 transition"
+                  href="/about"
+                  className="min-h-[44px] inline-flex items-center justify-center rounded-full border border-stone-300 bg-white px-6 py-3 text-center text-xs sm:text-sm font-bold text-stone-800 hover:border-stone-500 transition"
                 >
-                  API &amp; MCP Docs
+                  About MNB &amp; TaxSense
                 </Link>
               </div>
             </div>
@@ -526,7 +528,7 @@ export default function Landing() {
 
       {/* 8. ENTERPRISE-GRADE PRICING */}
       <section id="pricing" className="border-t border-stone-200/80 bg-[#F3F1EC] px-4 py-16 sm:px-6 sm:py-24">
-        <div className="mx-auto max-w-6xl xl:pl-16">
+        <div className="mx-auto max-w-6xl">
           <div className="text-center mb-10">
             <span className="rounded-full border border-[#2B32B2]/20 bg-white px-3 py-1 text-[11px] font-bold uppercase tracking-widest text-[#2B32B2]">
               Enterprise &amp; Practice Licensing
@@ -597,7 +599,7 @@ export default function Landing() {
                     </span>
                     {p.featured && (
                       <span className="rounded-full bg-emerald-500 px-2.5 py-0.5 text-[10px] font-black uppercase text-stone-950">
-                        Best ROI
+                        Most Popular
                       </span>
                     )}
                   </div>
@@ -652,24 +654,51 @@ export default function Landing() {
             operatingSystem: "Web",
             url: "https://taxsense.mnbresearch.com",
             description:
-              "Autonomous Indian income-tax copilot by MNB Research: Dual-Act 1961 to 2025 engine, Form 3CD Clause 43B(h) suite, GSTR turnover reconciliation, AI Notice Defense, and 12-tool MCP Server.",
-            offers: { "@type": "Offer", price: "0", priceCurrency: "INR" },
-            author: { "@type": "Organization", name: "MNB Research", url: "https://www.mnbresearch.com" },
+              "Compute Old vs New tax, audit Form 3CD Clause 43B(h), reconcile GSTR-1, and draft 143(1) replies. Dual-Act 1961 & 2025 engine by MNB Research.",
+            offers: [
+              { "@type": "Offer", name: "Starter Sandbox", price: "0", priceCurrency: "INR" },
+              { "@type": "Offer", name: "Pro Practitioner", price: "1499", priceCurrency: "INR" },
+              { "@type": "Offer", name: "Business CA Firm", price: "4999", priceCurrency: "INR" },
+              { "@type": "Offer", name: "Enterprise & API", price: "19999", priceCurrency: "INR" },
+            ],
+            author: {
+              "@type": "Organization",
+              name: "MNB Research",
+              url: "https://www.mnbresearch.com",
+              parentOrganization: { "@type": "Organization", name: "MNB Research", url: "https://www.mnbresearch.com" },
+            },
+          }),
+        }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "WebSite",
+            name: "TaxSense AI",
+            url: "https://taxsense.mnbresearch.com",
+            publisher: { "@type": "Organization", name: "MNB Research", url: "https://www.mnbresearch.com" },
           }),
         }}
       />
 
       {/* Footer */}
-      <footer className="border-t border-white/10 bg-[#111110] text-stone-400">
-        <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 xl:pl-16">
+      <footer className="border-t border-white/10 bg-[#111110] text-stone-400 pb-24 md:pb-0">
+        <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
           <div className="grid gap-8 sm:grid-cols-4">
             <div>
               <div className="text-base font-black text-white">
                 TaxSense <span className="font-serif italic font-normal text-emerald-400">AI</span>
               </div>
               <p className="mt-2 text-xs text-stone-500 leading-relaxed">
-                Sovereign Indian direct tax intelligence by{" "}
-                <a href="https://www.mnbresearch.com" target="_blank" rel="noopener noreferrer" className="text-emerald-400 underline">
+                A product of{" "}
+                <a
+                  href="https://www.mnbresearch.com?utm_source=taxsense&utm_medium=referral&utm_campaign=mnb_endorsement"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-emerald-400 underline"
+                >
                   MNB Research
                 </a>{" "}
                 x Abrobot.ai.
@@ -678,7 +707,7 @@ export default function Landing() {
             </div>
             <FooterCol title="Platform" links={[["/app", "Open Workspace"], ["/tools", "All Tools"], ["/tools/tax-audit-3cd", "Form 3CD Suite"], ["/tools/turnover-reconciliation", "Turnover Recon"], ["/professional", "CA Suite"]]} />
             <FooterCol title="Integrations & Docs" links={[["/developers", "MCP Server & APIs"], ["/compare", "2026 Comparison"], ["/tools/act-2025", "Act 2025 Crosswalk"], ["/guide", "60-sec Tax Guide"], ["/pricing", "Pricing"]]} />
-            <FooterCol title="MNB Research" links={[["https://www.mnbresearch.com", "MNB Research Home"], ["/privacy", "Privacy Policy"], ["/terms", "Terms of Service"], ["/refund", "Refund Policy"]]} />
+            <FooterCol title="MNB Research" links={[["/about", "About MNB & TaxSense"], ["https://www.mnbresearch.com?utm_source=taxsense&utm_medium=referral&utm_campaign=mnb_endorsement", "MNB Research Home"], ["/privacy", "Privacy Policy"], ["/terms", "Terms of Service"], ["/refund", "Refund Policy"]]} />
           </div>
           <div className="mt-10 border-t border-white/10 pt-6 text-center text-[11px] text-stone-600">
             © 2026 ABROBOT TECHNOLOGIES PRIVATE LIMITED · MNB Research · Income-tax Act, 1961 &amp; 2025 + Finance Act 2026 compliant.

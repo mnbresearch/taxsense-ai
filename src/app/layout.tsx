@@ -26,23 +26,23 @@ const jetbrainsMono = JetBrains_Mono({
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://taxsense.mnbresearch.com"),
-  title: "TaxSense AI — India's Most Advanced Tax, Audit & Notice Defense AI",
+  title: "TaxSense AI — Tax, Audits & Notices Proven to the Rupee",
   description:
-    "Sovereign direct tax AI by MNB Research. Dual-regime tax optimization (Act 1961 & 2025), Form 3CD Clause 43B(h) audit suite, GSTR reconciliation, High Court-cited notice defense, and 12 MCP tools.",
+    "Compute Old vs New tax, audit Form 3CD Clause 43B(h), reconcile GSTR-1, and draft 143(1) replies. Dual-Act 1961 & 2025 engine by MNB Research.",
   openGraph: {
-    title: "TaxSense AI — India's Most Advanced Tax, Audit & Notice Defense AI",
+    title: "TaxSense AI — Tax, Audits & Notices Proven to the Rupee",
     description:
-      "Compute Old vs New Regime down to the rupee, audit Form 3CD & GSTR-1, draft High Court-cited notice replies, and connect AI agents via 12 MCP tools. By MNB Research.",
+      "Compute Old vs New tax, audit Form 3CD Clause 43B(h), reconcile GSTR-1, and draft 143(1) replies. Dual-Act 1961 & 2025 engine by MNB Research.",
     url: "https://taxsense.mnbresearch.com",
     siteName: "TaxSense AI",
-    images: [{ url: "/og.png", width: 1200, height: 630, alt: "TaxSense AI — Sovereign Direct Tax AI" }],
+    images: [{ url: "/og.png", width: 1200, height: 630, alt: "TaxSense AI — Direct Tax & CA Platform by MNB Research" }],
     locale: "en_IN",
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: "TaxSense AI — India's Most Advanced Tax, Audit & Notice Defense AI",
-    description: "Dual-regime optimization, Form 3CD audits, notice defense, and 12 MCP tools.",
+    title: "TaxSense AI — Tax, Audits & Notices Proven to the Rupee",
+    description: "Dual-regime tax, Form 3CD Clause 43B(h), GSTR-1 recon, and 12 MCP tools.",
     images: ["/og.png"],
   },
 };
