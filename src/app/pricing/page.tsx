@@ -45,10 +45,11 @@ export default function Pricing() {
     url: "https://taxsense.mnbresearch.com",
     offers: [
       { "@type": "Offer", name: "Starter", price: "0", priceCurrency: "INR" },
-      { "@type": "Offer", name: "Pro", price: "399", priceCurrency: "INR", description: "per month" },
-      { "@type": "Offer", name: "Business", price: "999", priceCurrency: "INR", description: "per month" },
-      { "@type": "Offer", name: "Filed For You", price: "4999", priceCurrency: "INR", description: "per return" },
-      { "@type": "Offer", name: "Concierge", price: "2499", priceCurrency: "INR", description: "per month" },
+      { "@type": "Offer", name: "Pro", price: "1499", priceCurrency: "INR", description: "per month" },
+      { "@type": "Offer", name: "Business", price: "4999", priceCurrency: "INR", description: "per month" },
+      { "@type": "Offer", name: "Filed For You", price: "7999", priceCurrency: "INR", description: "per return" },
+      { "@type": "Offer", name: "Concierge", price: "9999", priceCurrency: "INR", description: "per month" },
+      { "@type": "Offer", name: "Enterprise", price: "19999", priceCurrency: "INR", description: "per month" },
     ],
   };
   return (
@@ -102,9 +103,9 @@ export default function Pricing() {
           <div className="relative flex flex-col rounded-2xl border-2 border-brand-600 bg-white p-6 shadow-lg">
             <span className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-brand-600 px-3 py-0.5 text-xs font-bold text-white">Most popular</span>
             <h2 className="text-lg font-bold">Pro</h2>
-            <p className="mt-1 text-sm text-stone-500">For salaried professionals who optimise.</p>
-            <div className="mt-4 text-4xl font-bold">₹399<span className="text-base font-medium text-stone-400"> / month</span></div>
-            <p className="mt-1 text-xs text-stone-500">or ₹3,999/year — 2 months free</p>
+            <p className="mt-1 text-sm text-stone-500">For salaried executives &amp; active traders.</p>
+            <div className="mt-4 text-4xl font-bold">₹1,499<span className="text-base font-medium text-stone-400"> / month</span></div>
+            <p className="mt-1 text-xs text-stone-500">or ₹14,999/year — 2 months free</p>
             <Feat items={[
               "Everything in Starter",
               "Practitioner tools: 234A/B/C interest, regime breakeven, 26AS reconciliation, notice draft replies",
@@ -115,34 +116,34 @@ export default function Pricing() {
               "Email-me-my-results snapshots",
               "Saved profiles across devices (secure account)",
             ]} />
-            <div className="mt-auto pt-6"><PlanRequest plan="Pro (₹399/mo or ₹3,999/yr)" /></div>
+            <div className="mt-auto pt-6"><PlanRequest plan="Pro (₹1,499/mo or ₹14,999/yr)" /></div>
           </div>
 
           {/* Business */}
           <div className="flex flex-col rounded-2xl border border-stone-200 bg-white p-6">
             <h2 className="text-lg font-bold">Business</h2>
-            <p className="mt-1 text-sm text-stone-500">Freelancers, consultants & business owners.</p>
-            <div className="mt-4 text-4xl font-bold">₹999<span className="text-base font-medium text-stone-400"> / month</span></div>
-            <p className="mt-1 text-xs text-stone-500">or ₹9,999/year — 2 months free</p>
+            <p className="mt-1 text-sm text-stone-500">CA practices, consultants &amp; advisory firms.</p>
+            <div className="mt-4 text-4xl font-bold">₹4,999<span className="text-base font-medium text-stone-400"> / month</span></div>
+            <p className="mt-1 text-xs text-stone-500">or ₹49,999/year — 2 months free</p>
             <Feat items={[
               "Everything in Pro",
               "Client Workbook — your whole client book, one table, one click into each client's workspace",
+              "Form 3CD Clause 43B(h) MSME & 40A(3) audit suite",
+              "GSTR vs ITR Turnover Recon & s.143(1) objection letters",
               "44AD / 44ADA presumptive guidance end to end",
               "Advance-tax calendar with 234B/234C amounts per client",
-              "Tax Jar — how much to set aside every month",
               "s.40(b) partner remuneration + entity comparisons",
               "Deadline reminder service for your clients (D-7 & D-1)",
-              "Priority WhatsApp support",
             ]} />
-            <div className="mt-auto pt-6"><PlanRequest plan="Business (₹999/mo or ₹9,999/yr)" /></div>
+            <div className="mt-auto pt-6"><PlanRequest plan="Business (₹4,999/mo or ₹49,999/yr)" /></div>
           </div>
 
           {/* Filed For You */}
           <div className="flex flex-col rounded-2xl border border-stone-200 bg-brand-900 p-6 text-white">
             <h2 className="text-lg font-bold">Filed For You</h2>
             <p className="mt-1 text-sm text-brand-100">We prepare and file your return with you.</p>
-            <div className="mt-4 text-4xl font-bold">₹4,999<span className="text-base font-medium text-brand-100"> / return</span></div>
-            <p className="mt-1 text-xs text-brand-100">Pro subscribers pay ₹3,999</p>
+            <div className="mt-4 text-4xl font-bold">₹7,999<span className="text-base font-medium text-brand-100"> / return</span></div>
+            <p className="mt-1 text-xs text-brand-100">Pro subscribers pay ₹5,999</p>
             <ul className="mt-5 space-y-2.5 text-sm text-brand-100">
               {[
                 "Everything in Business, for the full year",
@@ -158,7 +159,7 @@ export default function Pricing() {
                 </li>
               ))}
             </ul>
-            <div className="mt-auto pt-6"><PlanRequest plan="Filed For You (₹4,999/return)" cta="Request expert filing" /></div>
+            <div className="mt-auto pt-6"><PlanRequest plan="Filed For You (₹7,999/return)" cta="Request expert filing" /></div>
           </div>
         </div>
 
@@ -175,26 +176,26 @@ export default function Pricing() {
               up to <strong className="text-white">4 family PANs</strong>, every return filed, and any notice handled end-to-end.
             </p>
             <div className="mt-6 flex items-baseline gap-2">
-              <div className="text-3xl font-bold">₹2,499<span className="text-sm font-medium text-brand-100"> / month</span></div>
-              <span className="text-xs text-brand-200">or ₹24,999/yr</span>
+              <div className="text-3xl font-bold">₹9,999<span className="text-sm font-medium text-brand-100"> / month</span></div>
+              <span className="text-xs text-brand-200">or ₹99,999/yr</span>
             </div>
-            <div className="mt-5 w-full"><PlanRequest plan="Concierge (₹2,499/mo or ₹24,999/yr)" cta="Request a seat" /></div>
+            <div className="mt-5 w-full"><PlanRequest plan="Concierge (₹9,999/mo or ₹99,999/yr)" cta="Request a seat" /></div>
           </div>
 
           {/* Enterprise */}
           <div className="overflow-hidden rounded-2xl border-2 border-brand-500 bg-stone-900 p-8 text-white shadow-xl">
             <div className="flex items-center gap-2">
-              <h2 className="text-2xl font-bold text-white">Enterprise</h2>
-              <span className="rounded-full bg-brand-500/30 px-2.5 py-0.5 text-xs font-bold text-brand-300 border border-brand-400/40">For Corporates &amp; Firms</span>
+              <h2 className="text-2xl font-bold text-white">Enterprise &amp; API</h2>
+              <span className="rounded-full bg-brand-500/30 px-2.5 py-0.5 text-xs font-bold text-brand-300 border border-brand-400/40">For Corporates &amp; FinTechs</span>
             </div>
             <p className="mt-2 text-sm text-stone-300">
-              Corporate 115BAA vs MAT 115JB simulator, Form 24Q/26Q/27Q TDS desk, Section 194T engine, bulk payroll batch compute, multi-entity client workbook &amp; B2B GST tax invoices with ITC.
+              Corporate 115BAA vs MAT 115JB simulator, Form 24Q/26Q/27Q TDS desk, Section 194T engine, 12-tool MCP Server + Scoped REST APIs, signed webhooks, bulk batch compute &amp; B2B GST tax invoices with ITC.
             </p>
             <div className="mt-6 flex items-baseline gap-2">
-              <div className="text-3xl font-bold text-white">₹4,999<span className="text-sm font-medium text-stone-400"> / month</span></div>
-              <span className="text-xs text-stone-400">or ₹49,999/yr (2 months free)</span>
+              <div className="text-3xl font-bold text-white">₹19,999<span className="text-sm font-medium text-stone-400"> / month</span></div>
+              <span className="text-xs text-stone-400">or ₹1,99,999/yr (2 months free)</span>
             </div>
-            <div className="mt-5 w-full"><PlanRequest plan="Enterprise (₹4,999/mo or ₹49,999/yr)" cta="Get Enterprise Access" /></div>
+            <div className="mt-5 w-full"><PlanRequest plan="Enterprise (₹19,999/mo or ₹1,99,999/yr)" cta="Get Enterprise Access" /></div>
           </div>
         </div>
 

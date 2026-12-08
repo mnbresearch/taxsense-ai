@@ -40,15 +40,15 @@ function headers(): Record<string, string> {
 /* ----------------------------- catalog ------------------------------ */
 /** Server-side price truth. The client only ever sends a key. */
 export const PAY_CATALOG: Record<string, { amount: number; planLabel: string; blurb: string }> = {
-  "pro-monthly":        { amount: 399,   planLabel: "Pro (₹399/mo — paid online)",         blurb: "Pro · 1 month" },
-  "pro-yearly":         { amount: 3999,  planLabel: "Pro (₹3,999/yr — paid online)",       blurb: "Pro · 12 months" },
-  "business-monthly":   { amount: 999,   planLabel: "Business (₹999/mo — paid online)",    blurb: "Business · 1 month" },
-  "business-yearly":    { amount: 9999,  planLabel: "Business (₹9,999/yr — paid online)",  blurb: "Business · 12 months" },
-  "enterprise-monthly": { amount: 4999,  planLabel: "Enterprise (₹4,999/mo — paid online)", blurb: "Enterprise · 1 month" },
-  "enterprise-yearly":  { amount: 49999, planLabel: "Enterprise (₹49,999/yr — paid online)", blurb: "Enterprise · 12 months" },
-  "filed-once":         { amount: 4999,  planLabel: "Filed For You (₹4,999 — paid online)", blurb: "Filed For You · one return" },
-  "concierge-monthly":  { amount: 2499,  planLabel: "Concierge (₹2,499/mo — paid online)", blurb: "Concierge · 1 month" },
-  "concierge-yearly":   { amount: 24999, planLabel: "Concierge (₹24,999/yr — paid online)", blurb: "Concierge · 12 months" },
+  "pro-monthly":        { amount: 1499,   planLabel: "Pro (₹1,499/mo — paid online)",          blurb: "Pro · 1 month" },
+  "pro-yearly":         { amount: 14999,  planLabel: "Pro (₹14,999/yr — paid online)",        blurb: "Pro · 12 months" },
+  "business-monthly":   { amount: 4999,   planLabel: "Business (₹4,999/mo — paid online)",     blurb: "Business · 1 month" },
+  "business-yearly":    { amount: 49999,  planLabel: "Business (₹49,999/yr — paid online)",   blurb: "Business · 12 months" },
+  "enterprise-monthly": { amount: 19999,  planLabel: "Enterprise (₹19,999/mo — paid online)",  blurb: "Enterprise · 1 month" },
+  "enterprise-yearly":  { amount: 199999, planLabel: "Enterprise (₹1,99,999/yr — paid online)",blurb: "Enterprise · 12 months" },
+  "filed-once":         { amount: 7999,   planLabel: "Filed For You (₹7,999 — paid online)",   blurb: "Filed For You · one return" },
+  "concierge-monthly":  { amount: 9999,   planLabel: "Concierge (₹9,999/mo — paid online)",    blurb: "Concierge · 1 month" },
+  "concierge-yearly":   { amount: 99999,  planLabel: "Concierge (₹99,999/yr — paid online)",   blurb: "Concierge · 12 months" },
 };
 
 /* --------------------------- order calls ---------------------------- */

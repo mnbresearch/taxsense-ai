@@ -11,21 +11,21 @@ import { trackEvent } from "../track";
 
 const PAY_OPTIONS: Record<string, { key: string; label: string }[]> = {
   pro: [
-    { key: "pro-monthly", label: "Pay ₹399 — 1 month" },
-    { key: "pro-yearly", label: "Pay ₹3,999 — 1 year" },
+    { key: "pro-monthly", label: "Pay ₹1,499 — 1 month" },
+    { key: "pro-yearly", label: "Pay ₹14,999 — 1 year" },
   ],
   business: [
-    { key: "business-monthly", label: "Pay ₹999 — 1 month" },
-    { key: "business-yearly", label: "Pay ₹9,999 — 1 year" },
+    { key: "business-monthly", label: "Pay ₹4,999 — 1 month" },
+    { key: "business-yearly", label: "Pay ₹49,999 — 1 year" },
   ],
-  filed: [{ key: "filed-once", label: "Pay ₹4,999 — one return" }],
+  filed: [{ key: "filed-once", label: "Pay ₹7,999 — one return" }],
   concierge: [
-    { key: "concierge-monthly", label: "Pay ₹2,499 — 1 month" },
-    { key: "concierge-yearly", label: "Pay ₹24,999 — 1 year" },
+    { key: "concierge-monthly", label: "Pay ₹9,999 — 1 month" },
+    { key: "concierge-yearly", label: "Pay ₹99,999 — 1 year" },
   ],
   enterprise: [
-    { key: "enterprise-monthly", label: "Pay ₹4,999 — 1 month" },
-    { key: "enterprise-yearly", label: "Pay ₹49,999 — 1 year" },
+    { key: "enterprise-monthly", label: "Pay ₹19,999 — 1 month" },
+    { key: "enterprise-yearly", label: "Pay ₹1,99,999 — 1 year" },
   ],
 };
 

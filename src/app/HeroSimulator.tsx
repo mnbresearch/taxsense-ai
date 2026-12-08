@@ -79,7 +79,7 @@ export default function HeroSimulator() {
               tab === "salary" ? "bg-brand-600 text-white" : "bg-white/5 text-stone-300 hover:bg-white/10"
             }`}
           >
-            💼 Salaried
+            Salaried
           </button>
           <button
             type="button"
@@ -88,7 +88,7 @@ export default function HeroSimulator() {
               tab === "freelance" ? "bg-brand-600 text-white" : "bg-white/5 text-stone-300 hover:bg-white/10"
             }`}
           >
-            🚀 Freelancer (44ADA)
+            Freelancer (44ADA)
           </button>
           <button
             type="button"
@@ -97,7 +97,7 @@ export default function HeroSimulator() {
               tab === "crypto" ? "bg-brand-600 text-white" : "bg-white/5 text-stone-300 hover:bg-white/10"
             }`}
           >
-            🪙 Crypto / VDA (115BBH)
+            Crypto / VDA (115BBH)
           </button>
           <button
             type="button"
@@ -106,7 +106,7 @@ export default function HeroSimulator() {
               tab === "corporate" ? "bg-brand-600 text-white" : "bg-white/5 text-stone-300 hover:bg-white/10"
             }`}
           >
-            🏢 Enterprise (115BAA vs MAT)
+            Enterprise (115BAA vs MAT)
           </button>
         </div>
         <div className="flex items-center gap-1.5 text-[11px] font-semibold text-emerald-400">

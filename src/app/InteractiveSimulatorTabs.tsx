@@ -19,7 +19,7 @@ export default function InteractiveSimulatorTabs() {
               : "border border-white/10 bg-stone-900 text-stone-400 hover:text-white"
           }`}
         >
-          ⚡ Quick Persona Calculator
+          Quick Persona Calculator
         </button>
         <button
           type="button"
@@ -30,7 +30,7 @@ export default function InteractiveSimulatorTabs() {
               : "border border-white/10 bg-stone-900 text-stone-400 hover:text-white"
           }`}
         >
-          🧪 What-If Deduction Studio
+          What-If Deduction Studio
         </button>
       </div>
 

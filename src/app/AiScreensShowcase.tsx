@@ -16,43 +16,43 @@ const SCREENS: {
 }[] = [
   {
     id: "copilot",
-    badge: "01 · Tax Copilot",
+    badge: "01 · Tax Computation Screen",
     label: "AI Tax Copilot",
-    title: "Plain English or Hindi in. Rupee-exact Dual-Regime computation out.",
+    title: "Natural language or Form 16 in. Single-rupee Dual-Regime output out.",
     subtitle:
-      "Reads Form 16, AIS, or natural language and computes Old vs New Regime (Sec. 115BAC / 2025 Act Sec. 202) side-by-side.",
+      "Ingests Form 16, AIS, or conversational inputs and computes Old vs New Regime (Sec. 115BAC / 2025 Act Sec. 202) side-by-side with HRA Rule 2A and 87A marginal relief.",
     href: "/app",
-    cta: "Open Live AI Workspace",
+    cta: "Open Live Workspace",
   },
   {
     id: "notice",
-    badge: "02 · Notice Shield",
+    badge: "02 · Scrutiny Defense Screen",
     label: "143(1) & Notice Defense",
-    title: "Diagnose CPC mismatches & draft High Court-cited petitions in seconds.",
+    title: "Pinpoint CPC mismatches and generate High Court-cited petitions.",
     subtitle:
-      "Line-by-line 143(1) intimation matcher, CBDT Circular 19/2019 DIN audit, and automated Section 154 / 148A legal replies.",
+      "Line-by-line Section 143(1) intimation matcher, CBDT Circular 19/2019 DIN verification, and automated Section 154 / 148A / 245 legal replies.",
     href: "/tools/notices",
-    cta: "Launch Notice Defense Studio",
+    cta: "Launch Notice Defense",
   },
   {
     id: "audit",
-    badge: "03 · CA Practice",
+    badge: "03 · CA Practice Screen",
     label: "Form 3CD & GSTR Recon",
-    title: "Automate Clause 43B(h) MSME checks & GSTR-1 vs ITR reconciliation.",
+    title: "Automate Clause 43B(h) MSME audits and GSTR-1 vs ITR reconciliation.",
     subtitle:
-      "Built for CAs: 15/45-day MSME overdue disallowances, Clause 40A(3) cash ceilings, and instant s.143(1)(a)(vi) objection letters.",
+      "Built for Chartered Accountants: 15/45-day MSME overdue disallowances, Clause 40A(3) cash ceilings, and instant s.143(1)(a)(vi) objection letters.",
     href: "/tools/tax-audit-3cd",
-    cta: "Open Form 3CD Audit Suite",
+    cta: "Open Form 3CD Suite",
   },
   {
     id: "mcp",
-    badge: "04 · Agentic API",
-    label: "12-Tool MCP & Act 2025",
-    title: "Equip Claude, Cursor & ERPs with deterministic Indian tax tools.",
+    badge: "04 · API & MCP Screen",
+    label: "MCP Server & REST APIs",
+    title: "Connect AI agents, ERPs, and internal tools with scoped API keys.",
     subtitle:
-      "Production JSON-RPC 2.0 MCP Server (/api/v1/mcp) + live Income-tax Act 1961 ↔ 2025 Crosswalk & Finance Act 2026 marks.",
+      "Production JSON-RPC 2.0 MCP Server (/api/v1/mcp) with 12 deterministic tools, SHA-256 tsk_ API keys, signed HMAC webhooks, and Act 2025 crosswalk.",
     href: "/developers",
-    cta: "Explore MCP Playground",
+    cta: "Open Developer Console",
   },
 ];
 
@@ -62,7 +62,7 @@ export default function AiScreensShowcase() {
 
   return (
     <div className="mx-auto max-w-6xl">
-      {/* Flowy Horizontal Pill Tabs (Mobile Swipeable + Desktop Centered) */}
+      {/* Flowy Horizontal Pill Tabs */}
       <div className="flex items-center justify-start sm:justify-center gap-2 overflow-x-auto no-scrollbar pb-2">
         {SCREENS.map((s) => {
           const isActive = s.id === active;
@@ -85,7 +85,7 @@ export default function AiScreensShowcase() {
 
       {/* Main Stage Frame */}
       <div className="mt-6 grid gap-6 lg:grid-cols-12 items-center rounded-3xl border border-white/10 bg-gradient-to-br from-stone-900/90 via-stone-950 to-stone-900/90 p-5 sm:p-8 shadow-2xl">
-        {/* Left Narrative Column (Concise, high-signal) */}
+        {/* Left Narrative Column */}
         <div className="lg:col-span-5 space-y-4 text-left">
           <span className="inline-block rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-emerald-400">
             {current.badge}
@@ -99,9 +99,9 @@ export default function AiScreensShowcase() {
           <div className="pt-2 flex flex-wrap items-center gap-3">
             <Link
               href={current.href}
-              className="inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-5 py-2.5 text-xs sm:text-sm font-bold text-stone-950 hover:bg-emerald-400 transition shadow-lg shadow-emerald-500/20"
+              className="inline-flex items-center gap-2 rounded-full bg-emerald-500 px-5 py-2.5 text-xs sm:text-sm font-bold text-stone-950 hover:bg-emerald-400 transition shadow-lg shadow-emerald-500/20"
             >
-              {current.cta} →
+              {current.cta} -&gt;
             </Link>
           </div>
         </div>
@@ -112,15 +112,15 @@ export default function AiScreensShowcase() {
             {/* Window Chrome */}
             <div className="flex items-center justify-between border-b border-white/10 bg-stone-900/90 px-4 py-2.5">
               <div className="flex items-center gap-1.5">
-                <span className="h-2.5 w-2.5 rounded-full bg-rose-500/70" />
-                <span className="h-2.5 w-2.5 rounded-full bg-amber-500/70" />
-                <span className="h-2.5 w-2.5 rounded-full bg-emerald-500/70" />
+                <span className="h-2.5 w-2.5 rounded-full bg-stone-600" />
+                <span className="h-2.5 w-2.5 rounded-full bg-stone-600" />
+                <span className="h-2.5 w-2.5 rounded-full bg-emerald-500/80" />
               </div>
               <span className="text-[10px] font-mono text-stone-400">
                 taxsense.mnbresearch.com{current.href}
               </span>
               <span className="rounded bg-emerald-500/15 px-2 py-0.5 text-[10px] font-bold text-emerald-400">
-                LIVE ENGINE
+                VERIFIED ENGINE
               </span>
             </div>
 
@@ -133,7 +133,7 @@ export default function AiScreensShowcase() {
                 <div className="max-w-[95%] rounded-2xl rounded-bl-sm border border-white/10 bg-stone-900 p-4 text-xs sm:text-sm text-stone-200 space-y-3">
                   <div className="flex items-center justify-between">
                     <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-400">
-                      ✓ Deterministic Engine Working
+                      Deterministic Engine Working
                     </span>
                     <span className="font-mono text-[10px] text-stone-400">ITR-1 / 2 · Rule 2A</span>
                   </div>
@@ -143,7 +143,7 @@ export default function AiScreensShowcase() {
                       <div className="mt-0.5 font-mono font-bold text-stone-200">₹1,92,660</div>
                     </div>
                     <div className="rounded-xl border border-emerald-500/40 bg-emerald-950/30 p-2.5">
-                      <div className="text-[10px] text-emerald-300">New (Recommended)</div>
+                      <div className="text-[10px] text-emerald-300">New (Optimal)</div>
                       <div className="mt-0.5 font-mono font-bold text-emerald-400">₹1,50,800</div>
                     </div>
                     <div className="rounded-xl border border-teal-500/30 bg-teal-950/30 p-2.5">
@@ -152,7 +152,7 @@ export default function AiScreensShowcase() {
                     </div>
                   </div>
                   <p className="text-xs text-stone-400">
-                    HRA exemption ₹3,30,000 under Rule 2A, 80C at cap, 80D ₹25,000. New Regime (Sec. 115BAC / 2025 Act Sec. 202) wins by ₹41,860.
+                    HRA exemption ₹3,30,000 under Rule 2A, 80C at cap, 80D ₹25,000. New Regime (Sec. 115BAC / 2025 Act Sec. 202) saves ₹41,860.
                   </p>
                 </div>
               </div>
@@ -180,7 +180,7 @@ export default function AiScreensShowcase() {
                     <div className="grid grid-cols-3 py-2">
                       <span className="text-stone-300 font-sans">Rebate u/s 87A / 156</span>
                       <span className="text-right text-emerald-400">₹25,000</span>
-                      <span className="text-right text-rose-400">₹0 (Denied!)</span>
+                      <span className="text-right text-rose-400">₹0 (Denied)</span>
                     </div>
                     <div className="grid grid-cols-3 py-2">
                       <span className="text-stone-300 font-sans">TDS Credit (26AS)</span>
@@ -221,8 +221,8 @@ export default function AiScreensShowcase() {
             {active === "mcp" && (
               <div className="p-4 sm:p-5 space-y-3 text-left text-xs">
                 <div className="rounded-xl border border-white/10 bg-black/60 p-3 font-mono text-[11px] text-stone-300 overflow-x-auto">
-                  <div className="text-blue-400 mb-1">POST /api/v1/mcp (JSON-RPC 2.0 · 12 Tools Active)</div>
-                  <pre className="text-[10px] leading-relaxed text-emerald-300">
+                  <div className="text-emerald-400 mb-1">POST /api/v1/mcp (Bearer tsk_live_... · 12 Tools)</div>
+                  <pre className="text-[10px] leading-relaxed text-stone-200">
 {`{
   "method": "tools/call",
   "params": {
@@ -235,15 +235,15 @@ export default function AiScreensShowcase() {
                 <div className="grid grid-cols-3 gap-2 text-center font-mono text-[11px]">
                   <div className="rounded-lg border border-white/10 bg-stone-900 p-2">
                     <div className="text-stone-400 text-[10px]">Sec. 87A</div>
-                    <div className="text-emerald-400 font-bold">→ Sec. 156</div>
+                    <div className="text-emerald-400 font-bold">Sec. 156</div>
                   </div>
                   <div className="rounded-lg border border-white/10 bg-stone-900 p-2">
                     <div className="text-stone-400 text-[10px]">115BAC</div>
-                    <div className="text-emerald-400 font-bold">→ Sec. 202</div>
+                    <div className="text-emerald-400 font-bold">Sec. 202</div>
                   </div>
                   <div className="rounded-lg border border-white/10 bg-stone-900 p-2">
                     <div className="text-stone-400 text-[10px]">Sec. 148A</div>
-                    <div className="text-emerald-400 font-bold">→ Sec. 281</div>
+                    <div className="text-emerald-400 font-bold">Sec. 281</div>
                   </div>
                 </div>
               </div>

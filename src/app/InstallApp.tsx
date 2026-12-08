@@ -76,7 +76,7 @@ export default function InstallApp({ compact = false }: { compact?: boolean }) {
             : "rounded-lg border border-brand-600 px-3 py-1.5 text-xs font-semibold text-brand-700 hover:bg-brand-50"
         }
       >
-        📲 Get the app
+        Get the app
       </button>
       {help && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onClick={() => setHelp(false)}>
@@ -88,7 +88,7 @@ export default function InstallApp({ compact = false }: { compact?: boolean }) {
               <p><strong className="text-stone-900">Desktop (Chrome/Edge):</strong> click the install icon in the address bar.</p>
             </div>
             <p className="mt-3 rounded-lg bg-brand-50 p-2.5 text-xs text-brand-700">
-              🔒 The installed app keeps your data secure: encrypted connections only, your financial figures are never stored on the device by the app shell,
+              Security note: The installed app keeps your data secure with encrypted connections only, your financial figures are never stored on the device by the app shell,
               the screen auto-blurs in the app switcher, and it requests <strong>zero phone permissions</strong> — no camera, no contacts, no location.
             </p>
             <button onClick={() => setHelp(false)} className="mt-4 w-full rounded-lg bg-brand-600 py-2 text-sm font-semibold text-white hover:bg-brand-700">
