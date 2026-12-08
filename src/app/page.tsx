@@ -8,17 +8,18 @@ import { PRO_TOOLS, type ProTool } from "@/lib/pro";
 import { nextDeadline } from "@/lib/deadlines";
 
 /**
- * Landing page — Sovereign AI-grade, zero-emoji, target-specific enterprise & CA showcase.
- * Features left-side flowy section navigation (desktop) + swipeable pill rail (mobile),
- * Sarvam-style interactive AI screens, API/MCP/connector ecosystem, and upgraded pricing.
+ * Landing page — Sovereign AI Brand Identity inspired by Sarvam.ai.
+ * Warm alabaster canvas (#FAF9F6), editorial serif + geometric sans typography,
+ * interactive AI studio screens, dark obsidian API/benchmark bands, left-side flowy
+ * section navigation, zero emojis, and prominent MNB Research integration.
  * The hero example is engine-verified (see tests/landing-claims.test.ts).
  */
 export const revalidate = 3600;
 
 const TIER_BADGE: Record<ProTool["tier"], { label: string; cls: string }> = {
-  free: { label: "Free", cls: "bg-emerald-500/10 text-emerald-400 border-emerald-500/30" },
-  pro: { label: "Pro", cls: "bg-teal-500/10 text-teal-300 border-teal-500/30" },
-  business: { label: "Enterprise", cls: "bg-amber-500/10 text-amber-300 border-amber-500/30" },
+  free: { label: "Free", cls: "bg-emerald-50 text-emerald-700 border-emerald-200" },
+  pro: { label: "Pro", cls: "bg-[#2B32B2]/10 text-[#2B32B2] border-[#2B32B2]/20" },
+  business: { label: "Enterprise", cls: "bg-amber-50 text-amber-800 border-amber-200" },
 };
 
 const tool = (id: string) => PRO_TOOLS.find((t) => t.id === id);
@@ -30,25 +31,25 @@ function ToolCards({ ids }: { ids: string[] }) {
         <Link
           key={t.id}
           href={t.href}
-          className="group flex flex-col justify-between rounded-2xl border border-stone-800 bg-stone-900/60 p-4 transition hover:border-emerald-500/50 hover:bg-stone-900"
+          className="group flex flex-col justify-between rounded-2xl border border-stone-200 bg-white p-4 transition hover:border-[#2B32B2]/40 hover:shadow-md"
         >
           <div>
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[10px] font-mono uppercase tracking-wider text-stone-500">
+              <span className="text-[10px] font-mono uppercase tracking-wider text-stone-400">
                 {t.segment}
               </span>
               <span className={`rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${TIER_BADGE[t.tier].cls}`}>
                 {TIER_BADGE[t.tier].label}
               </span>
             </div>
-            <span className="mt-2 block text-sm font-bold text-white group-hover:text-emerald-400 transition">
+            <span className="mt-2 block text-sm font-bold text-stone-900 group-hover:text-[#2B32B2] transition">
               {t.title}
             </span>
-            <span className="mt-1 line-clamp-2 block text-xs text-stone-400">
+            <span className="mt-1 line-clamp-2 block text-xs text-stone-600">
               {t.desc}
             </span>
           </div>
-          <span className="mt-3 text-[11px] font-semibold text-emerald-400/90">
+          <span className="mt-3 text-[11px] font-semibold text-[#2B32B2]">
             Open module -&gt;
           </span>
         </Link>
@@ -156,44 +157,46 @@ export default function Landing() {
   const dl = nextDeadline();
 
   return (
-    <main className="min-h-screen bg-stone-950 text-stone-100 selection:bg-emerald-500 selection:text-stone-950">
-      {/* Top Minimal Header */}
-      <header className="sticky top-0 z-50 border-b border-white/10 bg-stone-950/90 backdrop-blur-xl">
+    <main className="min-h-screen bg-[#FAF9F6] text-stone-900 selection:bg-[#2B32B2] selection:text-white">
+      {/* Top Minimal Editorial Header */}
+      <header className="sticky top-0 z-50 border-b border-stone-200/80 bg-[#FAF9F6]/90 backdrop-blur-xl">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
           <div className="flex items-center gap-3">
-            <Link href="/" className="flex items-center gap-2 text-lg font-black tracking-tight text-white">
-              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-500 text-xs font-black text-stone-950">
+            <Link href="/" className="flex items-center gap-2.5 text-lg font-extrabold tracking-tight text-stone-900">
+              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-stone-900 text-xs font-black text-white">
                 TS
               </span>
-              TaxSense <span className="font-light text-emerald-400">AI</span>
+              <span>
+                TaxSense <span className="font-serif italic font-normal text-[#2B32B2]">AI</span>
+              </span>
             </Link>
             <a
               href="https://www.mnbresearch.com"
               target="_blank"
               rel="noopener noreferrer"
-              className="hidden sm:inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/5 px-2.5 py-0.5 text-[11px] font-semibold text-stone-300 hover:border-emerald-500/40 hover:text-emerald-300 transition"
+              className="hidden sm:inline-flex items-center gap-1 rounded-full border border-stone-300 bg-white px-2.5 py-0.5 text-[11px] font-semibold text-stone-600 hover:border-[#2B32B2] hover:text-[#2B32B2] transition"
             >
               MNB Research
             </a>
           </div>
 
-          <div className="flex items-center gap-2 sm:gap-4 text-xs sm:text-sm font-semibold text-stone-300">
-            <Link href="/tools" className="hidden md:inline hover:text-emerald-400 transition">
+          <div className="flex items-center gap-2 sm:gap-5 text-xs sm:text-sm font-semibold text-stone-600">
+            <Link href="/tools" className="hidden md:inline hover:text-stone-900 transition">
               Tools
             </Link>
-            <Link href="/professional" className="hidden md:inline hover:text-emerald-400 transition">
+            <Link href="/professional" className="hidden md:inline hover:text-stone-900 transition">
               CA Suite
             </Link>
-            <Link href="/developers" className="hidden sm:inline hover:text-emerald-400 transition">
+            <Link href="/developers" className="hidden sm:inline hover:text-stone-900 transition">
               APIs &amp; MCP
             </Link>
-            <InstallApp />
-            <Link href="/login" className="hover:text-white transition px-2 py-1">
+            <InstallApp compact />
+            <Link href="/login" className="hover:text-stone-900 transition px-2 py-1">
               Sign In
             </Link>
             <Link
               href="/app"
-              className="rounded-full bg-emerald-500 px-4 py-1.5 text-xs sm:text-sm font-bold text-stone-950 shadow-lg shadow-emerald-500/20 hover:bg-emerald-400 transition"
+              className="rounded-full bg-stone-900 px-4 py-1.5 text-xs sm:text-sm font-bold text-white hover:bg-[#2B32B2] transition shadow-xs"
             >
               Start Free
             </Link>
@@ -204,63 +207,64 @@ export default function Landing() {
       {/* Flowy Left-Side Rail (Desktop) + Sticky Pill Bar (Mobile) */}
       <FlowySectionNav />
 
-      {/* 1. HERO SECTION — Headline explicitly communicates full platform capabilities */}
+      {/* 1. SOVEREIGN HERO SECTION */}
       <section id="overview" className="relative overflow-hidden px-4 pt-12 pb-16 sm:px-6 sm:pt-20 sm:pb-24 text-center">
-        <div className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 h-80 w-[640px] rounded-full bg-emerald-500/12 blur-3xl" />
+        {/* Sarvam-style atmospheric warm saffron + indigo light mesh */}
+        <div className="pointer-events-none absolute -top-20 left-1/2 -translate-x-1/2 h-[420px] w-[780px] rounded-full bg-gradient-to-tr from-[#2B32B2]/12 via-amber-400/15 to-emerald-400/10 blur-3xl" />
 
         <div className="mx-auto max-w-5xl relative xl:pl-16">
-          <div className="inline-flex flex-wrap items-center justify-center gap-2 mb-6">
+          <div className="inline-flex flex-wrap items-center justify-center gap-2 mb-7">
             <a
               href="https://www.mnbresearch.com"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-1 text-[11px] font-bold uppercase tracking-wider text-emerald-300 hover:bg-emerald-500/20 transition"
+              className="inline-flex items-center gap-2 rounded-full border border-[#2B32B2]/20 bg-white/80 px-4 py-1 text-[11px] font-bold uppercase tracking-wider text-[#2B32B2] shadow-xs hover:border-[#2B32B2]/50 transition"
             >
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-ping" />
-              MNB Research · Sovereign Direct Tax Infrastructure
+              <span className="h-1.5 w-1.5 rounded-full bg-[#2B32B2] animate-pulse" />
+              Sovereign Direct Tax AI · By MNB Research
             </a>
             {dl && (
               <Link
                 href="/tools/calendar"
-                className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/30 bg-amber-950/40 px-3.5 py-1 text-[11px] font-bold text-amber-300 hover:bg-amber-900/40 transition"
+                className="inline-flex items-center gap-1.5 rounded-full border border-amber-300/80 bg-amber-50 px-3.5 py-1 text-[11px] font-bold text-amber-900 hover:bg-amber-100 transition"
               >
-                Next Statutory Due Date: {dl.label} ({dl.days}d left)
+                Next Due Date: {dl.label} ({dl.days}d left)
               </Link>
             )}
           </div>
 
-          <h1 className="text-3xl font-extrabold tracking-tight text-white sm:text-5xl lg:text-6xl leading-[1.1]">
-            Dual-Regime Tax Optimization, Form 3CD Audits,
-            <span className="block mt-1 bg-gradient-to-r from-emerald-400 via-teal-200 to-emerald-500 bg-clip-text text-transparent">
-              Notice Defense &amp; MCP APIs in One Platform.
+          <h1 className="text-4xl font-extrabold tracking-tight text-stone-900 sm:text-6xl lg:text-[4.25rem] leading-[1.06]">
+            India&apos;s Most Advanced AI for{" "}
+            <span className="font-serif italic font-normal text-[#2B32B2]">
+              Tax, Audits &amp; Notice Defense.
             </span>
           </h1>
 
-          <p className="mx-auto mt-5 max-w-3xl text-sm sm:text-base text-stone-300 leading-relaxed">
-            Built for Chartered Accountants, Corporate Finance Teams, and Taxpayers. Compute Old vs New Regime (Act 1961 &amp; 2025), reconcile GSTR vs ITR turnover, audit Clause 43B(h) MSME dues, draft High Court-cited notice replies, and connect AI agents via 12 MCP tools and scoped REST APIs.
+          <p className="mx-auto mt-6 max-w-2xl text-sm sm:text-lg text-stone-600 leading-relaxed">
+            Compute Old vs New Regime down to the rupee, audit Form 3CD &amp; GSTR-1, draft High Court-cited notice replies, and connect AI agents via 12 MCP tools.
           </p>
 
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
             <Link
               href="/app"
-              className="w-full sm:w-auto rounded-full bg-emerald-500 px-8 py-3.5 text-sm sm:text-base font-bold text-stone-950 shadow-xl shadow-emerald-500/25 hover:bg-emerald-400 transition"
+              className="w-full sm:w-auto rounded-full bg-stone-900 px-8 py-3.5 text-sm sm:text-base font-bold text-white shadow-lg shadow-stone-900/15 hover:bg-[#2B32B2] transition"
             >
               Open Live Workspace -&gt;
             </Link>
             <Link
               href="/developers"
-              className="w-full sm:w-auto rounded-full border border-white/15 bg-white/5 px-7 py-3.5 text-sm sm:text-base font-semibold text-white hover:bg-white/10 transition"
+              className="w-full sm:w-auto rounded-full border border-stone-300 bg-white px-7 py-3.5 text-sm sm:text-base font-semibold text-stone-800 hover:border-stone-500 transition"
             >
-              Generate MCP &amp; API Key
+              Explore APIs &amp; MCP
             </Link>
           </div>
 
-          {/* Engine-verified quick proof pill (satisfies deterministic verification) */}
-          <div className="mx-auto mt-8 max-w-2xl rounded-2xl border border-white/10 bg-stone-900/70 px-4 py-3 text-xs text-stone-300 backdrop-blur-xs">
-            <span className="font-bold text-emerald-400">Verified Benchmark:</span>{" "}
+          {/* Engine-verified quick benchmark strip */}
+          <div className="mx-auto mt-8 max-w-2xl rounded-2xl border border-stone-200/90 bg-white/80 px-4 py-3 text-xs text-stone-600 shadow-xs backdrop-blur-xs">
+            <span className="font-bold text-[#2B32B2]">Verified Benchmark:</span>{" "}
             18 LPA · ₹35k Mumbai rent (HRA ₹3,30,000) · ₹1.5L 80C · ₹25k 80D -&gt;{" "}
-            <span className="text-stone-400">Old ₹1,92,660</span> vs{" "}
-            <strong className="text-emerald-400">New ₹1,50,800 (Saves ₹41,860)</strong>
+            <span>Old ₹1,92,660</span> vs{" "}
+            <strong className="text-emerald-700">New ₹1,50,800 (Saves ₹41,860)</strong>
           </div>
 
           {/* 4-Metric Sovereign Proof Strip */}
@@ -271,27 +275,28 @@ export default function Landing() {
               ["280+ Rules", "434 automated tests"],
               ["ITR-1 to ITR-7", "Form 3CD & GSTR Recon"],
             ].map(([title, sub]) => (
-              <div key={title} className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
-                <div className="text-base sm:text-xl font-black text-emerald-400">{title}</div>
-                <div className="mt-0.5 text-[11px] text-stone-400">{sub}</div>
+              <div key={title} className="rounded-2xl border border-stone-200/80 bg-white p-4 shadow-xs">
+                <div className="text-base sm:text-xl font-extrabold text-stone-900">{title}</div>
+                <div className="mt-0.5 text-[11px] font-medium text-stone-500">{sub}</div>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* 2. INTERACTIVE AI SCREENS SHOWCASE */}
-      <section id="screens" className="border-t border-white/10 bg-stone-900/30 px-4 py-16 sm:px-6 sm:py-20">
+      {/* 2. INTERACTIVE AI STUDIO SCREENS */}
+      <section id="screens" className="border-t border-stone-200/80 bg-[#F3F1EC] px-4 py-16 sm:px-6 sm:py-24">
         <div className="mx-auto max-w-6xl xl:pl-16">
           <div className="mx-auto max-w-3xl text-center mb-10">
-            <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-[11px] font-bold uppercase tracking-widest text-emerald-400">
-              Interactive AI Screens
+            <span className="rounded-full border border-[#2B32B2]/20 bg-white px-3 py-1 text-[11px] font-bold uppercase tracking-widest text-[#2B32B2]">
+              Interactive AI Studio
             </span>
-            <h2 className="mt-3 text-2xl font-extrabold text-white sm:text-4xl">
-              Four Production Surfaces. Zero Clutter.
+            <h2 className="mt-3 text-3xl font-extrabold text-stone-900 sm:text-5xl tracking-tight">
+              Four Production Surfaces.{" "}
+              <span className="font-serif italic font-normal text-[#2B32B2]">Built to Act.</span>
             </h2>
-            <p className="mt-2 text-xs sm:text-sm text-stone-400">
-              Inspect live computation, Section 143(1) matching, Form 3CD audits, and MCP API execution.
+            <p className="mt-3 text-xs sm:text-sm text-stone-600">
+              Switch between live AI screens or test preset taxpayer profiles directly inside the Copilot studio.
             </p>
           </div>
 
@@ -299,16 +304,17 @@ export default function Landing() {
         </div>
       </section>
 
-      {/* 3. INTEGRATIONS, API KEYS & CONNECTORS ECOSYSTEM */}
-      <section id="integrations" className="border-t border-white/10 px-4 py-16 sm:px-6 sm:py-20">
+      {/* 3. DARK OBSIDIAN BAND — INTEGRATIONS, API KEYS & MCP CONNECTORS */}
+      <section id="integrations" className="bg-[#111110] text-stone-100 px-4 py-16 sm:px-6 sm:py-24">
         <div className="mx-auto max-w-6xl xl:pl-16">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
             <div>
-              <span className="rounded-full border border-teal-500/30 bg-teal-500/10 px-3 py-1 text-[11px] font-bold uppercase tracking-widest text-teal-300">
+              <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-[11px] font-bold uppercase tracking-widest text-emerald-400">
                 Integratable Infrastructure
               </span>
-              <h2 className="mt-3 text-2xl font-extrabold text-white sm:text-4xl">
-                API Keys, MCP Connectors &amp; ERP Sync
+              <h2 className="mt-3 text-3xl font-extrabold text-white sm:text-5xl tracking-tight">
+                API Keys, MCP Connectors{" "}
+                <span className="font-serif italic font-normal text-emerald-400">&amp; ERP Sync</span>
               </h2>
               <p className="mt-2 max-w-2xl text-xs sm:text-sm text-stone-400">
                 Plug TaxSense AI directly into Claude, Cursor, Tally, Zoho Books, HRMS payrolls, and internal finance pipelines.
@@ -316,7 +322,7 @@ export default function Landing() {
             </div>
             <Link
               href="/developers"
-              className="self-start md:self-auto rounded-full border border-emerald-500/40 bg-emerald-500/10 px-5 py-2.5 text-xs font-bold text-emerald-300 hover:bg-emerald-500/20 transition"
+              className="self-start md:self-auto rounded-full bg-white px-5 py-2.5 text-xs font-bold text-stone-950 hover:bg-emerald-400 transition"
             >
               Open Developer &amp; MCP Console -&gt;
             </Link>
@@ -327,7 +333,7 @@ export default function Landing() {
               <Link
                 key={item.title}
                 href={item.href}
-                className="min-w-[270px] snap-center flex flex-col justify-between rounded-3xl border border-white/10 bg-stone-900/70 p-6 transition hover:border-emerald-500/50 hover:bg-stone-900"
+                className="min-w-[270px] snap-center flex flex-col justify-between rounded-3xl border border-white/10 bg-white/[0.04] p-6 transition hover:border-emerald-400/50 hover:bg-white/[0.07]"
               >
                 <div>
                   <span className="inline-block rounded-md border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 font-mono text-[10px] font-bold text-emerald-300">
@@ -343,14 +349,14 @@ export default function Landing() {
         </div>
       </section>
 
-      {/* 4. INTERACTIVE SIMULATOR (Compact Tabbed) */}
-      <section id="simulator" className="border-t border-white/10 bg-stone-900/30 px-4 py-16 sm:px-6 sm:py-20">
+      {/* 4. LIVE CALCULATION SANDBOX */}
+      <section id="simulator" className="border-t border-stone-200/80 bg-[#FAF9F6] px-4 py-16 sm:px-6 sm:py-24">
         <div className="mx-auto max-w-6xl xl:pl-16">
           <div className="mx-auto max-w-3xl text-center mb-8">
-            <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-[11px] font-bold uppercase tracking-widest text-emerald-400">
+            <span className="rounded-full border border-stone-300 bg-white px-3 py-1 text-[11px] font-bold uppercase tracking-widest text-stone-700">
               Live Calculation Sandbox
             </span>
-            <h2 className="mt-3 text-2xl font-extrabold text-white sm:text-4xl">
+            <h2 className="mt-3 text-3xl font-extrabold text-stone-900 sm:text-4xl tracking-tight">
               Test Your Exact Numbers Now
             </h2>
           </div>
@@ -359,14 +365,14 @@ export default function Landing() {
         </div>
       </section>
 
-      {/* 5. KEY FACTORS & FULL CAPABILITIES */}
-      <section id="capabilities" className="border-t border-white/10 px-4 py-16 sm:px-6 sm:py-20">
+      {/* 5. CORE ARCHITECTURE & EXPANDABLE 36+ TOOL DIRECTORY */}
+      <section id="capabilities" className="border-t border-stone-200/80 bg-[#F3F1EC] px-4 py-16 sm:px-6 sm:py-24">
         <div className="mx-auto max-w-6xl xl:pl-16">
           <div className="text-center mb-10">
-            <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-[11px] font-bold uppercase tracking-widest text-emerald-400">
+            <span className="rounded-full border border-[#2B32B2]/20 bg-white px-3 py-1 text-[11px] font-bold uppercase tracking-widest text-[#2B32B2]">
               Core Engineering Factors
             </span>
-            <h2 className="mt-3 text-2xl font-extrabold text-white sm:text-4xl">
+            <h2 className="mt-3 text-3xl font-extrabold text-stone-900 sm:text-4xl tracking-tight">
               Why TaxSense AI Outperforms Legacy Tools
             </h2>
           </div>
@@ -376,47 +382,47 @@ export default function Landing() {
               <Link
                 key={c.title}
                 href={c.href}
-                className="min-w-[270px] snap-center flex flex-col justify-between rounded-3xl border border-white/10 bg-stone-900/70 p-6 transition hover:border-emerald-500/50 hover:bg-stone-900"
+                className="min-w-[270px] snap-center flex flex-col justify-between rounded-3xl border border-stone-200 bg-white p-6 transition hover:border-[#2B32B2]/40 hover:shadow-lg"
               >
                 <div>
                   <div className="flex items-center justify-between">
-                    <span className="font-mono text-sm font-black text-emerald-400">{c.code}</span>
-                    <span className="rounded-full bg-white/5 px-2.5 py-0.5 text-[10px] font-bold text-stone-300 border border-white/10">
+                    <span className="font-mono text-sm font-black text-[#2B32B2]">{c.code}</span>
+                    <span className="rounded-full bg-stone-100 px-2.5 py-0.5 text-[10px] font-bold text-stone-600 border border-stone-200">
                       {c.tag}
                     </span>
                   </div>
-                  <h3 className="mt-4 text-base font-bold text-white">{c.title}</h3>
-                  <p className="mt-1.5 text-xs text-stone-400 leading-relaxed">{c.desc}</p>
+                  <h3 className="mt-4 text-base font-bold text-stone-900">{c.title}</h3>
+                  <p className="mt-1.5 text-xs text-stone-600 leading-relaxed">{c.desc}</p>
                 </div>
-                <span className="mt-4 text-xs font-bold text-emerald-400">Inspect module -&gt;</span>
+                <span className="mt-4 text-xs font-bold text-[#2B32B2]">Inspect module -&gt;</span>
               </Link>
             ))}
           </div>
 
           {/* Expandable Drawer for All 36+ Statutory Tools */}
-          <details className="mt-10 rounded-3xl border border-white/10 bg-stone-900/50 p-5 sm:p-6">
-            <summary className="cursor-pointer list-none flex flex-wrap items-center justify-between gap-2 text-sm font-bold text-white">
+          <details className="mt-10 rounded-3xl border border-stone-200 bg-white p-5 sm:p-6 shadow-xs">
+            <summary className="cursor-pointer list-none flex flex-wrap items-center justify-between gap-2 text-sm font-bold text-stone-900">
               <span className="flex items-center gap-2">
-                <span className="rounded-lg bg-emerald-500/15 px-2.5 py-1 text-xs font-mono text-emerald-400">36+ MODULES</span>
+                <span className="rounded-lg bg-[#2B32B2]/10 px-2.5 py-1 text-xs font-mono text-[#2B32B2]">36+ MODULES</span>
                 Expand Complete Statutory Tools Directory (ITR-1 to 7, Crypto, TDS, Audit, GST)
               </span>
-              <span className="text-xs text-emerald-400">View All</span>
+              <span className="text-xs font-bold text-[#2B32B2]">View All</span>
             </summary>
-            <div className="mt-6 space-y-8 border-t border-white/10 pt-6">
+            <div className="mt-6 space-y-8 border-t border-stone-200 pt-6">
               <div>
-                <h4 className="text-xs font-bold uppercase tracking-wider text-emerald-400">Ingestion &amp; Notice Defense</h4>
+                <h4 className="text-xs font-bold uppercase tracking-wider text-[#2B32B2]">Ingestion &amp; Notice Defense</h4>
                 <ToolCards ids={["import", "filing", "tds", "notices", "rent-receipts", "calendar"]} />
               </div>
               <div>
-                <h4 className="text-xs font-bold uppercase tracking-wider text-emerald-400">Planning, Crypto &amp; Capital Gains</h4>
+                <h4 className="text-xs font-bold uppercase tracking-wider text-[#2B32B2]">Planning, Crypto &amp; Capital Gains</h4>
                 <ToolCards ids={["take-home", "hra", "80gg", "gratuity", "advance-tax", "harvest", "property", "residency", "crypto", "slabs", "breakeven", "playbook", "ctc"]} />
               </div>
               <div>
-                <h4 className="text-xs font-bold uppercase tracking-wider text-emerald-400">CA Practice, Form 3CD &amp; Enterprise</h4>
+                <h4 className="text-xs font-bold uppercase tracking-wider text-[#2B32B2]">CA Practice, Form 3CD &amp; Enterprise</h4>
                 <ToolCards ids={["act-2025", "tax-audit-3cd", "turnover-recon", "bulk-compute", "mcp-api", "gst", "tds-rates", "audit", "interest", "corporate-tax", "enterprise-tds", "forms", "clients", "campaigns", "pdfs"]} />
               </div>
               <div>
-                <h4 className="text-xs font-bold uppercase tracking-wider text-emerald-400">Tax Law References</h4>
+                <h4 className="text-xs font-bold uppercase tracking-wider text-[#2B32B2]">Tax Law References</h4>
                 <ToolCards ids={["sections", "glossary", "quiz"]} />
               </div>
             </div>
@@ -424,22 +430,23 @@ export default function Landing() {
         </div>
       </section>
 
-      {/* 6. COMPETITOR COMPARISON MATRIX (TaxSense AI #1 at Top) */}
-      <section id="compare" className="border-t border-white/10 bg-stone-900/30 px-4 py-16 sm:px-6 sm:py-20">
+      {/* 6. DARK OBSIDIAN BAND — COMPETITOR COMPARISON MATRIX */}
+      <section id="compare" className="bg-[#111110] text-stone-100 px-4 py-16 sm:px-6 sm:py-24">
         <div className="mx-auto max-w-6xl xl:pl-16">
           <div className="text-center mb-10">
-            <span className="rounded-full border border-teal-500/30 bg-teal-500/10 px-3 py-1 text-[11px] font-bold uppercase tracking-widest text-teal-300">
+            <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-[11px] font-bold uppercase tracking-widest text-emerald-400">
               2026 Market Benchmark
             </span>
-            <h2 className="mt-3 text-2xl font-extrabold text-white sm:text-4xl">
-              Ranked #1 Against Every Market Alternative
+            <h2 className="mt-3 text-3xl font-extrabold text-white sm:text-5xl tracking-tight">
+              Ranked #1 Against{" "}
+              <span className="font-serif italic font-normal text-emerald-400">Every Alternative</span>
             </h2>
             <p className="mt-2 text-xs sm:text-sm text-stone-400">
               Head-to-head capability benchmark versus ClearTax, Quicko, CompuTax/Genius, and the Government Portal.
             </p>
           </div>
 
-          <div className="overflow-x-auto rounded-3xl border border-white/10 bg-stone-900/90 shadow-2xl">
+          <div className="overflow-x-auto rounded-3xl border border-white/10 bg-stone-950/90 shadow-2xl">
             <table className="w-full min-w-[780px] text-left text-xs">
               <thead className="border-b border-white/10 bg-black/60 text-[11px] font-bold uppercase tracking-wider text-stone-400">
                 <tr>
@@ -456,7 +463,7 @@ export default function Landing() {
               <tbody className="divide-y divide-white/5 text-stone-300">
                 {COMPARE_ROWS.map(([cap, ts, ct, qk, comp, gov]) => (
                   <tr key={cap} className="hover:bg-white/[0.02]">
-                    <td className="sticky left-0 z-10 bg-stone-900/95 p-3.5 font-semibold text-white">{cap}</td>
+                    <td className="sticky left-0 z-10 bg-stone-950 p-3.5 font-semibold text-white">{cap}</td>
                     <td className="bg-emerald-950/20 p-3.5 font-bold text-emerald-400 border-x border-emerald-500/20">{ts}</td>
                     <td className="p-3.5 text-stone-400">{ct}</td>
                     <td className={`p-3.5 ${qk === "None" ? "text-rose-400" : "text-stone-400"}`}>{qk}</td>
@@ -480,18 +487,19 @@ export default function Landing() {
       </section>
 
       {/* 7. MNB RESEARCH SOVEREIGN ARCHITECTURE SECTION */}
-      <section id="mnb" className="border-t border-white/10 bg-gradient-to-b from-emerald-950/30 to-stone-950 px-4 py-16 sm:px-6">
+      <section id="mnb" className="border-t border-stone-200/80 bg-[#FAF9F6] px-4 py-16 sm:px-6">
         <div className="mx-auto max-w-6xl xl:pl-16">
-          <div className="rounded-3xl border border-emerald-500/30 bg-stone-900/80 p-6 sm:p-10 shadow-2xl">
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <div className="relative overflow-hidden rounded-[2rem] border border-stone-200 bg-white p-6 sm:p-10 shadow-lg">
+            <div className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-[#2B32B2]/10 blur-3xl" />
+            <div className="relative flex flex-col md:flex-row md:items-center justify-between gap-6">
               <div className="max-w-2xl">
-                <span className="inline-block rounded-full bg-emerald-500/15 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-emerald-400">
+                <span className="inline-block rounded-full bg-[#2B32B2]/10 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#2B32B2]">
                   Controls-First Enterprise AI
                 </span>
-                <h2 className="mt-3 text-2xl sm:text-3xl font-extrabold text-white">
-                  Built by MNB Research x Abrobot.ai
+                <h2 className="mt-3 text-2xl sm:text-3xl font-extrabold text-stone-900">
+                  Engineered by MNB Research x Abrobot.ai
                 </h2>
-                <p className="mt-2 text-xs sm:text-sm text-stone-300 leading-relaxed">
+                <p className="mt-2 text-xs sm:text-sm text-stone-600 leading-relaxed">
                   Part of the MNB Research sovereign enterprise AI ecosystem alongside MNB Cortex, AuditFlow, NyayaAI, and MNB Omni Caller. Protected by Supabase Row-Level Security, browser sandboxing, and 434 automated tests.
                 </p>
               </div>
@@ -500,13 +508,13 @@ export default function Landing() {
                   href="https://www.mnbresearch.com"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="rounded-full bg-white px-6 py-3 text-center text-xs sm:text-sm font-bold text-stone-950 hover:bg-stone-200 transition"
+                  className="rounded-full bg-stone-900 px-6 py-3 text-center text-xs sm:text-sm font-bold text-white hover:bg-[#2B32B2] transition"
                 >
                   Visit MNB Research
                 </a>
                 <Link
                   href="/developers"
-                  className="rounded-full border border-white/20 bg-white/5 px-6 py-3 text-center text-xs sm:text-sm font-bold text-white hover:bg-white/10 transition"
+                  className="rounded-full border border-stone-300 bg-white px-6 py-3 text-center text-xs sm:text-sm font-bold text-stone-800 hover:border-stone-500 transition"
                 >
                   API &amp; MCP Docs
                 </Link>
@@ -516,17 +524,17 @@ export default function Landing() {
         </div>
       </section>
 
-      {/* 8. ENTERPRISE-GRADE PRICING & VALUE FACTORS */}
-      <section id="pricing" className="border-t border-white/10 px-4 py-16 sm:px-6 sm:py-20">
+      {/* 8. ENTERPRISE-GRADE PRICING */}
+      <section id="pricing" className="border-t border-stone-200/80 bg-[#F3F1EC] px-4 py-16 sm:px-6 sm:py-24">
         <div className="mx-auto max-w-6xl xl:pl-16">
           <div className="text-center mb-10">
-            <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-[11px] font-bold uppercase tracking-widest text-emerald-400">
+            <span className="rounded-full border border-[#2B32B2]/20 bg-white px-3 py-1 text-[11px] font-bold uppercase tracking-widest text-[#2B32B2]">
               Enterprise &amp; Practice Licensing
             </span>
-            <h2 className="mt-3 text-2xl font-extrabold text-white sm:text-4xl">
+            <h2 className="mt-3 text-3xl font-extrabold text-stone-900 sm:text-4xl tracking-tight">
               Priced for Serious Practices &amp; Finance Teams
             </h2>
-            <p className="mt-2 text-xs sm:text-sm text-stone-400">
+            <p className="mt-2 text-xs sm:text-sm text-stone-600">
               Every paid plan includes Rule 46 B2B GST tax invoices for 100% Input Tax Credit (ITC) and zero hidden per-return upsells.
             </p>
           </div>
@@ -578,13 +586,13 @@ export default function Landing() {
                 key={p.tier}
                 className={`min-w-[260px] snap-center flex flex-col justify-between rounded-3xl p-6 text-left ${
                   p.featured
-                    ? "border-2 border-emerald-500 bg-stone-900 shadow-xl shadow-emerald-500/10"
-                    : "border border-white/10 bg-stone-900/70"
+                    ? "border-2 border-[#2B32B2] bg-stone-900 text-white shadow-xl"
+                    : "border border-stone-200 bg-white text-stone-900 shadow-xs"
                 }`}
               >
                 <div>
                   <div className="flex items-center justify-between gap-2">
-                    <span className={`text-xs font-bold uppercase tracking-wider ${p.featured ? "text-emerald-400" : "text-stone-400"}`}>
+                    <span className={`text-xs font-bold uppercase tracking-wider ${p.featured ? "text-emerald-400" : "text-stone-500"}`}>
                       {p.tier}
                     </span>
                     {p.featured && (
@@ -594,14 +602,16 @@ export default function Landing() {
                     )}
                   </div>
                   <div className="mt-3 flex items-baseline gap-1">
-                    <span className="text-3xl font-black text-white">{p.price}</span>
-                    <span className="text-xs text-stone-400">{p.period}</span>
+                    <span className="text-3xl font-black">{p.price}</span>
+                    <span className={`text-xs ${p.featured ? "text-stone-400" : "text-stone-500"}`}>{p.period}</span>
                   </div>
-                  <div className="mt-1 text-[11px] font-semibold text-emerald-400">{p.factor}</div>
-                  <ul className="mt-5 space-y-2 text-xs text-stone-300 border-t border-white/10 pt-4">
+                  <div className={`mt-1 text-[11px] font-semibold ${p.featured ? "text-emerald-400" : "text-[#2B32B2]"}`}>
+                    {p.factor}
+                  </div>
+                  <ul className={`mt-5 space-y-2 text-xs border-t pt-4 ${p.featured ? "border-white/10 text-stone-300" : "border-stone-100 text-stone-600"}`}>
                     {p.items.map((item) => (
                       <li key={item} className="flex items-start gap-2">
-                        <span className="mt-1.5 h-1.5 w-1.5 rounded-full bg-emerald-400 flex-none" />
+                        <span className={`mt-1.5 h-1.5 w-1.5 rounded-full flex-none ${p.featured ? "bg-emerald-400" : "bg-[#2B32B2]"}`} />
                         <span>{item}</span>
                       </li>
                     ))}
@@ -610,7 +620,9 @@ export default function Landing() {
                 <Link
                   href={p.href}
                   className={`mt-6 block rounded-full py-2.5 text-center text-xs font-bold transition ${
-                    p.featured ? "bg-emerald-500 text-stone-950 hover:bg-emerald-400" : "bg-stone-800 text-white hover:bg-stone-700"
+                    p.featured
+                      ? "bg-emerald-500 text-stone-950 hover:bg-emerald-400"
+                      : "bg-stone-900 text-white hover:bg-[#2B32B2]"
                   }`}
                 >
                   {p.cta}
@@ -619,8 +631,8 @@ export default function Landing() {
             ))}
           </div>
 
-          <div className="mt-14 mx-auto max-w-2xl text-center">
-            <h3 className="text-xl font-bold text-white">Request Enterprise Demo or Instant Access</h3>
+          <div className="mt-14 mx-auto max-w-2xl rounded-3xl bg-stone-900 p-8 text-center text-white shadow-xl">
+            <h3 className="text-xl font-bold">Request Enterprise Demo or Instant Access</h3>
             <div className="mt-5">
               <RequestAccess />
             </div>
@@ -648,12 +660,12 @@ export default function Landing() {
       />
 
       {/* Footer */}
-      <footer className="border-t border-white/10 bg-black text-stone-400">
+      <footer className="border-t border-white/10 bg-[#111110] text-stone-400">
         <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 xl:pl-16">
           <div className="grid gap-8 sm:grid-cols-4">
             <div>
               <div className="text-base font-black text-white">
-                TaxSense <span className="text-emerald-400">AI</span>
+                TaxSense <span className="font-serif italic font-normal text-emerald-400">AI</span>
               </div>
               <p className="mt-2 text-xs text-stone-500 leading-relaxed">
                 Sovereign Indian direct tax intelligence by{" "}

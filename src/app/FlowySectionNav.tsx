@@ -4,10 +4,10 @@ import { useEffect, useState } from "react";
 
 const SECTIONS = [
   { id: "overview", num: "01", label: "Overview" },
-  { id: "screens", num: "02", label: "AI Screens" },
+  { id: "screens", num: "02", label: "AI Studio" },
   { id: "integrations", num: "03", label: "APIs & Connectors" },
   { id: "simulator", num: "04", label: "Live Sandbox" },
-  { id: "capabilities", num: "05", label: "Key Factors" },
+  { id: "capabilities", num: "05", label: "Architecture" },
   { id: "compare", num: "06", label: "Benchmark #1" },
   { id: "mnb", num: "07", label: "MNB Research" },
   { id: "pricing", num: "08", label: "Pricing" },
@@ -40,10 +40,10 @@ export default function FlowySectionNav() {
       {/* Desktop Left-Side Flowy Section Indicator (Non-interrupting, touch & click interactive) */}
       <aside
         aria-label="Section navigation"
-        className="fixed left-5 top-1/2 z-40 hidden -translate-y-1/2 xl:flex flex-col gap-2.5"
+        className="fixed left-5 top-1/2 z-40 hidden -translate-y-1/2 xl:flex flex-col"
       >
-        <div className="rounded-2xl border border-white/10 bg-stone-950/75 p-2.5 backdrop-blur-xl shadow-2xl">
-          <div className="flex flex-col gap-1">
+        <div className="rounded-2xl border border-stone-200/90 bg-white/85 p-2 backdrop-blur-xl shadow-[0_8px_30px_rgb(0,0,0,0.06)]">
+          <div className="flex flex-col gap-0.5">
             {SECTIONS.map((s) => {
               const isActive = active === s.id;
               return (
@@ -51,17 +51,17 @@ export default function FlowySectionNav() {
                   key={s.id}
                   href={`#${s.id}`}
                   onClick={() => setActive(s.id)}
-                  className={`group flex items-center gap-2.5 rounded-xl px-2.5 py-1.5 text-[11px] font-medium transition-all duration-300 ${
+                  className={`group flex items-center gap-2.5 rounded-xl px-2.5 py-1.5 text-[11px] transition-all duration-300 ${
                     isActive
-                      ? "bg-emerald-500/15 text-emerald-300 font-bold"
-                      : "text-stone-500 hover:bg-white/5 hover:text-stone-200"
+                      ? "bg-[#2B32B2]/10 text-[#2B32B2] font-bold"
+                      : "text-stone-500 font-medium hover:bg-stone-100 hover:text-stone-900"
                   }`}
                 >
                   <span
                     className={`h-1.5 rounded-full transition-all duration-300 ${
                       isActive
-                        ? "w-5 bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.8)]"
-                        : "w-1.5 bg-stone-700 group-hover:w-3 group-hover:bg-stone-400"
+                        ? "w-5 bg-[#2B32B2]"
+                        : "w-1.5 bg-stone-300 group-hover:w-3 group-hover:bg-stone-500"
                     }`}
                   />
                   <span className="font-mono text-[10px] opacity-60">{s.num}</span>
@@ -74,7 +74,7 @@ export default function FlowySectionNav() {
       </aside>
 
       {/* Mobile & Tablet Flowy Sticky Pill Bar */}
-      <div className="sticky top-[57px] z-40 border-b border-white/10 bg-stone-950/85 backdrop-blur-xl xl:hidden">
+      <div className="sticky top-[57px] z-40 border-b border-stone-200/80 bg-[#FAF9F6]/90 backdrop-blur-xl xl:hidden">
         <div className="mx-auto flex max-w-7xl items-center gap-1.5 overflow-x-auto no-scrollbar px-4 py-2 scroll-smooth">
           {SECTIONS.map((s) => {
             const isActive = active === s.id;
@@ -83,10 +83,10 @@ export default function FlowySectionNav() {
                 key={s.id}
                 href={`#${s.id}`}
                 onClick={() => setActive(s.id)}
-                className={`whitespace-nowrap rounded-full px-3 py-1 text-[11px] font-semibold transition-all duration-300 ${
+                className={`whitespace-nowrap rounded-full px-3.5 py-1 text-[11px] font-semibold transition-all duration-300 ${
                   isActive
-                    ? "bg-emerald-500 text-stone-950 shadow-md shadow-emerald-500/20"
-                    : "text-stone-400 hover:bg-white/5 hover:text-white"
+                    ? "bg-stone-900 text-white shadow-sm"
+                    : "text-stone-600 hover:bg-stone-200/60 hover:text-stone-900"
                 }`}
               >
                 {s.label}
