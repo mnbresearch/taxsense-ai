@@ -56,7 +56,7 @@ export default function RequestAccess({ compact = false }: { compact?: boolean }
           value={name}
           onChange={(e) => setName(e.target.value)}
           placeholder="Your name (optional)"
-          className="rounded-lg border border-stone-300 px-4 py-3 text-sm outline-hidden focus:border-brand-600 sm:w-44"
+          className="rounded-xl border border-stone-300 bg-white px-4 py-3 text-sm text-stone-900 placeholder:text-stone-400 outline-hidden focus:border-[#2B32B2] sm:w-44"
         />
       )}
       <input
@@ -65,14 +65,14 @@ export default function RequestAccess({ compact = false }: { compact?: boolean }
         value={email}
         onChange={(e) => setEmail(e.target.value)}
         placeholder="you@email.com"
-        className="flex-1 rounded-lg border border-stone-300 px-4 py-3 text-sm outline-hidden focus:border-brand-600"
+        className="flex-1 rounded-xl border border-stone-300 bg-white px-4 py-3 text-sm text-stone-900 placeholder:text-stone-400 outline-hidden focus:border-[#2B32B2]"
       />
       <button
         type="submit"
         disabled={state === "busy"}
-        className="rounded-lg bg-brand-600 px-6 py-3 text-sm font-semibold text-white hover:bg-brand-700 disabled:opacity-50"
+        className="min-h-[44px] rounded-xl bg-stone-900 px-6 py-3 text-sm font-semibold text-white hover:bg-[#2B32B2] disabled:opacity-50 transition"
       >
-        {state === "busy" ? "Saving…" : "Request access"}
+        {state === "busy" ? "Saving..." : "Subscribe & Request Access"}
       </button>
       </div>
       <div className="mt-2">

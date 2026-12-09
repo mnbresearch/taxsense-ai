@@ -633,9 +633,17 @@ export default function Landing() {
             ))}
           </div>
 
-          <div className="mt-14 mx-auto max-w-2xl rounded-3xl bg-stone-900 p-8 text-center text-white shadow-xl">
-            <h3 className="text-xl font-bold">Request Enterprise Demo or Instant Access</h3>
-            <div className="mt-5">
+          <div id="newsletter" className="mt-14 mx-auto max-w-2xl rounded-3xl border border-stone-200 bg-white p-6 sm:p-8 text-center text-stone-900 shadow-lg">
+            <span className="inline-block rounded-full bg-[#2B32B2]/10 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#2B32B2]">
+              Newsletter &amp; Statutory Alerts
+            </span>
+            <h3 className="mt-3 text-xl sm:text-2xl font-extrabold text-stone-900">
+              Subscribe for Weekly Tax Alerts, Act 2025 Updates &amp; Access
+            </h3>
+            <p className="mt-1.5 text-xs sm:text-sm text-stone-600">
+              Get D-7 and D-1 advance tax &amp; ITR deadline reminders, Finance Act 2026 circulars, and early workspace access.
+            </p>
+            <div className="mt-6">
               <RequestAccess />
             </div>
           </div>
