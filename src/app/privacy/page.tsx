@@ -3,6 +3,7 @@ import Link from "next/link";
 import AnalyticsToggle from "./AnalyticsToggle";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/privacy" },
   title: "Privacy Policy | TaxSense AI",
   description: "How TaxSense AI collects, uses, protects and deletes your data.",
 };

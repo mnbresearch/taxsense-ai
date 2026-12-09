@@ -25,6 +25,8 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
+  // Bing Webmaster Tools site verification (the code is per account, not secret).
+  verification: { other: { "msvalidate.01": "7EBA14D1AD3C44002B53A08BC8A77D1E" } },
   metadataBase: new URL("https://taxsense.mnbresearch.com"),
   title: "TaxSense AI — Tax, Audits & Notices Proven to the Rupee",
   description:

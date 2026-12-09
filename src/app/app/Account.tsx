@@ -499,7 +499,7 @@ export function UpsellModal({ message, onClose }: { message: string | null; onCl
           href="/pricing"
           className="mt-4 block rounded-lg bg-emerald-600 py-2.5 text-center text-sm font-semibold text-white hover:bg-emerald-700"
         >
-          See plans — Pro from ₹399/mo
+          See plans — Pro from ₹1,499/mo
         </Link>
         <button onClick={onClose} className="mt-2 w-full py-1 text-center text-xs text-stone-500 hover:text-stone-700">
           Maybe later
@@ -509,5 +509,101 @@ export function UpsellModal({ message, onClose }: { message: string | null; onCl
         </p>
       </div>
     </div>
+  );
+}
+
+const OTP_RE = /^\d{6,10}$/;
+
+/** Email + code form, shared by /signin and /admin. */
+export function SignInForm({ onSignedIn, compact = false }: { onSignedIn: () => void; compact?: boolean }) {
+  const [email, setEmail] = useState("");
+  const [msg, setMsg] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [sent, setSent] = useState(false);
+  const [code, setCode] = useState("");
+
+  async function verifyCode() {
+    if (!OTP_RE.test(code.trim()) || busy) return;
+    setBusy(true);
+    try {
+      const res = await fetch("/api/auth/verify", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ email, code: code.trim() }),
+      });
+      const d = await res.json();
+      if (res.ok) onSignedIn();
+      else setMsg(d.error ?? "code didn't match — try again");
+    } catch {
+      setMsg("verification failed — try again");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function sendLink() {
+    if (!email.trim() || busy) return;
+    setBusy(true);
+    try {
+      const res = await fetch("/api/auth/signin", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ email }),
+      });
+      const d = await res.json();
+      setMsg(res.ok ? d.message : d.error ?? "failed — try again");
+      if (res.ok) setSent(true);
+    } catch {
+      setMsg("failed — try again");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const txt = compact ? "text-xs" : "text-sm";
+  return (
+    <span className="block">
+      <input
+        value={email}
+        onChange={(e) => setEmail(e.target.value)}
+        onKeyDown={(e) => e.key === "Enter" && sendLink()}
+        placeholder="you@example.com"
+        type="email"
+        autoComplete="email"
+        className={`mt-2 w-full rounded-md border border-stone-300 px-2.5 py-2 ${txt} outline-hidden focus:border-brand-600`}
+      />
+      <button
+        onClick={sendLink}
+        disabled={busy}
+        className={`mt-2 w-full rounded-md bg-brand-600 py-2 ${txt} font-semibold text-white hover:bg-brand-700 disabled:opacity-50`}
+      >
+        {busy && !sent ? "Sending..." : sent ? "Send a new code" : "Email me a sign-in code"}
+      </button>
+      {msg && <span className="mt-1.5 block text-[11px] text-stone-500">{msg}</span>}
+      {sent && (
+        <span className="mt-2 block border-t border-stone-100 pt-2">
+          <span className="block text-[11px] font-semibold text-stone-600">Type the code from the email</span>
+          <span className="mt-1 flex gap-1.5">
+            <input
+              value={code}
+              onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 10))}
+              onKeyDown={(e) => e.key === "Enter" && verifyCode()}
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              placeholder="12345678"
+              className="w-32 rounded-md border border-stone-300 px-2 py-1.5 text-center text-sm tracking-widest outline-hidden focus:border-brand-600"
+            />
+            <button
+              onClick={verifyCode}
+              disabled={busy || !OTP_RE.test(code)}
+              className="flex-1 rounded-md bg-brand-600 py-1.5 text-xs font-semibold text-white hover:bg-brand-700 disabled:opacity-50"
+            >
+              Verify
+            </button>
+          </span>
+          <span className="mt-1 block text-[10px] text-stone-400">Works on any device — no need to open the link here.</span>
+        </span>
+      )}
+    </span>
   );
 }

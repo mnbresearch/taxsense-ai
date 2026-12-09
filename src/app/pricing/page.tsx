@@ -3,6 +3,7 @@ import Link from "next/link";
 import PlanRequest from "./PlanRequest";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/pricing" },
   title: "Pricing — TaxSense AI | Free tax copilot, Pro plans & expert filing",
   description:
     "Start free with India's conversational income-tax copilot. Upgrade to Pro for unlimited PDFs and the CTC Designer, Business for 44AD/44ADA tools, or let our experts file for you.",

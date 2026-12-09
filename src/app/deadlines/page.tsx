@@ -4,6 +4,7 @@ import { DEADLINES } from "@/lib/deadlines";
 import RemindMe from "./RemindMe";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/deadlines" },
   title: "Income-Tax Deadlines FY 2025-26 / AY 2026-27 — Advance Tax & ITR Dates | TaxSense AI",
   description:
     "Every income-tax due date for FY 2025-26: all four advance-tax installments, the 31 July ITR deadline, audit and belated-return dates — with free email reminders 7 days and 1 day before each.",

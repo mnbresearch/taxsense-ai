@@ -5,6 +5,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return [
     { url: base, changeFrequency: "weekly", priority: 1 },
     { url: `${base}/about`, changeFrequency: "monthly", priority: 0.7 },
+    { url: `${base}/platform`, changeFrequency: "monthly", priority: 0.8 },
+    { url: `${base}/connectors`, changeFrequency: "monthly", priority: 0.8 },
     { url: `${base}/app`, changeFrequency: "weekly", priority: 0.9 },
     { url: `${base}/tools/tax-audit-3cd`, changeFrequency: "weekly", priority: 0.9 },
     { url: `${base}/tools/turnover-reconciliation`, changeFrequency: "weekly", priority: 0.9 },

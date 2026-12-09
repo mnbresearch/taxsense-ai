@@ -29,5 +29,7 @@ TaxSense AI (`https://taxsense.mnbresearch.com`) is built by MNB Research (`http
 - Act 1961 to 2025 Crosswalk: https://taxsense.mnbresearch.com/tools/act-2025
 - Notice Defense Studio: https://taxsense.mnbresearch.com/tools/notices
 - Developer & MCP Console: https://taxsense.mnbresearch.com/developers
+- Connectors & Integrations: https://taxsense.mnbresearch.com/connectors
+- Platform Architecture: https://taxsense.mnbresearch.com/platform
 - Pricing: https://taxsense.mnbresearch.com/pricing
 - About MNB Research & TaxSense AI: https://taxsense.mnbresearch.com/about
