@@ -128,10 +128,10 @@ const KEY_FACTORS = [
   },
   {
     code: "05",
-    tag: "Deterministic",
-    title: "280+ Verified Statutory Rules",
-    desc: "AI parses natural language; deterministic TypeScript engines calculate every rupee across 434 automated tests.",
-    href: "/app",
+    tag: "Veritas Proof",
+    title: "Cryptographic Statutory Trail",
+    desc: "Every API and MCP computation emits a SHA-256 deterministic digest and exact section citations across 467 automated tests.",
+    href: "/developers",
   },
   {
     code: "06",
@@ -258,6 +258,23 @@ export default function Landing() {
               className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center rounded-full border border-stone-300 bg-white px-7 py-3.5 text-sm sm:text-base font-semibold text-stone-800 hover:border-stone-500 transition"
             >
               Explore APIs &amp; MCP
+            </Link>
+          </div>
+
+          {/* 1-Click Express Onboarding Strip */}
+          <div className="mt-5 flex flex-wrap items-center justify-center gap-2 text-xs text-stone-500">
+            <span className="font-semibold text-stone-700">Quick start by role:</span>
+            <Link href="/onboarding" className="rounded-full border border-stone-200 bg-white px-3 py-1 font-medium text-stone-700 hover:border-[#2B32B2] hover:text-[#2B32B2] transition">
+              1-Click Role Setup
+            </Link>
+            <Link href="/professional" className="rounded-full border border-stone-200 bg-white px-3 py-1 font-medium text-stone-700 hover:border-[#2B32B2] hover:text-[#2B32B2] transition">
+              CA Practice Suite
+            </Link>
+            <Link href="/tools/tax-audit-3cd" className="rounded-full border border-stone-200 bg-white px-3 py-1 font-medium text-stone-700 hover:border-[#2B32B2] hover:text-[#2B32B2] transition">
+              Form 3CD Audit
+            </Link>
+            <Link href="/developers" className="rounded-full border border-stone-200 bg-white px-3 py-1 font-medium text-stone-700 hover:border-[#2B32B2] hover:text-[#2B32B2] transition">
+              MCP &amp; API Keys
             </Link>
           </div>
 

@@ -116,6 +116,34 @@ export default function OnboardingWizard() {
     router.push("/app");
   }
 
+  // 1-Click Express Onboarding
+  function handleExpressLaunch(p: UserPersona) {
+    const meta = PERSONA_PROFILES[p];
+    const cats: ModuleCategory[] =
+      p === "ca_practitioner"
+        ? ["practice_compliance", "core_engine", "ai_notice_defense", "corporate_mat"]
+        : p === "corporate_cfo"
+        ? ["corporate_mat", "practice_compliance", "core_engine", "ai_notice_defense"]
+        : p === "trader_investor"
+        ? ["core_engine", "investments_capital_gains", "practice_compliance"]
+        : ["core_engine", "salary_deductions", "ai_notice_defense"];
+    const prio: Record<string, FeaturePriority> = {};
+    meta.recommendedModules.forEach((fId) => {
+      prio[fId] = "essential";
+    });
+    const currentPrefs = getLocalPreferences();
+    completeOnboarding(currentPrefs, {
+      persona: p,
+      primaryResponsibilities: [meta.tagline],
+      primaryObjectives: meta.defaultObjectives,
+      selectedCategories: cats,
+      selectedFeatures: meta.recommendedModules,
+      featurePriorities: prio,
+      completedAt: new Date().toISOString(),
+    });
+    router.push("/app");
+  }
+
   return (
     <div className="min-h-screen bg-stone-950 text-stone-100 flex flex-col justify-between py-8 px-4 sm:px-6 lg:px-8 selection:bg-emerald-500 selection:text-stone-950">
       <div className="max-w-4xl mx-auto w-full">
@@ -157,6 +185,32 @@ export default function OnboardingWizard() {
         {/* ================= STEP 1: Persona Selection ================= */}
         {step === 1 && (
           <div className="mt-8 animate-in fade-in duration-200">
+            {/* 1-Click Express Launch */}
+            <div className="mb-8 rounded-2xl border border-emerald-500/30 bg-emerald-950/20 p-5">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-400">
+                    Instant Setup · 1 Click
+                  </span>
+                  <h2 className="text-base font-bold text-white">
+                    Jump straight into a pre-configured workspace for your role:
+                  </h2>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {(["salaried", "ca_practitioner", "freelancer_consultant", "corporate_cfo", "trader_investor"] as UserPersona[]).map((k) => (
+                    <button
+                      key={k}
+                      type="button"
+                      onClick={() => handleExpressLaunch(k)}
+                      className="rounded-full bg-emerald-500 px-3.5 py-1.5 text-xs font-bold text-stone-950 hover:bg-emerald-400 transition"
+                    >
+                      {PERSONA_PROFILES[k].title.split(" ")[0]} -&gt;
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+
             <div className="text-center max-w-xl mx-auto">
               <span className="text-xs font-bold text-emerald-400 uppercase tracking-wider">
                 Step 1 of 4
