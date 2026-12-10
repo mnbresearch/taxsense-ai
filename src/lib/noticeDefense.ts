@@ -52,7 +52,7 @@ export function analyzeAndDraftNoticeDefense(input: NoticeDefenseInput): NoticeD
   const name = input.assesseeName.trim() || "Taxpayer";
   const ay = input.assessmentYear || "AY 2026-27";
   const din = input.din?.trim() || "DIN-PENDING-VERIFICATION";
-  const noticeDate = input.noticeDate || new Date().toISOString().slice(0, 10);
+  const noticeDate = input.noticeDate || "2026-12-01";
   const demand = input.demandAmount || 0;
 
   // CBDT Circular 19/2019: Any notice without a system-generated DIN is invalid ab initio
@@ -192,7 +192,7 @@ Enclosures:
 3. Computation of Total Income
 
 Filed electronically under e-Proceedings on the Income Tax Portal.
-Date: ${new Date().toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" })}
+Date: ${noticeDate}
 ${name} [Assessee]`;
 
   const portalSubmissionSteps = [

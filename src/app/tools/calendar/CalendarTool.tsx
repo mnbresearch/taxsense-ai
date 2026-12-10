@@ -6,7 +6,7 @@
  * compliance calendar, RFC-5545 .ics generator, 1-click Google Calendar web intents,
  * and automated WhatsApp/Email compliance dispatchers for CAs and tax consultants.
  */
-import { useState, useMemo } from "react";
+import { useEffect, useState, useMemo } from "react";
 import Link from "next/link";
 import { DEADLINES, nextDeadline, type TaxDeadline } from "@/lib/deadlines";
 
@@ -53,8 +53,13 @@ export default function CalendarTool() {
   const [clientName, setClientName] = useState("Rajiv Mehta");
   const [estimatedTaxDue, setEstimatedTaxDue] = useState("45,000");
   const [copiedNudge, setCopiedNudge] = useState<"whatsapp" | "email" | null>(null);
+  const [todayIso, setTodayIso] = useState<string | null>(null);
 
-  const next = useMemo(() => nextDeadline(new Date()), []);
+  useEffect(() => {
+    Promise.resolve().then(() => setTodayIso(new Date().toISOString().slice(0, 10)));
+  }, []);
+
+  const next = useMemo(() => (todayIso ? nextDeadline(new Date(todayIso + "T12:00:00+05:30")) : null), [todayIso]);
 
   const filteredDeadlines = useMemo(() => {
     return DEADLINES.filter((d) => {
@@ -216,7 +221,7 @@ export default function CalendarTool() {
           <tbody className="divide-y divide-stone-100">
             {filteredDeadlines.map((d) => {
               const dt = new Date(d.date + "T00:00:00");
-              const isPast = d.date < new Date().toISOString().slice(0, 10);
+              const isPast = todayIso ? d.date < todayIso : false;
               return (
                 <tr key={d.date + d.label} className={isPast ? "bg-stone-50/50 opacity-70" : "hover:bg-stone-50"}>
                   <td className="whitespace-nowrap px-5 py-3.5 font-mono">
