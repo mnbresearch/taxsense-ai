@@ -1,6 +1,7 @@
 import Link from "next/link";
 import RequestAccess from "./RequestAccess";
 import InstallApp from "./InstallApp";
+import { ProductFilm } from "./ProductFilm";
 import AiScreensShowcase from "./AiScreensShowcase";
 import InteractiveSimulatorTabs from "./InteractiveSimulatorTabs";
 import FlowySectionNav from "./FlowySectionNav";
@@ -304,6 +305,8 @@ export default function Landing() {
       </section>
 
       {/* 2. INTERACTIVE AI STUDIO SCREENS */}
+      <ProductFilm />
+
       <section id="screens" className="border-t border-stone-200/80 bg-[#F3F1EC] px-4 py-16 sm:px-6 sm:py-24">
         <div className="mx-auto max-w-6xl xl:pl-16">
           <div className="mx-auto max-w-3xl text-center mb-10">
