@@ -735,7 +735,7 @@ export default function Landing() {
             </div>
             <FooterCol title="Platform" links={[["/app", "Open Workspace"], ["/platform", "Platform"], ["/connectors", "Connectors"], ["/tools", "All Tools"], ["/tools/tax-audit-3cd", "Form 3CD Suite"], ["/tools/turnover-reconciliation", "Turnover Recon"], ["/professional", "CA Suite"]]} />
             <FooterCol title="Integrations & Docs" links={[["/developers", "MCP Server & APIs"], ["/compare", "2026 Comparison"], ["/tools/act-2025", "Act 2025 Crosswalk"], ["/guide", "60-sec Tax Guide"], ["/pricing", "Pricing"]]} />
-            <FooterCol title="MNB Research" links={[["/about", "About MNB & TaxSense"], ["https://www.mnbresearch.com?utm_source=taxsense&utm_medium=referral&utm_campaign=mnb_endorsement", "MNB Research Home"], ["/account", "Your Data"], ["/privacy", "Privacy Policy"], ["/terms", "Terms of Service"], ["/refund", "Refund Policy"]]} />
+            <FooterCol title="MNB Research" links={[["/about", "About MNB & TaxSense"], ["https://www.mnbresearch.com?utm_source=taxsense&utm_medium=referral&utm_campaign=mnb_endorsement", "MNB Research Home"], ["https://cortex.mnbresearch.com/partners", "Partner programme: earn up to 10% recurring"], ["/account", "Your Data"], ["/privacy", "Privacy Policy"], ["/terms", "Terms of Service"], ["/refund", "Refund Policy"]]} />
           </div>
           <div className="mt-10 border-t border-white/10 pt-6 text-center text-[11px] text-stone-600">
             © 2026 ABROBOT TECHNOLOGIES PRIVATE LIMITED · MNB Research · Income-tax Act, 1961 &amp; 2025 + Finance Act 2026 compliant.

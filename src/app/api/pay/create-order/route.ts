@@ -4,6 +4,7 @@ import { randomUUID } from "crypto";
 import { cashfreeConfigured, cashfreeMode, createCashfreeOrder, createPaymentLink, PAY_CATALOG } from "@/lib/cashfree";
 import { supabaseAdmin } from "@/lib/supabase/server";
 import { clientKey, rateLimitShared } from "@/lib/rateLimit";
+import { affiliateLead } from "@/lib/affiliate-client";
 
 export const runtime = "nodejs";
 
@@ -35,6 +36,10 @@ export async function POST(req: NextRequest) {
   const origin = req.nextUrl.origin;
   const wantLink = !!body.link; // SDK blocked client-side → hosted Payment Link
   const orderId = (wantLink ? "tsl" : "ts_") + randomUUID().replace(/-/g, "").slice(0, 24);
+
+  // Partner programme: a buyer who arrived on a partner link (mnb_aff cookie)
+  // is attributed now, keyed by their email as everything here is. Never fatal.
+  await affiliateLead({ product: "taxsense", customerKey: email, code: req.cookies.get("mnb_aff")?.value, label: email });
 
   // Ledger row FIRST: fulfilment trusts only orders we recorded, at catalog price.
   const admin = supabaseAdmin();

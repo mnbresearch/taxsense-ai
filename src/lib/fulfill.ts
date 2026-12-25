@@ -17,6 +17,7 @@ import { track } from "@/lib/analytics";
 import { getApiStore } from "@/lib/api/store";
 import { emitWebhook } from "@/lib/api/webhooks";
 import { later } from "@/lib/api/later";
+import { affiliatePayment } from "@/lib/affiliate-client";
 
 const DAY = 86_400_000;
 /** Validity granted by each catalog key. */
@@ -67,6 +68,11 @@ export async function fulfillPaidOrder(opts: {
     if (claimErr) return { ok: false, error: "ledger update failed" };
     if (!claimed || claimed.length === 0) return { ok: true, duplicate: true };
   }
+
+  // Partner programme: report the payment once this call has claimed it. The
+  // partner service decides whether this buyer came from a partner (keyed by
+  // email, as at checkout). Never throws; gives up after a few seconds.
+  await affiliatePayment({ product: "taxsense", customerKey: email, paymentId: opts.orderId, amount: opts.amount ?? cat.amount, label: email });
 
   // 3. Activate with an expiry; renewals extend from the later of now / current expiry.
   const { data: current } = await admin.from("access_requests").select("paid_until").eq("email", email).maybeSingle();
