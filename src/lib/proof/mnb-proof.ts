@@ -130,7 +130,7 @@ export function signatureValid(p: MnbProof, publicKeyHex: string): boolean {
 }
 
 export type ProofVerdict =
-  | { ok: true; proof: MnbProof; expired: boolean }
+  | { ok: true; proof: MnbProof; expired: boolean; withdrawn: boolean }
   | { ok: false; reason: "unreadable" | "unknown_issuer" | "no_key" | "bad_signature"; proof?: MnbProof };
 
 const isStr = (v: unknown): v is string => typeof v === "string";
@@ -150,15 +150,27 @@ export function parseProof(raw: unknown): MnbProof | null {
   return p as unknown as MnbProof;
 }
 
-/** keysFor is given only an allowlisted issuer, never a URL from the proof. */
-export async function verifyProof(raw: unknown, keysFor: (issuer: ProofIssuer) => Promise<PublicKeyEntry[]>, now = new Date()): Promise<ProofVerdict> {
+/**
+ * keysFor is given only an allowlisted issuer, never a URL from the proof.
+ * withdrawnFor returns the ids an issuer has taken back since it signed them.
+ */
+export async function verifyProof(
+  raw: unknown,
+  keysFor: (issuer: ProofIssuer) => Promise<PublicKeyEntry[]>,
+  now = new Date(),
+  withdrawnFor: (issuer: ProofIssuer) => Promise<string[]> = async () => [],
+): Promise<ProofVerdict> {
   const proof = parseProof(raw);
   if (!proof) return { ok: false, reason: "unreadable" };
   if (!Object.prototype.hasOwnProperty.call(PROOF_ISSUERS, proof.issuer)) return { ok: false, reason: "unknown_issuer", proof };
   const key = (await keysFor(proof.issuer)).find((k) => k.keyId === proof.key_id);
   if (!key) return { ok: false, reason: "no_key", proof };
   if (!signatureValid(proof, key.publicKeyHex)) return { ok: false, reason: "bad_signature", proof };
-  return { ok: true, proof, expired: !!proof.expires_at && Date.parse(proof.expires_at) < now.getTime() };
+  return {
+    ok: true, proof,
+    expired: !!proof.expires_at && Date.parse(proof.expires_at) < now.getTime(),
+    withdrawn: (await withdrawnFor(proof.issuer)).includes(proof.id),
+  };
 }
 
 // ── The link ────────────────────────────────────────────────────────────────
@@ -184,24 +196,29 @@ export function unpackProof(input: unknown): unknown {
 
 export const verifyUrl = (issuer: ProofIssuer, p: MnbProof) => `${PROOF_ISSUERS[issuer].origin}/verify#p=${packProof(p)}`;
 
-// ── Other issuers' keys ─────────────────────────────────────────────────────
+// ── Other issuers' keys, and the ids they have withdrawn ─────────────────────
 
-const cache = new Map<ProofIssuer, { at: number; keys: PublicKeyEntry[] }>();
-export async function fetchIssuerKeys(issuer: ProofIssuer, f: typeof fetch = fetch): Promise<PublicKeyEntry[]> {
+type Published = { at: number; keys: PublicKeyEntry[]; withdrawn: string[] };
+const cache = new Map<ProofIssuer, Published>();
+async function published(issuer: ProofIssuer, f: typeof fetch): Promise<Published> {
   const hit = cache.get(issuer);
-  if (hit && Date.now() - hit.at < 600_000) return hit.keys;
+  const none: Published = hit ?? { at: 0, keys: [], withdrawn: [] };
+  if (hit && Date.now() - hit.at < 600_000) return hit;
   try {
     const r = await f(`${PROOF_ISSUERS[issuer].origin}/api/proof/keys`, { signal: AbortSignal.timeout(6000), redirect: "error", headers: { accept: "application/json" } });
-    if (!r.ok) return hit?.keys ?? [];
-    const j = (await r.json()) as { keys?: unknown };
+    if (!r.ok) return none;
+    const j = (await r.json()) as { keys?: unknown; withdrawn?: unknown };
     const keys = (Array.isArray(j.keys) ? j.keys : []).filter((k): k is PublicKeyEntry =>
       !!k && typeof k === "object" && isStr((k as PublicKeyEntry).publicKeyHex) && /^[0-9a-f]{64}$/.test((k as PublicKeyEntry).publicKeyHex) && keyIdFor((k as PublicKeyEntry).publicKeyHex) === (k as PublicKeyEntry).keyId);
-    if (keys.length) cache.set(issuer, { at: Date.now(), keys });
-    return keys;
+    const fresh = { at: Date.now(), keys, withdrawn: (Array.isArray(j.withdrawn) ? j.withdrawn : []).filter(isStr) };
+    if (keys.length) cache.set(issuer, fresh);
+    return fresh;
   } catch {
-    return hit?.keys ?? [];
+    return none;
   }
 }
+export const fetchIssuerKeys = async (issuer: ProofIssuer, f: typeof fetch = fetch): Promise<PublicKeyEntry[]> => (await published(issuer, f)).keys;
+export const fetchIssuerWithdrawn = async (issuer: ProofIssuer, f: typeof fetch = fetch): Promise<string[]> => (await published(issuer, f)).withdrawn;
 
 /** Current key first, then any retired ones, so rotating a key does not void old proofs. */
 export function publicKeys(current: ProofKeyPair | null, retiredCsv: string | undefined): PublicKeyEntry[] {
