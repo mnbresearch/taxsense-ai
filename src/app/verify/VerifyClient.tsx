@@ -56,6 +56,8 @@ export default function VerifyClient() {
   }
 
   const p = a?.verdict.proof;
+  // A genuine record can still report failures. Green is kept for one with none.
+  const open = p?.lines.filter((l) => l.status === "not_confirmed").length ?? 0;
   return (
     <div className="mt-6">
       <label className="block text-sm font-semibold text-stone-800" htmlFor="proof">Proof link or record</label>
@@ -73,9 +75,9 @@ export default function VerifyClient() {
         )}
         {a?.verdict.ok && p && (
           <article className="mt-6 overflow-hidden rounded-2xl border border-stone-200 bg-white">
-            <header className={`p-5 ${a.verdict.expired ? "bg-amber-50" : "bg-emerald-50"}`}>
-              <p className={`text-sm font-bold ${a.verdict.expired ? "text-amber-900" : "text-emerald-900"}`}>
-                {a.verdict.expired ? "Genuine, but past its validity date" : "Genuine and unchanged"}
+            <header className={`p-5 ${a.verdict.expired || open > 0 ? "bg-amber-50" : "bg-emerald-50"}`}>
+              <p className={`text-sm font-bold ${a.verdict.expired || open > 0 ? "text-amber-900" : "text-emerald-900"}`}>
+                {a.verdict.expired ? "Genuine, but past its validity date" : open > 0 ? `Genuine record. It reports ${open} ${open === 1 ? "point" : "points"} not confirmed` : "Genuine and unchanged"}
               </p>
               <h2 className="mt-1 text-xl font-bold text-stone-900">{p.title}</h2>
               <p className="mt-1 text-sm text-stone-700">{p.subject}</p>
