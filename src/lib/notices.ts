@@ -112,7 +112,7 @@ To the National Faceless Assessment Centre
     fear: 3,
     meaning:
       "The AO believes income escaped assessment and must give you this show-cause BEFORE reopening u/s 148. Your reply here can kill the reassessment before it starts. Limitation: 3 years from the AY's end (5 years where escaped income ≥ ₹50L, post-2024).",
-    deadline: "Not less than 7 days to reply (the notice states it; extensions are routinely sought).",
+    deadline: "Whatever period the notice states. Since 1 September 2024 the section fixes no minimum, so ask for more time in writing, before the date, if you need it.",
     checklist: [
       "Check limitation FIRST — count the years; a time-barred 148A(b) is fatal to the whole proceeding",
       "Demand the underlying information/material if the notice doesn't annex it — you're entitled to it",

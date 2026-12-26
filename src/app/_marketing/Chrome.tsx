@@ -10,6 +10,7 @@ const NAV: [string, string][] = [
   ["/platform", "Platform"],
   ["/connectors", "Connectors"],
   ["/tools", "Tools"],
+  ["/tools/notice-room", "Notice Room"],
   ["/professional", "For professionals"],
   ["/pricing", "Pricing"],
 ];
@@ -60,7 +61,7 @@ export function SiteFooter() {
             <p className="mt-2 text-xs text-stone-500">Indian income tax, worked out in one conversation. An MNB Research product.</p>
             <p className="mt-2 text-xs font-semibold text-stone-600">Operated by ABROBOT TECHNOLOGIES PRIVATE LIMITED</p>
           </div>
-          <Col title="Product" links={[["/platform", "Platform"], ["/connectors", "Connectors"], ["/app", "Open the app"], ["/pricing", "Pricing"], ["/tools", "All tools"]]} />
+          <Col title="Product" links={[["/platform", "Platform"], ["/connectors", "Connectors"], ["/app", "Open the app"], ["/pricing", "Pricing"], ["/tools", "All tools"], ["/verify", "Check a proof"]]} />
           <Col title="Free help" links={[["/guide", "60-second Tax Guide"], ["/playbook", "Tax-Saving Playbook"], ["/deadlines", "Deadlines + reminders"], ["/learn", "Tax glossary"]]} />
           <Col title="Company" links={[["https://www.mnbresearch.com", "MNB Research"], ["/developers", "Developers & API"], ["/account", "Your data"], ["/privacy", "Privacy"], ["/terms", "Terms"]]} />
         </div>

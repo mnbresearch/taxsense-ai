@@ -55,9 +55,9 @@ export const ACT_CROSSWALK: ActCrosswalkEntry[] = [
     topic: "House Rent Allowance (HRA) Exemption",
     category: "deductions_exemptions",
     section1961: "Section 10(13A) & Rule 2A",
-    section2025: "Schedule II",
+    section2025: "Schedule III (Table Sl. 11)",
     plainSummary:
-      "Most Section 10 exemptions have been consolidated cleanly into Schedule II of the Income-tax Act, 2025 (applicable under Old Regime).",
+      "House rent allowance moved out of the long Section 10 list and into Schedule III of the Income-tax Act, 2025 (applicable under Old Regime).",
     caPracticeNote:
       "Least-of-three computation formula remains unchanged. Ensure landlord PAN reporting where annual rent exceeds ₹1,00,000.",
     unchangedRateOrRule: true,
@@ -79,7 +79,7 @@ export const ACT_CROSSWALK: ActCrosswalkEntry[] = [
     topic: "Medical Insurance & Preventive Health Check-up",
     category: "deductions_exemptions",
     section1961: "Section 80D",
-    section2025: "Section 124",
+    section2025: "Section 126",
     plainSummary:
       "₹25,000 for self/family (+₹25,000 parents; ₹50,000 per senior citizen) under Old Regime.",
     caPracticeNote:
@@ -187,7 +187,7 @@ export const ACT_CROSSWALK: ActCrosswalkEntry[] = [
     topic: "Reassessment Notice & Show-Cause Inquiry",
     category: "notices_assessment",
     section1961: "Section 148 & 148A",
-    section2025: "Section 280 & 281 (Assessment u/s 230)",
+    section2025: "Section 280 & 281 (reassessment itself: s.279)",
     plainSummary:
       "Reopening of income escaping assessment (Sec. 280) following mandatory show-cause opportunity (Sec. 281).",
     caPracticeNote:
@@ -204,6 +204,258 @@ export const ACT_CROSSWALK: ActCrosswalkEntry[] = [
       "1%/month simple interest for <90% advance tax (Sec. 424) and 1%/month quarterly deferment vs 15/45/75/100% schedule (Sec. 425).",
     caPracticeNote:
       "Rule 119A rounding down to ₹100 and 12%/36% Q1/Q2 safe harbour remain core computation defenses.",
+    unchangedRateOrRule: true,
+  },
+  {
+    id: "std_deduction",
+    topic: "Standard Deduction from Salary",
+    category: "deductions_exemptions",
+    section1961: "Section 16(ia)",
+    section2025: "Section 19",
+    plainSummary:
+      "₹75,000 under the new regime and ₹50,000 under the old, against salary or pension.",
+    caPracticeNote:
+      "Use the 1961 number for AY 2026-27 and earlier, the 2025 number from Tax Year 2026-27. Check the enacted text before filing.",
+    unchangedRateOrRule: true,
+  },
+  {
+    id: "home_loan_interest",
+    topic: "Home-Loan Interest",
+    category: "deductions_exemptions",
+    section1961: "Section 24(b)",
+    section2025: "Section 22",
+    plainSummary:
+      "Interest on a housing loan against income from house property; ₹2,00,000 cap for a self-occupied house under the old regime.",
+    caPracticeNote:
+      "Use the 1961 number for AY 2026-27 and earlier, the 2025 number from Tax Year 2026-27. Check the enacted text before filing.",
+    unchangedRateOrRule: true,
+  },
+  {
+    id: "nps_80ccd",
+    topic: "NPS Contributions",
+    category: "deductions_exemptions",
+    section1961: "Section 80CCD",
+    section2025: "Section 124",
+    plainSummary:
+      "Own, additional ₹50,000 and employer contributions to NPS now sit together in one section.",
+    caPracticeNote:
+      "Use the 1961 number for AY 2026-27 and earlier, the 2025 number from Tax Year 2026-27. Check the enacted text before filing.",
+    unchangedRateOrRule: true,
+  },
+  {
+    id: "donations_80g",
+    topic: "Donations",
+    category: "deductions_exemptions",
+    section1961: "Section 80G",
+    section2025: "Section 133",
+    plainSummary:
+      "Deduction for donations to approved funds and institutions, old regime.",
+    caPracticeNote:
+      "Use the 1961 number for AY 2026-27 and earlier, the 2025 number from Tax Year 2026-27. Check the enacted text before filing.",
+    unchangedRateOrRule: true,
+  },
+  {
+    id: "rent_80gg",
+    topic: "Rent Paid Without HRA",
+    category: "deductions_exemptions",
+    section1961: "Section 80GG",
+    section2025: "Section 134",
+    plainSummary:
+      "Rent deduction for people who receive no HRA, old regime.",
+    caPracticeNote:
+      "Use the 1961 number for AY 2026-27 and earlier, the 2025 number from Tax Year 2026-27. Check the enacted text before filing.",
+    unchangedRateOrRule: true,
+  },
+  {
+    id: "savings_interest",
+    topic: "Savings & Senior-Citizen Deposit Interest",
+    category: "deductions_exemptions",
+    section1961: "Section 80TTA & 80TTB",
+    section2025: "Section 153",
+    plainSummary:
+      "₹10,000 for savings interest, ₹50,000 for senior citizens' deposit interest — merged into one section.",
+    caPracticeNote:
+      "Use the 1961 number for AY 2026-27 and earlier, the 2025 number from Tax Year 2026-27. Check the enacted text before filing.",
+    unchangedRateOrRule: true,
+  },
+  {
+    id: "stcg_111a",
+    topic: "Short-Term Gains on Listed Equity",
+    category: "capital_gains_vda",
+    section1961: "Section 111A",
+    section2025: "Section 196",
+    plainSummary:
+      "20% on listed, STT-paid equity held for up to 12 months.",
+    caPracticeNote:
+      "Use the 1961 number for AY 2026-27 and earlier, the 2025 number from Tax Year 2026-27. Check the enacted text before filing.",
+    unchangedRateOrRule: true,
+  },
+  {
+    id: "ltcg_112",
+    topic: "Other Long-Term Capital Gains",
+    category: "capital_gains_vda",
+    section1961: "Section 112",
+    section2025: "Section 197",
+    plainSummary:
+      "12.5% on other long-term gains.",
+    caPracticeNote:
+      "Use the 1961 number for AY 2026-27 and earlier, the 2025 number from Tax Year 2026-27. Check the enacted text before filing.",
+    unchangedRateOrRule: true,
+  },
+  {
+    id: "reinvest_54f_54ec",
+    topic: "Reinvestment: 54F and 54EC",
+    category: "capital_gains_vda",
+    section1961: "Section 54F & 54EC",
+    section2025: "Section 86 & 85",
+    plainSummary:
+      "House purchase out of other long-term gains (86) and specified bonds (85).",
+    caPracticeNote:
+      "Use the 1961 number for AY 2026-27 and earlier, the 2025 number from Tax Year 2026-27. Check the enacted text before filing.",
+    unchangedRateOrRule: true,
+  },
+  {
+    id: "tax_audit",
+    topic: "Tax Audit",
+    category: "business_presumptive",
+    section1961: "Section 44AB",
+    section2025: "Section 63",
+    plainSummary:
+      "Turnover and receipts limits for a compulsory audit of accounts.",
+    caPracticeNote:
+      "Use the 1961 number for AY 2026-27 and earlier, the 2025 number from Tax Year 2026-27. Check the enacted text before filing.",
+    unchangedRateOrRule: true,
+  },
+  {
+    id: "return_139",
+    topic: "The Return: Original, Belated, Revised, Updated, Defective",
+    category: "notices_assessment",
+    section1961: "Section 139",
+    section2025: "Section 263",
+    plainSummary:
+      "All five kinds of return, and the defective-return notice, are in one section.",
+    caPracticeNote:
+      "Use the 1961 number for AY 2026-27 and earlier, the 2025 number from Tax Year 2026-27. Check the enacted text before filing.",
+    unchangedRateOrRule: true,
+  },
+  {
+    id: "inquiry_142",
+    topic: "Inquiry Before Assessment",
+    category: "notices_assessment",
+    section1961: "Section 142(1)",
+    section2025: "Section 268",
+    plainSummary:
+      "Call for a return, accounts or information before assessment.",
+    caPracticeNote:
+      "Use the 1961 number for AY 2026-27 and earlier, the 2025 number from Tax Year 2026-27. Check the enacted text before filing.",
+    unchangedRateOrRule: true,
+  },
+  {
+    id: "best_judgment",
+    topic: "Best-Judgment & Faceless Assessment",
+    category: "notices_assessment",
+    section1961: "Section 144 & 144B",
+    section2025: "Section 271 & 273",
+    plainSummary:
+      "What happens when a notice is ignored (271), and the faceless procedure (273).",
+    caPracticeNote:
+      "Use the 1961 number for AY 2026-27 and earlier, the 2025 number from Tax Year 2026-27. Check the enacted text before filing.",
+    unchangedRateOrRule: true,
+  },
+  {
+    id: "limitation_149",
+    topic: "Time Limit and Approval for Reopening",
+    category: "notices_assessment",
+    section1961: "Section 149 & 151",
+    section2025: "Section 282 & 284",
+    plainSummary:
+      "How far back a year can be reopened, and whose approval it needs.",
+    caPracticeNote:
+      "Use the 1961 number for AY 2026-27 and earlier, the 2025 number from Tax Year 2026-27. Check the enacted text before filing.",
+    unchangedRateOrRule: true,
+  },
+  {
+    id: "rectify_154",
+    topic: "Rectification of a Mistake",
+    category: "notices_assessment",
+    section1961: "Section 154",
+    section2025: "Section 287",
+    plainSummary:
+      "Correcting a mistake apparent from the record.",
+    caPracticeNote:
+      "Use the 1961 number for AY 2026-27 and earlier, the 2025 number from Tax Year 2026-27. Check the enacted text before filing.",
+    unchangedRateOrRule: true,
+  },
+  {
+    id: "demand_156",
+    topic: "Notice of Demand & Stay",
+    category: "notices_assessment",
+    section1961: "Section 156 & 220",
+    section2025: "Section 289 & 411",
+    plainSummary:
+      "Demand notice (289); time to pay, interest and stay of demand (411).",
+    caPracticeNote:
+      "Use the 1961 number for AY 2026-27 and earlier, the 2025 number from Tax Year 2026-27. Check the enacted text before filing.",
+    unchangedRateOrRule: true,
+  },
+  {
+    id: "refund_245",
+    topic: "Refund Set-Off",
+    category: "notices_assessment",
+    section1961: "Section 245",
+    section2025: "Section 438",
+    plainSummary:
+      "Adjusting a refund against an earlier demand.",
+    caPracticeNote:
+      "Use the 1961 number for AY 2026-27 and earlier, the 2025 number from Tax Year 2026-27. Check the enacted text before filing.",
+    unchangedRateOrRule: true,
+  },
+  {
+    id: "appeal_246a",
+    topic: "First Appeal",
+    category: "notices_assessment",
+    section1961: "Section 246A & 250",
+    section2025: "Section 357 & 359",
+    plainSummary:
+      "Appeal to the Commissioner (Appeals) and its procedure.",
+    caPracticeNote:
+      "Use the 1961 number for AY 2026-27 and earlier, the 2025 number from Tax Year 2026-27. Check the enacted text before filing.",
+    unchangedRateOrRule: true,
+  },
+  {
+    id: "interest_234a_f",
+    topic: "Late-Filing Interest and Fee",
+    category: "interest_penalty",
+    section1961: "Section 234A, 234E & 234F",
+    section2025: "Section 423, 427 & 428",
+    plainSummary:
+      "Interest for a late return (423), fee for a late TDS statement (427), fee for a late return (428).",
+    caPracticeNote:
+      "Use the 1961 number for AY 2026-27 and earlier, the 2025 number from Tax Year 2026-27. Check the enacted text before filing.",
+    unchangedRateOrRule: true,
+  },
+  {
+    id: "penalty_270a",
+    topic: "Under-Reporting Penalty",
+    category: "interest_penalty",
+    section1961: "Section 270A",
+    section2025: "Section 439",
+    plainSummary:
+      "50% of the tax on under-reported income, 200% where it is misreported.",
+    caPracticeNote:
+      "Use the 1961 number for AY 2026-27 and earlier, the 2025 number from Tax Year 2026-27. Check the enacted text before filing.",
+    unchangedRateOrRule: true,
+  },
+  {
+    id: "advance_208",
+    topic: "Advance Tax: Who Pays and When",
+    category: "interest_penalty",
+    section1961: "Section 208 & 211",
+    section2025: "Section 404 & 408",
+    plainSummary:
+      "Liability at ₹10,000 or more (404); instalments of 15/45/75/100% (408).",
+    caPracticeNote:
+      "Use the 1961 number for AY 2026-27 and earlier, the 2025 number from Tax Year 2026-27. Check the enacted text before filing.",
     unchangedRateOrRule: true,
   },
 ];

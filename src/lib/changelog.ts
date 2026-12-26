@@ -7,6 +7,18 @@ export interface ChangeEntry {
 
 export const CHANGELOG: ChangeEntry[] = [
   {
+    date: "2026-12-26",
+    title: "Notice Room, proofs anyone can check, and the tools move to Tax Year 2026-27",
+    items: [
+      "Notice Room (/tools/notice-room): paste an income-tax notice and get the governing Act, the reply date and how it was worked out, problems on the face of the notice, the papers to collect, and a draft reply. It never adds a case citation",
+      "Sealed computations: get a link from the workspace that a bank, employer or CA can check, and run again, without an account (/verify)",
+      "Corrected: the advance-tax calculator was still showing last year's due dates. It now follows the current tax year, takes what you have paid, and says what to pay next",
+      "Corrected: the Act 2025 crosswalk had section 80D and HRA under the wrong provisions. They are section 126 and Schedule III. Twenty-one more sections were added",
+      "TDS desk moved to sections 392 and 393 of the Income-tax Act, 2025, with the new form numbers (138, 140, 141, 130, 131 and others)",
+      "Notice replies now mark every proposed authority as one to verify before filing, and no longer treat a mistake in quoting a DIN as fatal, after section 292BA",
+    ],
+  },
+  {
     date: "2026-11-26",
     title: "CA Practice Revolution: MCP Server, Income-tax Act 2025 Crosswalk & Customer-First Dashboard",
     items: [

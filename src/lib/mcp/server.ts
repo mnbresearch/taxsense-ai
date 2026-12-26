@@ -80,7 +80,7 @@ export const MCP_TOOLS: McpToolDef[] = [
   {
     name: "analyze_and_draft_notice",
     description:
-      "Analyze an Income-tax notice (143(1)/270(1), 139(9), 148A/281, 142(1), 245, 154), verify DIN validity (Circular 19/2019), evaluate jurisdiction, retrieve SC/HC precedents, and draft a portal-ready reply petition.",
+      "Analyze an Income-tax notice (143(1)/270(1), 139(9), 148A/281, 142(1), 245, 154), check the DIN is present, evaluate jurisdiction, list authorities to verify before filing, and draft a reply.",
     inputSchema: {
       type: "object",
       required: ["noticeSection", "discrepancyType"],
@@ -310,7 +310,7 @@ export const MCP_PROMPTS = [
   },
   {
     name: "notice_rebuttal_brief",
-    description: "Analyze a CPC 143(1)/270(1) or 148A/281 notice and draft a High Court precedent petition.",
+    description: "Analyze a CPC 143(1)/270(1) or 148A/281 notice and draft a reply.",
     arguments: [
       { name: "noticeSection", description: "Notice section (e.g. 143(1), 148A)", required: true },
       { name: "discrepancy", description: "Core issue (e.g. tds_26as_mismatch)", required: true },

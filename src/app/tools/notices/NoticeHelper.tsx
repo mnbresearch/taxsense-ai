@@ -86,7 +86,7 @@ export default function NoticeHelper() {
           AI Notice Defense &amp; Scrutiny Studio
         </h1>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-stone-600">
-          Turn scary CPC intimations and scrutiny notices (143(1), 139(9), 148A, 142(1), 245) into formal, legally cited reply petitions with High Court precedents, jurisdiction checks, and step-by-step e-Proceedings instructions.
+          Turn scary CPC intimations and scrutiny notices (143(1), 139(9), 148A, 142(1), 245) into a structured reply with jurisdiction checks, authorities for you to verify, and step-by-step e-Proceedings instructions. Have the notice in hand? <Link href="/tools/notice-room" className="font-semibold text-brand-700 underline">Paste it into the Notice Room</Link> and it reads the dates, the Act and the gaps for you.
         </p>
 
         {/* View Switcher */}
@@ -420,7 +420,7 @@ export default function NoticeHelper() {
                     setExplanation(
                       "CPC has erroneously denied statutory rebate under Section 87A of ₹" +
                         (cpcRebateTaxpayer - cpcRebateCpc).toLocaleString("en-IN") +
-                        " despite total taxable income being within the statutory threshold, contrary to statutory mandate and judicial precedents."
+                        " despite total taxable income being within the statutory threshold, contrary to statutory mandate."
                     );
                   } else if (cpcTdsTaxpayer > cpcTdsCpc) {
                     setDiscrepancy("tds_26as_mismatch");

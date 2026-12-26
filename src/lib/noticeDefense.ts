@@ -55,7 +55,8 @@ export function analyzeAndDraftNoticeDefense(input: NoticeDefenseInput): NoticeD
   const noticeDate = input.noticeDate || "2026-12-01";
   const demand = input.demandAmount || 0;
 
-  // CBDT Circular 19/2019: Any notice without a system-generated DIN is invalid ab initio
+  // Shape only: whether a DIN is genuine is answered by the portal's "Authenticate Notice" page.
+  // A mistake in quoting one no longer voids an assessment (s.292BA, Finance Act 2026, from 1 Oct 2019).
   const isValidDin = /^DIN\d{10,25}$/i.test(din) || din.length >= 12;
 
   const legalGrounds: string[] = [];
@@ -176,12 +177,12 @@ ${input.assesseeExplanation || "The proposed adjustment/defect communicated in t
 
 ${groundsList}
 
-3. JUDICIAL PRECEDENTS & GOVERNING AUTHORITIES:
-The Assessee respectfully relies upon the following authoritative rulings of the Hon'ble Supreme Court / High Courts:
-${caseLawsList || "• CBDT Circular No. 19/2019 regarding generation of DIN and standard procedure for communication."}
+3. AUTHORITIES PROPOSED:
+[VERIFY EACH BEFORE FILING. Open the judgment, confirm the citation and that it says this, and delete any you have not read. Citing an unverified authority is the signatory's responsibility: 2026 INSC 668.]
+${caseLawsList || "• [None proposed]"}
 
 4. PRAYER FOR RELIEF:
-In light of the factual records, documentary evidence enclosed herewith, and binding legal precedents:
+In light of the factual records, and documentary evidence enclosed herewith:
 (a) The proposed adjustment/demand under Section ${input.noticeSection} may kindly be dropped and the return processed as filed;
 (b) Legitimate refund due to the Assessee, if any, along with statutory interest under Section 244A, may kindly be released;
 (c) In the event any adverse view is contemplated, the Assessee prays for an opportunity of personal hearing through video conferencing in compliance with the Faceless Assessment Scheme.
@@ -205,7 +206,7 @@ ${name} [Assessee]`;
 
   return {
     isValidDin,
-    timeBarredRisk: !isValidDin,
+    timeBarredRisk: input.discrepancyType === "time_barred_reassessment",
     statutoryJurisdictionValid,
     recommendedAction,
     legalGrounds,

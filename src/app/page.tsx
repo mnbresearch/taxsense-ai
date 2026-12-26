@@ -108,10 +108,10 @@ const KEY_FACTORS = [
   },
   {
     code: "02",
-    tag: "Notice Immunity",
-    title: "143(1) Matcher & HC Petitions",
-    desc: "Detects erroneous 87A rebate denials, verifies CBDT DINs, and drafts High Court-cited legal replies.",
-    href: "/tools/notices",
+    tag: "Notice Room",
+    title: "143(1) Matcher & Notice Agent",
+    desc: "Detects erroneous 87A rebate denials, reads any notice for its Act, its clock and its gaps, and drafts the reply.",
+    href: "/tools/notice-room",
   },
   {
     code: "03",
@@ -323,6 +323,41 @@ export default function Landing() {
           </div>
 
           <AiScreensShowcase />
+        </div>
+      </section>
+
+      {/* NOTICE ROOM — the reading of one notice, and the proof that follows it */}
+      <section id="notice-room" className="border-t border-stone-200/80 bg-[#FAF9F6] px-4 py-16 sm:px-6 sm:py-24">
+        <div className="mx-auto grid max-w-6xl items-center gap-10 lg:grid-cols-[1.05fr_1fr] xl:pl-16">
+          <div>
+            <h2 className="text-3xl font-extrabold tracking-tight text-stone-900 sm:text-5xl">
+              A notice arrived.{" "}
+              <span className="font-serif font-normal italic text-[#2B32B2]">Start with what it got wrong.</span>
+            </h2>
+            <p className="mt-4 max-w-xl text-base leading-relaxed text-stone-600">
+              Two Income-tax Acts are in force at once this year. Paste the notice and the agent tells you which one applies, the day your reply is due, whether the time limit had already
+              run out, and what to collect. Then it drafts the reply, leaving your facts for you and every authority for you to verify.
+            </p>
+            <div className="mt-7 flex flex-wrap gap-3">
+              <Link href="/tools/notice-room" className="inline-flex min-h-[44px] items-center rounded-full bg-stone-900 px-7 py-3 text-sm font-bold text-white transition hover:bg-[#2B32B2]">Read my notice</Link>
+              <Link href="/verify" className="inline-flex min-h-[44px] items-center rounded-full border border-stone-300 bg-white px-6 py-3 text-sm font-semibold text-stone-800 transition hover:border-stone-500">Check a proof</Link>
+            </div>
+          </div>
+          <figure className="rounded-2xl border border-stone-200 bg-white shadow-lg">
+            <div className="border-b border-stone-200 p-5 font-mono text-[13px] leading-relaxed text-stone-600">
+              Notice under section <mark className="rounded-sm bg-[#2B32B2]/10 px-1 text-[#2B32B2]">148A</mark> of the Income-tax Act, 1961, dated <mark className="rounded-sm bg-[#2B32B2]/10 px-1 text-[#2B32B2]">14/12/2026</mark>, for <mark className="rounded-sm bg-[#2B32B2]/10 px-1 text-[#2B32B2]">A.Y. 2021-22</mark>. Show cause on or before <mark className="rounded-sm bg-[#2B32B2]/10 px-1 text-[#2B32B2]">04/01/2027</mark>.
+            </div>
+            <dl className="divide-y divide-stone-100 text-sm">
+              {[
+                ["Reply due", "4 January 2027, as the notice states"],
+                ["Governing Act", "1961 Act. Correctly cited for this year"],
+                ["Time limit", "Past the ordinary three years, which ended 31 March 2025. It needs material showing ₹50 lakh or more"],
+              ].map(([k, v]) => (
+                <div key={k} className="grid grid-cols-[7.5rem_1fr] gap-3 px-5 py-3.5"><dt className="font-semibold text-stone-900">{k}</dt><dd className="text-stone-600">{v}</dd></div>
+              ))}
+            </dl>
+            <figcaption className="border-t border-stone-200 px-5 py-3 text-xs text-stone-500">An example notice, read by the same rules you will use.</figcaption>
+          </figure>
         </div>
       </section>
 

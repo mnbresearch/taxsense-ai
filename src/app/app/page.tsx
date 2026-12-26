@@ -12,6 +12,7 @@ import Planner from "./Planner";
 import { AccountControl, UpsellModal, useEntitlements } from "./Account";
 import { HINDI_OPENER, quickChips, t, type Lang } from "@/lib/i18n";
 import PdfHistory from "./PdfHistory";
+import SealComputation from "./SealComputation";
 import { SAMPLES } from "./samples";
 import InstallApp from "../InstallApp";
 import { nextDeadline } from "@/lib/deadlines";
@@ -999,6 +1000,8 @@ export default function AppPage() {
                     {t("save", lang)}
                   </button>
                 </div>
+
+                {state?.profile && <SealComputation key={JSON.stringify(state.profile)} profile={state.profile} />}
 
                 <div className="flex flex-wrap gap-2 text-[11px] text-stone-500 pt-2 border-t border-stone-200">
                   <button onClick={shareResults} className="underline hover:text-brand-700">Share Link</button>

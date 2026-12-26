@@ -140,8 +140,13 @@ export const PRO_TOOLS: ProTool[] = [
     href: "/tools/breakeven", segment: "practitioner", tier: "pro",
   },
   {
+    id: "notice-room", title: "Notice Room", icon: "📨",
+    desc: "Paste any income-tax notice: which Act applies, when the reply is due, what is wrong on its face, the papers to collect, and a draft reply.",
+    href: "/tools/notice-room", segment: "practitioner", tier: "free",
+  },
+  {
     id: "notices", title: "AI Notice Defense & Scrutiny Studio", icon: "🛡️",
-    desc: "143(1), 139(9), 148A, 142(1), 245 demand notices — jurisdiction check, High Court citations, and formal legal response petition generator.",
+    desc: "143(1), 139(9), 148A, 142(1), 245 demand notices — jurisdiction check, authorities to verify, and a structured reply generator.",
     href: "/tools/notices", segment: "practitioner", tier: "pro",
   },
   {
