@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { safeNext } from "@/lib/auth/safeNext";
 import { supabaseAdmin, supabaseServer } from "@/lib/supabase/server";
 import { sendAccessRequestEmails } from "@/lib/email";
 import { cancelPendingDeletionOnSignIn } from "@/lib/deletion";
@@ -14,7 +15,7 @@ export const runtime = "nodejs";
 export async function GET(req: NextRequest) {
   const url = new URL(req.url);
   const code = url.searchParams.get("code");
-  const next = url.searchParams.get("next") || "/app";
+  const next = safeNext(url.searchParams.get("next"));
   const error = url.searchParams.get("error");
   const errorDesc = url.searchParams.get("error_description");
 

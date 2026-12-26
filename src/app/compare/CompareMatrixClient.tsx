@@ -113,8 +113,8 @@ const MATRIX_ROWS: CompareRow[] = [
   },
   {
     category: "taxpayers",
-    capability: "Zero-Leakage Form 16 & 26AS Reconciliation",
-    taxsense: "✓ 100% in-browser sandbox — PII never leaves tab",
+    capability: "Form 16 & 26AS Reconciliation",
+    taxsense: "✓ 26AS matched in your browser; Form 16 read on our server and not stored",
     cleartax: "✗ Cloud credential upload required",
     legacyCaDesktop: "△ Downloaded locally after OTP",
     govtPortal: "△ TRACES portal separate",

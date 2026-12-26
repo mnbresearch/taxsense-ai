@@ -15,6 +15,7 @@ export const CHANGELOG: ChangeEntry[] = [
       "Corrected: the advance-tax calculator was still showing last year's due dates. It now follows the current tax year, takes what you have paid, and says what to pay next",
       "Corrected: the Act 2025 crosswalk had section 80D and HRA under the wrong provisions. They are section 126 and Schedule III. Twenty-one more sections were added",
       "TDS desk moved to sections 392 and 393 of the Income-tax Act, 2025, with the new form numbers (138, 140, 141, 130, 131 and others)",
+      "Fixed: a sign-in link could be written to send you to another website after you signed in. It now only ever opens a TaxSense page",
       "Notice replies now mark every proposed authority as one to verify before filing, and no longer treat a mistake in quoting a DIN as fatal, after section 292BA",
     ],
   },

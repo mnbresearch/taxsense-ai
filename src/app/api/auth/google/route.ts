@@ -1,13 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
-import { supabaseServer, supabaseConfigured } from "@/lib/supabase/server";
+import { safeNext } from "@/lib/auth/safeNext";
+import { supabaseServer, demoAuthAllowed } from "@/lib/supabase/server";
 
 export const runtime = "nodejs";
 
 export async function GET(req: NextRequest) {
   const origin = req.nextUrl.origin;
-  const next = req.nextUrl.searchParams.get("next") || "/app";
+  const next = safeNext(req.nextUrl.searchParams.get("next"));
 
-  if (!supabaseConfigured()) {
+  if (demoAuthAllowed()) {
     // Demo mode: Set demo google cookie and redirect
     const demoUser = {
       id: "demo-google-user",

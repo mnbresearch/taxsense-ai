@@ -353,7 +353,7 @@ export default function ScenarioStudio() {
               Open Full AI Workspace with These Numbers →
             </Link>
             <p className="mt-2 text-center text-[11px] text-stone-400">
-              No signup required · Line-by-line working shown · Download certified filing kit
+              No signup required · Line-by-line working shown · Download a filing kit
             </p>
           </div>
         </div>

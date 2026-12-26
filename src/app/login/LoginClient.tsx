@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import Link from "next/link";
+import { safeNext } from "@/lib/auth/safeNext";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 
 type AuthMode = "signin" | "signup" | "magiclink" | "forgot";
@@ -12,7 +13,7 @@ export default function LoginClient() {
   const router = useRouter();
 
   const initialMode = searchParams.get("mode") === "signup" ? "signup" : "signin";
-  const next = searchParams.get("next") || "/app";
+  const next = safeNext(searchParams.get("next"));
   const [mode, setMode] = useState<AuthMode>(initialMode);
 
   const [name, setName] = useState("");

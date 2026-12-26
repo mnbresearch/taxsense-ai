@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { cookies } from "next/headers";
-import { supabaseServer } from "@/lib/supabase/server";
+import { demoAuthAllowed, supabaseServer } from "@/lib/supabase/server";
 import { clientKey, rateLimitShared } from "@/lib/rateLimit";
 import { cancelPendingDeletionOnSignIn } from "@/lib/deletion";
 import { track, trackLogin } from "@/lib/analytics";
@@ -27,6 +27,7 @@ export async function POST(req: NextRequest) {
   if (!perEmail.allowed) return NextResponse.json({ error: "too many wrong codes — request a new one in a few minutes" }, { status: 429 });
   const sb = await supabaseServer();
   if (!sb) {
+    if (!demoAuthAllowed()) return NextResponse.json({ error: "Sign-in is not available right now." }, { status: 503 });
     if (token === "123456") {
       const cookieStore = await cookies();
       cookieStore.set(

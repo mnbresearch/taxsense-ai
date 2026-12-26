@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
-import { supabaseServer } from "@/lib/supabase/server";
+import { demoAuthAllowed, supabaseServer } from "@/lib/supabase/server";
 import { freeEntitlements, getEntitlementsForEmail, PLAN_FEATURES } from "@/lib/entitlements";
 
 export const runtime = "nodejs";
@@ -12,7 +12,7 @@ export async function GET() {
   if (!sb) {
     // Demo mode: check if demo user cookie exists
     const cookieStore = await cookies();
-    const demoCookie = cookieStore.get("taxsense_demo_user");
+    const demoCookie = demoAuthAllowed() ? cookieStore.get("taxsense_demo_user") : undefined;
     if (demoCookie?.value) {
       try {
         const parsed = JSON.parse(decodeURIComponent(demoCookie.value));

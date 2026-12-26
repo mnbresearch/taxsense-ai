@@ -11,6 +11,13 @@ import { cookies } from "next/headers";
 export const supabaseConfigured = () =>
   !!process.env.NEXT_PUBLIC_SUPABASE_URL && !!process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
+/**
+ * Demo sign-in accepts any email and any password, so it exists only where
+ * there is no database AND this is not the live site. A production deployment
+ * that lost its keys must refuse people, not let everybody in as "Pro (Demo)".
+ */
+export const demoAuthAllowed = () => !supabaseConfigured() && process.env.VERCEL_ENV !== "production";
+
 /** Cookie-bound client for the logged-in user (RLS enforced). */
 export async function supabaseServer(): Promise<SupabaseClient | null> {
   if (!supabaseConfigured()) return null;

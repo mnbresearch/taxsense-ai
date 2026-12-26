@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { supabaseServer, supabaseAdmin, supabaseConfigured } from "@/lib/supabase/server";
+import { supabaseServer, supabaseAdmin, demoAuthAllowed } from "@/lib/supabase/server";
 import { clientKey, rateLimitShared } from "@/lib/rateLimit";
 import { cancelPendingDeletionOnSignIn } from "@/lib/deletion";
 import { track, trackLogin } from "@/lib/analytics";
@@ -31,7 +31,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Too many reset attempts — please wait a few minutes." }, { status: 429 });
     }
 
-    if (!supabaseConfigured()) {
+    if (demoAuthAllowed()) {
       return NextResponse.json({
         ok: true,
         message: "Demo mode: Password reset email simulated for " + email,
@@ -70,7 +70,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Too many account creation attempts — please wait a few minutes." }, { status: 429 });
     }
 
-    if (!supabaseConfigured()) {
+    if (demoAuthAllowed()) {
       const demoUser = {
         id: "demo-user-" + Math.random().toString(36).slice(2, 8),
         email,
@@ -150,7 +150,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Too many sign-in attempts — please wait a minute." }, { status: 429 });
   }
 
-  if (!supabaseConfigured()) {
+  if (demoAuthAllowed()) {
     const demoUser = {
       id: "demo-user",
       email,
