@@ -4,7 +4,7 @@ import Link from "next/link";
 export const metadata: Metadata = {
   title: "About TaxSense AI & MNB Research — Controls-First Direct Tax AI",
   description:
-    "How MNB Research built TaxSense AI with deterministic statutory math, browser-sandbox privacy, and 434 automated checks.",
+    "How MNB Research built TaxSense AI with deterministic statutory math, browser-sandbox privacy, and 490+ automated checks.",
 };
 
 export default function AboutPage() {
@@ -74,7 +74,7 @@ export default function AboutPage() {
         <section className="rounded-3xl border border-stone-200 bg-white p-6 sm:p-8 space-y-3">
           <h2 className="text-xl font-bold text-stone-900">Deterministic Verification Standard</h2>
           <ul className="space-y-2 text-sm text-stone-600 list-disc pl-5">
-            <li>434 automated tests across 50 test files covering 280+ statutory rule checks.</li>
+            <li>490+ automated tests across 53 test files covering 280+ statutory rule checks.</li>
             <li>Dual-Act support across Income-tax Act, 1961 (AY 2026-27) and Income-tax Act, 2025 + Finance Act, 2026 (TY 2026-27).</li>
             <li>Client-side browser sandboxing for Form 16, 26AS, and AIS ingestion with Supabase Row-Level Security (RLS) for saved profiles.</li>
           </ul>
