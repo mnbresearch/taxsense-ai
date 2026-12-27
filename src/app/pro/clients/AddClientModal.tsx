@@ -8,7 +8,6 @@ export interface NewClientPayload {
   panMask?: string;
   entityType: string;
   grossIncome: number;
-  assignedTo?: string;
   checklist?: {
     aisDownloaded: boolean;
     form16Collected: boolean;
@@ -20,16 +19,18 @@ export default function AddClientModal({
   isOpen,
   onClose,
   onClientAdded,
+  firm,
 }: {
   isOpen: boolean;
   onClose: () => void;
   onClientAdded: () => Promise<void>;
+  /** The firm whose book this goes into; null for your own. */
+  firm: string | null;
 }) {
   const [name, setName] = useState("");
   const [pan, setPan] = useState("");
   const [entityType, setEntityType] = useState("Individual (Salaried)");
-  const [incomeStr, setIncomeStr] = useState("1500000");
-  const [assignedTo, setAssignedTo] = useState("Pooja Nair, ACA");
+  const [incomeStr, setIncomeStr] = useState("");
 
   const [aisDownloaded, setAisDownloaded] = useState(false);
   const [form16Collected, setForm16Collected] = useState(false);
@@ -89,12 +90,13 @@ export default function AddClientModal({
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
           label,
+          create: true,
+          firm: firm ?? undefined,
           profile,
           intakeState: {
             profile,
             panMask: pan ? pan.slice(0, 5).toUpperCase() + "****" + pan.slice(-1).toUpperCase() : undefined,
             entityType,
-            assignedTo,
             checklist: { aisDownloaded, form16Collected, advanceTaxReviewed },
             complete: true,
           },
@@ -109,6 +111,9 @@ export default function AddClientModal({
       }
 
       await onClientAdded();
+      setName(""); setPan(""); setIncomeStr("");
+      setAisDownloaded(false); setForm16Collected(false); setAdvanceTaxReviewed(false);
+      setBusy(false);
       onClose();
     } catch {
       setErrorMsg("Network error while creating client profile.");
@@ -188,24 +193,12 @@ export default function AddClientModal({
               <label className="block font-semibold text-stone-700">Estimated Annual Income (₹)</label>
               <input
                 type="number"
-                step="50000"
+                step="1"
+                min="0"
                 value={incomeStr}
                 onChange={(e) => setIncomeStr(e.target.value)}
                 className="mt-1 w-full rounded-xl border border-stone-300 px-3 py-2 text-xs font-mono outline-hidden focus:border-brand-600"
               />
-            </div>
-
-            <div>
-              <label className="block font-semibold text-stone-700">Assigned Associate / CA</label>
-              <select
-                value={assignedTo}
-                onChange={(e) => setAssignedTo(e.target.value)}
-                className="mt-1 w-full rounded-xl border border-stone-300 bg-white px-2.5 py-2 text-xs font-medium text-stone-800 focus:border-brand-600 focus:outline-hidden"
-              >
-                <option value="CA Aditya Verma, FCA">CA Aditya Verma, FCA</option>
-                <option value="Pooja Nair, ACA">Pooja Nair, ACA</option>
-                <option value="Rohit Mehta">Rohit Mehta</option>
-              </select>
             </div>
           </div>
 

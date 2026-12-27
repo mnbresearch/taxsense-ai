@@ -9,6 +9,21 @@ import {
 } from "../src/lib/taxAudit3cd";
 
 describe("Form 3CD Tax Audit Engine", () => {
+  it("MSME interest runs at the rate in force and stops at the year end", () => {
+    const bill = { id: "i", supplierName: "A", supplierType: "micro" as const, invoiceAmount: 1_000_000, invoiceDate: "2026-02-13", hasWrittenAgreement: false };
+    // Due 28 February 2026, Bank Rate 5.5%: 31 days to 31 March at 16.5%
+    const unpaid = evaluateMsmeInvoices([bill]).ineligibleInterest;
+    const later = evaluateMsmeInvoices([{ ...bill, actualPaymentDate: "2026-09-30" }]).ineligibleInterest;
+    expect(unpaid).toBe(later);
+    expect(unpaid).toBeGreaterThan(13_700);
+    expect(unpaid).toBeLessThan(15_400);
+  });
+
+  it("the ₹10 crore audit limit is only for businesses with little cash", () => {
+    const at = (grossTurnover: number, mostlyDigital?: boolean) => calculateTaxAudit3Cd({ financialYear: "2025-26", assessmentYear: "2026-27", entityName: "A", pan: "", entityType: "llp", grossTurnover, mostlyDigital, netProfitPerProfitLoss: 0, msmeInvoices: [], cashExpenditures: [], tdsDefaults: [], statutoryLiabilities: [], personalExpensesChargedToPl: 0, penaltiesAndFinesChargedToPl: 0, csrExpenditureChargedToPl: 0 }).isAuditMandatory;
+    expect([at(42_500_000), at(42_500_000, true), at(100_000_001, true), at(10_000_000)]).toEqual([true, false, true, false]);
+  });
+
   describe("Clause 43B(h): MSME Overdue Payments", () => {
     it("disallows delayed payment to micro enterprise unpaid by FY end", () => {
       const res = evaluateMsmeInvoices([

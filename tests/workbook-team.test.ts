@@ -2,12 +2,10 @@ import { describe, it, expect } from "vitest";
 import { NextRequest } from "next/server";
 import { GET as getProfileList } from "@/app/api/profile/list/route";
 import { POST as saveProfile, GET as getProfile, DELETE as deleteProfile } from "@/app/api/profile/route";
-import {
-  GET as getTeam,
-  POST as inviteTeamMember,
-  PATCH as updateMemberRoleRoute,
-  DELETE as removeTeamMemberRoute,
-} from "@/app/api/workspace/team/route";
+import { GET as getTeam, POST as inviteTeamMember, PATCH as changeTeam } from "@/app/api/workspace/team/route";
+import { clientsFor, may, ROLES, type WorkspaceRole } from "@/lib/workspace/types";
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import { emptyProfile } from "@/lib/tax-engine";
 
 describe("CA Practice Client Workbook Suite", () => {
@@ -69,63 +67,36 @@ describe("CA Practice Client Workbook Suite", () => {
   });
 });
 
-describe("Team Workspace & Permissions Suite", () => {
-  it("fetches team members and pending invitations", async () => {
-    const res = await getTeam();
-    expect(res.status).toBe(200);
-    const data = await res.json();
-    expect(data.members).toBeDefined();
-    expect(data.members.length).toBeGreaterThanOrEqual(2);
-    expect(data.invites).toBeDefined();
+describe("a firm's team", () => {
+  it("each role may do what its description says", () => {
+    const can = (r: WorkspaceRole) => (["read", "save", "delete", "team"] as const).filter((a) => may(r, a)).join(" ");
+    expect(ROLES.map(can)).toEqual(["read save delete team", "read save delete", "read save", "read"]);
   });
 
-  it("rejects invitation with invalid email address", async () => {
-    const req = new NextRequest("http://localhost:3000/api/workspace/team", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ email: "invalid-email-address", role: "associate" }),
-    });
-    const res = await inviteTeamMember(req);
-    expect(res.status).toBe(400);
-    const data = await res.json();
-    expect(data.error).toMatch(/valid email/i);
+  it("a partner sees every client; for others an empty list means every client", () => {
+    expect(clientsFor("partner", ["A"])).toBeNull();
+    expect(clientsFor("associate", [])).toBeNull();
+    expect(clientsFor("associate", null)).toBeNull();
+    expect(clientsFor("reviewer", ["A"])).toEqual(["A"]);
   });
 
-  it("successfully invites a new associate to the practice", async () => {
-    const req = new NextRequest("http://localhost:3000/api/workspace/team", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ email: "newassociate.ca@taxfirm.in", role: "associate" }),
-    });
-    const res = await inviteTeamMember(req);
-    expect(res.status).toBe(200);
-    const data = await res.json();
-    expect(data.ok).toBe(true);
-    expect(data.invite).toBeDefined();
-    expect(data.invite.email).toBe("newassociate.ca@taxfirm.in");
-    expect(data.invite.role).toBe("associate");
+  it("without a database there is no team, not an invented one", async () => {
+    const at = (method: string, body?: unknown) => new NextRequest("http://localhost:3000/api/workspace/team", { method, body: body ? JSON.stringify(body) : undefined });
+    for (const res of [await getTeam(at("GET")), await inviteTeamMember(at("POST", { email: "a@b.in", role: "partner" })), await changeTeam(at("PATCH", { name: "X" }))]) {
+      expect(res.status).toBe(503);
+      expect(JSON.stringify(await res.json())).not.toMatch(/Verma|members/);
+    }
   });
 
-  it("updates an existing member role", async () => {
-    const req = new NextRequest("http://localhost:3000/api/workspace/team", {
-      method: "PATCH",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ memberId: "mem_2", role: "partner" }),
-    });
-    const res = await updateMemberRoleRoute(req);
-    expect(res.status).toBe(200);
-    const data = await res.json();
-    expect(data.ok).toBe(true);
-    expect(data.member.role).toBe("partner");
+  it("no made-up colleagues or firms are left in the app", () => {
+    const walk = (d: string): string[] => readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(join(d, e.name)) : /\.tsx?$/.test(e.name) ? [join(d, e.name)] : []));
+    for (const f of walk("src")) expect(readFileSync(f, "utf8"), f).not.toMatch(/Pooja Nair|Rohit Mehta|Verma & Associates|taxsensepractice/);
   });
 
-  it("cancels a pending invitation", async () => {
-    const req = new NextRequest("http://localhost:3000/api/workspace/team?inviteId=inv_1", {
-      method: "DELETE",
-    });
-    const res = await removeTeamMemberRoute(req);
-    expect(res.status).toBe(200);
-    const data = await res.json();
-    expect(data.ok).toBe(true);
+  it("the roster policy asks a function, never its own table", () => {
+    const sql = readFileSync("supabase/migrations/0017_firm_teams.sql", "utf8");
+    expect(sql).toMatch(/security definer set search_path = public, pg_temp/);
+    expect(sql).toMatch(/for select using \(public\.is_workspace_member\(workspace_id\)\)/);
+    expect(sql).toMatch(/revoke insert, update, delete on public\.workspace_configs, public\.workspace_members, public\.workspace_invites from anon, authenticated/);
   });
 });

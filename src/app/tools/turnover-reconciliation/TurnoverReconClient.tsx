@@ -24,6 +24,14 @@ const SAMPLE_RECON: TurnoverReconInput = {
   pureAgentReimbursements: 0,
 };
 
+/** An empty form: nothing in it is anybody's figure. */
+const BLANK: TurnoverReconInput = {
+  financialYear: SAMPLE_RECON.financialYear, pan: "", entityName: "",
+  turnoverPerProfitLoss: 0, turnoverPerGstr1: 0, turnoverPerGstr3b: 0, turnoverPerAis: 0,
+  advancesReceivedForServices: 0, interStateBranchTransfers: 0, capitalAssetsGrossSaleValue: 0, recoveryOfExpensesNotChargedToPl: 0,
+  exemptNonGstSuppliesInPl: 0, unbilledRevenueRecognizedInPl: 0, financialCreditNotesIssued: 0, pureAgentReimbursements: 0,
+};
+
 export default function TurnoverReconClient() {
   const [input, setInput] = useState<TurnoverReconInput>(SAMPLE_RECON);
   const [activeTab, setActiveTab] = useState<"statement" | "inputs" | "objection">("statement");
@@ -40,6 +48,14 @@ export default function TurnoverReconClient() {
 
   return (
     <div className="min-h-screen bg-stone-50 pb-20">
+      {input.entityName === SAMPLE_RECON.entityName && (
+        <div role="note" className="border-b border-amber-200 bg-amber-50">
+          <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 text-sm text-stone-800 sm:px-6 lg:px-8">
+            <span>These are example figures for {SAMPLE_RECON.entityName}, not yours.</span>
+            <button type="button" onClick={() => { setInput(BLANK); setActiveTab("inputs"); }} className="rounded-lg border border-stone-300 bg-white px-3 py-1.5 text-xs font-bold hover:border-brand-600">Start with my own figures</button>
+          </div>
+        </div>
+      )}
       {/* Header */}
       <div className="border-b border-stone-200 bg-white">
         <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">

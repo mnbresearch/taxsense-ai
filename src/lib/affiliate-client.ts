@@ -26,7 +26,7 @@ const TIMEOUT_MS = 4000;
 type Env = { secret: string; api: string };
 
 function env(): Env | null {
-  const g: any = globalThis as any;
+  const g = globalThis as { process?: { env?: Record<string, string | undefined> }; Deno?: { env?: { get?: (k: string) => string | undefined } } };
   const read = (k: string): string =>
     (g.process?.env?.[k] ?? g.Deno?.env?.get?.(k) ?? "").toString().trim();
   const secret = read("AFFILIATE_SECRET");
@@ -86,11 +86,11 @@ async function send(event: Record<string, unknown>): Promise<{ ok: boolean; [k: 
       body,
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
-    const json: any = await res.json().catch(() => ({}));
+    const json = (await res.json().catch(() => ({}))) as { reason?: string };
     if (!res.ok) console.warn("[affiliate] report refused", res.status, json?.reason || "");
     return { ok: res.ok, ...json };
-  } catch (err: any) {
-    console.warn("[affiliate] report failed", err?.message || err);
+  } catch (err) {
+    console.warn("[affiliate] report failed", err instanceof Error ? err.message : err);
     return { ok: false, reason: "network" };
   }
 }

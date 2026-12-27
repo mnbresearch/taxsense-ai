@@ -7,6 +7,17 @@ export interface ChangeEntry {
 
 export const CHANGELOG: ChangeEntry[] = [
   {
+    date: "2026-12-27",
+    title: "Your firm, on one client book",
+    items: [
+      "Team Workspace is real: invite partners, associates and reviewers by email, choose what each may do, and give an associate only the clients they work on. Removing a person ends their access at once. Part of the Business plan",
+      "It replaces a preview that showed an example team. If you typed a colleague's email there, no invitation was sent: please invite them again",
+      "The workbook shows up to 500 clients. It stopped at 100 before, without saying so",
+      "Adding a client whose name is already in your book is refused. It used to replace the client who was there",
+      "Form 3CD: MSME interest follows the RBI Bank Rate on each day and stops at the year end, and a bill still inside its 15 or 45 days on 31 March is no longer disallowed",
+    ],
+  },
+  {
     date: "2026-12-26",
     title: "Notice Room, proofs anyone can check, and the tools move to Tax Year 2026-27",
     items: [
