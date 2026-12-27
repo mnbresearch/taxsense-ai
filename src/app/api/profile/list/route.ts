@@ -1,8 +1,9 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { serverError } from "@/lib/http";
-import { demoStore, supabaseServer } from "@/lib/supabase/server";
-import { getEntitlementsForEmail } from "@/lib/entitlements";
+import { demoStore, supabaseAdmin, supabaseServer } from "@/lib/supabase/server";
 import { emptyProfile, computeBoth } from "@/lib/tax-engine";
+import { bookFor, firmsOf } from "@/lib/workspace/team";
+import { may } from "@/lib/workspace/types";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -67,7 +68,7 @@ function seedDemoStoreIfEmpty() {
   });
 }
 
-export async function GET() {
+export async function GET(req?: NextRequest) {
   const sb = await supabaseServer();
   if (!sb) {
     seedDemoStoreIfEmpty();
@@ -88,21 +89,25 @@ export async function GET() {
   const { data: auth } = await sb.auth.getUser();
   if (!auth.user) return NextResponse.json({ error: "sign in required" }, { status: 401 });
 
-  const ent = await getEntitlementsForEmail(auth.user.email);
-  if (!ent.features.clientWorkbook) {
-    return NextResponse.json(
-      { error: "The Client Workbook is a Business feature (₹999/mo).", upgrade: true },
-      { status: 402 }
-    );
+  const admin = supabaseAdmin();
+  if (!admin) return serverError("profile/list", new Error("service role key missing"));
+  const firmId = req?.nextUrl.searchParams.get("firm") ?? null;
+  const book = await bookFor(admin, auth.user, firmId && /^[0-9a-f-]{36}$/i.test(firmId) ? firmId : null);
+  if (!book) {
+    return firmId
+      ? NextResponse.json({ error: "You no longer have access to this firm's clients." }, { status: 403 })
+      : NextResponse.json({ error: "The Client Workbook is a Business feature (₹999/mo).", upgrade: true }, { status: 402 });
   }
 
-  const { data, error } = await sb
+  let q = admin
     .from("tax_profiles")
     .select("label, updated_at, computation")
-    .eq("user_id", auth.user.id)
-    .eq("fy", "FY2025-26")
-    .order("updated_at", { ascending: false })
-    .limit(100);
+    .eq("user_id", book.ownerId)
+    .eq("fy", "FY2025-26");
+  // Somebody else's own tax profile is not one of the firm's clients.
+  if (book.ownerId !== auth.user.id) q = q.neq("label", "My profile");
+  if (book.clients) q = q.in("label", book.clients);
+  const { data, error } = await q.order("updated_at", { ascending: false }).limit(500);
 
   if (error) return serverError("profile/list", error);
 
@@ -114,5 +119,9 @@ export async function GET() {
     income: r.computation?.recommended ? r.computation[r.computation.recommended]?.totalIncome ?? null : null,
   }));
 
-  return NextResponse.json({ items, mode: "supabase" });
+  const firms = (await firmsOf(admin, auth.user.id)).map((f) => ({ id: f.firmId, name: f.firmName, yours: f.ownerId === auth.user.id }));
+  return NextResponse.json({
+    items, mode: "supabase", firms,
+    book: { firm: book.ownerId === auth.user.id ? null : book.firmId, name: book.firmName, role: book.role, canSave: may(book.role, "save"), canDelete: may(book.role, "delete"), canManage: may(book.role, "team"), assignedOnly: Boolean(book.clients) },
+  });
 }

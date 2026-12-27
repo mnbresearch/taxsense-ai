@@ -109,13 +109,21 @@ export default function AppPage() {
   const [savedRec, setSavedRec] = useState<any>(null);
   const [restoreDismissed, setRestoreDismissed] = useState(false);
   const [profileLabel, setProfileLabel] = useState("My profile");
+  const [profileFirm, setProfileFirm] = useState<string | null>(null);
 
   useEffect(() => {
-    const client = new URLSearchParams(window.location.search).get("client");
+    const asked = new URLSearchParams(window.location.search);
+    const client = asked.get("client");
+    const firm = asked.get("firm");
     if (client) {
-      fetch(`/api/profile?label=${encodeURIComponent(client)}`)
-        .then((r) => r.json())
+      fetch(`/api/profile?label=${encodeURIComponent(client)}${firm ? `&firm=${encodeURIComponent(firm)}` : ""}`)
+        .then(async (r) => ({ ok: r.ok, ...(await r.json()) }))
         .then((d) => {
+          if (!d.ok) {
+            setMessages((m) => [...m, { role: "assistant", content: `I could not open "${client}". ${d.error ?? "Try again from your workbook."}` }]);
+            return;
+          }
+          setProfileFirm(firm);
           setProfileLabel(client);
           setRestoreDismissed(true);
           if (!d?.record?.profile) return;
@@ -311,7 +319,7 @@ export default function AppPage() {
     const res = await fetch("/api/profile", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ profile: state.profile, intakeState: state, label: profileLabel }),
+      body: JSON.stringify({ profile: state.profile, intakeState: state, label: profileLabel, firm: profileFirm ?? undefined }),
     });
     const d = await res.json();
     setSaved(d.saved ? (d.mode === "demo" ? "Saved (demo mode — sign in to persist)" : "Saved to your account") : d.error);

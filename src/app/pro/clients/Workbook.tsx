@@ -9,6 +9,7 @@ import { useEffect, useState, useMemo, useCallback } from "react";
 import Link from "next/link";
 import AddClientModal from "./AddClientModal";
 import TeamWorkspaceModal from "./TeamWorkspaceModal";
+import { ROLE_LABEL, type WorkspaceRole } from "@/lib/workspace/types";
 
 const inr = (n: number) => "₹" + Math.round(n).toLocaleString("en-IN");
 
@@ -20,9 +21,17 @@ interface ClientRow {
   income: number | null;
 }
 
+interface OpenBook { firm: string | null; name: string | null; role: WorkspaceRole; canSave: boolean; canDelete: boolean; canManage: boolean; assignedOnly: boolean }
+interface FirmChoice { id: string; name: string; yours: boolean }
+
+/** The firm in the address bar; null opens your own book, or your only firm's. */
+const firmInUrl = () => (typeof window === "undefined" ? null : new URLSearchParams(window.location.search).get("firm"));
+
 export default function Workbook() {
+  const [book, setBook] = useState<OpenBook | null>(null);
+  const [firms, setFirms] = useState<FirmChoice[]>([]);
   const [items, setItems] = useState<ClientRow[] | null>(null);
-  const [status, setStatus] = useState<"loading" | "ok" | "locked" | "anonymous">("loading");
+  const [status, setStatus] = useState<"loading" | "ok" | "locked" | "anonymous" | "failed">("loading");
   const [search, setSearch] = useState("");
   const [regimeFilter, setRegimeFilter] = useState<"all" | "new" | "old">("all");
   const [msg, setMsg] = useState("");
@@ -30,55 +39,41 @@ export default function Workbook() {
   const [addModalOpen, setAddModalOpen] = useState(false);
   const [teamModalOpen, setTeamModalOpen] = useState(false);
 
-  const load = useCallback(async () => {
+  const read = useCallback(async (firm: string | null, alive: () => boolean = () => true) => {
     try {
-      const res = await fetch("/api/profile/list");
-      if (res.status === 401) {
-        setStatus("anonymous");
-        return;
-      }
-      if (res.status === 402) {
-        setStatus("locked");
-        return;
-      }
-      const d = await res.json();
+      const res = await fetch(`/api/profile/list${firm ? `?firm=${encodeURIComponent(firm)}` : ""}`);
+      if (!alive()) return;
+      if (res.status === 401) return setStatus("anonymous");
+      if (res.status === 402) return setStatus("locked");
+      const d = await res.json().catch(() => ({}));
+      if (!alive()) return;
+      if (!res.ok) { setMsg(d.error ?? "Your clients could not be loaded. Reload the page."); return setStatus("failed"); }
       setItems(d.items ?? []);
+      setBook(d.book ?? null);
+      setFirms(d.firms ?? []);
       setStatus("ok");
     } catch {
-      setStatus("locked");
+      if (alive()) { setMsg("No connection. Check your internet and reload the page."); setStatus("failed"); }
     }
   }, []);
+  const load = useCallback(() => read(book?.firm ?? firmInUrl()), [read, book]);
 
   useEffect(() => {
-    let cancelled = false;
-    fetch("/api/profile/list")
-      .then(async (res) => {
-        if (cancelled) return;
-        if (res.status === 401) {
-          setStatus("anonymous");
-          return;
-        }
-        if (res.status === 402) {
-          setStatus("locked");
-          return;
-        }
-        const d = await res.json();
-        if (!cancelled) {
-          setItems(d.items ?? []);
-          setStatus("ok");
-        }
-      })
-      .catch(() => {
-        if (!cancelled) setStatus("locked");
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
+    let on = true;
+    const t = setTimeout(() => void read(firmInUrl(), () => on), 0);
+    return () => { on = false; clearTimeout(t); };
+  }, [read]);
+
+  function openBook(firm: string) {
+    window.history.replaceState(null, "", firm ? `?firm=${encodeURIComponent(firm)}` : window.location.pathname);
+    setStatus("loading"); setMsg("");
+    void read(firm || null);
+  }
+  const inFirm = book?.firm ? `&firm=${encodeURIComponent(book.firm)}` : "";
 
   async function removeClient(label: string) {
     if (!window.confirm(`Permanently remove client "${label}" from your practice workbook? This deletes their saved profile and cannot be undone.`)) return;
-    const res = await fetch(`/api/profile?label=${encodeURIComponent(label)}`, { method: "DELETE" });
+    const res = await fetch(`/api/profile?label=${encodeURIComponent(label)}${inFirm}`, { method: "DELETE" });
     if (res.ok) await load();
     else setMsg((await res.json().catch(() => ({})))?.error ?? "Delete failed");
   }
@@ -142,19 +137,28 @@ export default function Workbook() {
         </div>
 
         {/* Global Practice Actions */}
-        <div className="flex items-center gap-2">
-          <button
+        <div className="flex flex-wrap items-center gap-2">
+          {firms.some((f) => !f.yours) && (
+            <label className="text-xs font-semibold text-stone-600">
+              <span className="sr-only">Client book</span>
+              <select value={book?.firm ?? ""} onChange={(e) => openBook(e.target.value)} className="rounded-xl border border-stone-300 bg-white px-3 py-2.5 text-xs font-bold text-stone-800">
+                {(firms.some((f) => f.yours) || !book?.firm) && <option value="">My own clients</option>}
+                {firms.filter((f) => !f.yours).map((f) => <option key={f.id} value={f.id}>{f.name}</option>)}
+              </select>
+            </label>
+          )}
+          {(!book || book.canManage) && status === "ok" && <button
             onClick={() => setTeamModalOpen(true)}
             className="rounded-xl border border-stone-300 bg-white px-3.5 py-2.5 text-xs font-bold text-stone-700 shadow-xs hover:border-brand-600 hover:text-brand-700 transition flex items-center gap-1.5"
           >
             <span>👥</span> Team Workspace
-          </button>
-          <button
+          </button>}
+          {status === "ok" && book?.canSave !== false && <button
             onClick={() => setAddModalOpen(true)}
             className="rounded-xl bg-brand-600 px-4 py-2.5 text-xs font-bold text-white shadow-md hover:bg-brand-700 transition flex items-center gap-1.5"
           >
             <span>+</span> Add Client Profile
-          </button>
+          </button>}
         </div>
       </header>
 
@@ -165,11 +169,18 @@ export default function Workbook() {
         </div>
       )}
 
+      {status === "failed" && (
+        <div role="alert" className="rounded-2xl border border-red-200 bg-red-50 p-6 text-sm text-red-800">
+          {msg}{" "}
+          <button type="button" onClick={() => openBook("")} className="font-bold underline underline-offset-2">Open my own clients</button>
+        </div>
+      )}
+
       {status === "anonymous" && (
         <div className="rounded-2xl border border-stone-200 bg-white p-8 text-center text-sm text-stone-600 shadow-xs">
           <h2 className="text-base font-bold text-stone-900 mb-1">Sign In to Access Practice Workbook</h2>
           <p className="text-xs text-stone-500 max-w-md mx-auto mb-4">
-            Practice files are protected by Supabase Row-Level Security. Please sign in with your practice account to load and manage client records.
+            Please sign in with your practice account to load and manage client records.
           </p>
           <Link
             href="/login?next=/pro/clients"
@@ -201,6 +212,11 @@ export default function Workbook() {
 
       {status === "ok" && (
         <div className="space-y-6">
+          {book?.firm && (
+            <p className="rounded-xl border border-stone-200 bg-white px-4 py-3 text-xs text-stone-700">
+              You are in <strong>{book.name}</strong> as {ROLE_LABEL[book.role].name}: {ROLE_LABEL[book.role].can}.{book.assignedOnly ? " You see the clients assigned to you." : ""}
+            </p>
+          )}
           {/* Practice Summary KPI Cards */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
             <div className="rounded-2xl border border-stone-200 bg-white p-4 shadow-xs">
@@ -319,14 +335,14 @@ export default function Workbook() {
               <span className="text-3xl block mb-2">🗂️</span>
               <h3 className="text-sm font-bold text-stone-800">No client profiles found</h3>
               <p className="mt-1 text-stone-400">
-                {search ? "No clients match your search query." : "Add your first client profile to get started."}
+                {search ? "No clients match your search query." : book?.canSave === false || book?.assignedOnly ? "No client has been given to you yet. Ask a partner." : "Add your first client profile to get started."}
               </p>
-              <button
+              {book?.canSave !== false && <button
                 onClick={() => setAddModalOpen(true)}
                 className="mt-4 rounded-xl bg-brand-600 px-4 py-2 text-xs font-bold text-white hover:bg-brand-700"
               >
                 + Add Client Profile
-              </button>
+              </button>}
             </div>
           ) : (
             <div className="overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-xs">
@@ -385,18 +401,18 @@ export default function Workbook() {
 
                       <td className="px-5 py-3.5 text-right whitespace-nowrap">
                         <Link
-                          href={`/app?client=${encodeURIComponent(c.label)}`}
+                          href={`/app?client=${encodeURIComponent(c.label)}${inFirm}`}
                           className="rounded-lg bg-brand-50 border border-brand-200 px-3 py-1.5 text-xs font-bold text-brand-700 hover:bg-brand-100 transition inline-flex items-center gap-1"
                         >
                           Open in Workspace ↗
                         </Link>
-                        <button
+                        {book?.canDelete !== false && <button
                           onClick={() => removeClient(c.label)}
                           title="Permanently remove client"
                           className="ml-3 text-xs text-stone-400 hover:text-red-600 transition p-1"
                         >
                           ✕
-                        </button>
+                        </button>}
                       </td>
                     </tr>
                   ))}
@@ -407,7 +423,7 @@ export default function Workbook() {
 
           <div className="flex flex-wrap items-center justify-between text-xs text-stone-400 pt-2 border-t border-stone-100">
             <p>
-              Protected by Supabase Row-Level Security. Client files are strictly isolated to your practice account.
+              Only you and the people in your team can open these clients, each by their role.
             </p>
             <div className="flex gap-4">
               <Link href="/tools/interest" className="hover:text-brand-700 underline">
@@ -429,12 +445,14 @@ export default function Workbook() {
         isOpen={addModalOpen}
         onClose={() => setAddModalOpen(false)}
         onClientAdded={load}
+        firm={book?.firm ?? null}
       />
 
       {/* Team Workspace Modal */}
       <TeamWorkspaceModal
         isOpen={teamModalOpen}
         onClose={() => setTeamModalOpen(false)}
+        firm={book?.firm ?? null}
       />
     </main>
   );

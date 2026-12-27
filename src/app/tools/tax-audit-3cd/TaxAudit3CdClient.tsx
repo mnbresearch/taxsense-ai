@@ -4,8 +4,49 @@ import { useState } from "react";
 import Link from "next/link";
 import {
   calculateTaxAudit3Cd,
+  evaluateMsmeInvoices,
+  evaluateTdsDefaults,
+  type CashExpenditureItem,
+  type MsmeInvoice,
+  type StatutoryLiabilityItem,
   type TaxAuditInput,
+  type TdsDefaultItem,
 } from "@/lib/taxAudit3cd";
+import AddRow, { type RowField } from "./AddRow";
+
+const RETURN_DUE = "2026-10-31";
+const MSME_FIELDS: readonly RowField[] = [
+  { key: "supplierName", label: "Supplier" },
+  { key: "supplierType", label: "Udyam category", type: "select", options: [["micro", "Micro"], ["small", "Small"], ["medium", "Medium"]] },
+  { key: "invoiceAmount", label: "Bill amount (₹)", type: "number" },
+  { key: "invoiceDate", label: "Bill date", type: "date" },
+  { key: "hasWrittenAgreement", label: "Written agreement on credit days", type: "check" },
+  { key: "agreedDays", label: "Agreed days (45 at most)", type: "number", start: "45", optional: true },
+  { key: "actualPaymentDate", label: "Paid on (blank if unpaid)", type: "date", optional: true },
+];
+const CASH_FIELDS: readonly RowField[] = [
+  { key: "payeeName", label: "Paid to" },
+  { key: "natureOfPayment", label: "For" },
+  { key: "amount", label: "Cash paid in one day (₹)", type: "number" },
+  { key: "paymentDate", label: "Date", type: "date" },
+  { key: "isGoodsCarriage", label: "Transporter", type: "check" },
+  { key: "coveredByRule6DD", label: "Rule 6DD exception applies", type: "check" },
+  { key: "rule6DdReason", label: "Which exception", optional: true },
+];
+const TDS_FIELDS: readonly RowField[] = [
+  { key: "payeeName", label: "Paid to" },
+  { key: "natureOfExpense", label: "For" },
+  { key: "section", label: "Section", type: "select", options: ["194C", "194J", "194H", "194I", "194A", "194Q", "194T"].map((x) => [x, x] as [string, string]) },
+  { key: "amount", label: "Expense (₹)", type: "number" },
+  { key: "tdsDeductible", label: "TDS that was due (₹)", type: "number" },
+  { key: "tdsDeducted", label: "TDS deducted (₹)", type: "number", optional: true },
+  { key: "dateOfDepositWithGovt", label: "Deposited on (blank if not)", type: "date", optional: true },
+];
+const DUES_FIELDS: readonly RowField[] = [
+  { key: "head", label: "Head", type: "select", options: [["GST", "GST"], ["Provident_Fund", "Provident fund"], ["ESI", "ESI"], ["Bonus_Commission", "Bonus or commission"], ["Bank_Interest", "Bank interest"], ["Leave_Encashment", "Leave encashment"]] },
+  { key: "amountPayableAsOnMarch31", label: "Payable on 31 March (₹)", type: "number" },
+  { key: "paidBeforeDueDate139", label: `Paid by ${RETURN_DUE} (₹)`, type: "number", optional: true },
+];
 
 const SAMPLE_DATA: TaxAuditInput = {
   financialYear: "2025-26",
@@ -114,12 +155,27 @@ const SAMPLE_DATA: TaxAuditInput = {
   csrExpenditureChargedToPl: 80_000,
 };
 
+/** An empty desk: nothing in it is anybody's figure. */
+const BLANK: TaxAuditInput = {
+  ...SAMPLE_DATA, entityName: "", pan: "", grossTurnover: 0, netProfitPerProfitLoss: 0,
+  msmeInvoices: [], cashExpenditures: [], tdsDefaults: [], statutoryLiabilities: [],
+  personalExpensesChargedToPl: 0, penaltiesAndFinesChargedToPl: 0, csrExpenditureChargedToPl: 0,
+};
+
 export default function TaxAudit3CdClient() {
   const [data, setData] = useState<TaxAuditInput>(SAMPLE_DATA);
   const [activeTab, setActiveTab] = useState<"summary" | "msme" | "cash" | "tds" | "statutory" | "report">("summary");
   const [copied, setCopied] = useState(false);
 
   const result = calculateTaxAudit3Cd(data);
+  // The tables read the same rulings as the totals above them.
+  const msmeRuling = new Map(evaluateMsmeInvoices(data.msmeInvoices).overdueInvoices.map((i) => [i.id, i.isDisallowedCurrentYear]));
+  const tdsRuling = new Map(evaluateTdsDefaults(data.tdsDefaults).breachedItems.map((i) => [i.id, i]));
+  type Lists = "msmeInvoices" | "cashExpenditures" | "tdsDefaults" | "statutoryLiabilities";
+  const add = (list: Lists, row: { id: string }) => setData((d) => ({ ...d, [list]: [...d[list], row] }));
+  const remove = (list: Lists, id: string, name: string) => (
+    <button type="button" aria-label={`Remove ${name}`} onClick={() => setData((d) => ({ ...d, [list]: d[list].filter((x) => x.id !== id) }))} className="ml-2 font-normal text-stone-400 hover:text-rose-700">Remove</button>
+  );
 
   function handleCopyReport() {
     const reportText = [
@@ -152,6 +208,14 @@ export default function TaxAudit3CdClient() {
 
   return (
     <div className="min-h-screen bg-stone-50 pb-20">
+      {data.entityName === SAMPLE_DATA.entityName && (
+        <div role="note" className="border-b border-amber-200 bg-amber-50">
+          <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 text-sm text-stone-800 sm:px-6 lg:px-8">
+            <span>These are example figures for {SAMPLE_DATA.entityName}, not yours.</span>
+            <button type="button" onClick={() => setData(BLANK)} className="rounded-lg border border-stone-300 bg-white px-3 py-1.5 text-xs font-bold hover:border-brand-600">Start with my own figures</button>
+          </div>
+        </div>
+      )}
       {/* Top Banner */}
       <div className="border-b border-stone-200 bg-white">
         <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
@@ -244,6 +308,7 @@ export default function TaxAudit3CdClient() {
                     onChange={(e) => setData({ ...data, grossTurnover: Number(e.target.value) || 0 })}
                     className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm font-semibold text-stone-800"
                   />
+                  <label className="mt-2 flex items-center gap-2 text-xs text-stone-600"><input type="checkbox" checked={Boolean(data.mostlyDigital)} onChange={(e) => setData({ ...data, mostlyDigital: e.target.checked })} /> Cash is 5% or less of receipts and of payments</label>
                 </div>
                 <div>
                   <label className="text-xs font-semibold text-stone-500">Net Profit per P&amp;L (₹)</label>
@@ -388,10 +453,10 @@ export default function TaxAudit3CdClient() {
                   </thead>
                   <tbody className="divide-y divide-stone-100">
                     {data.msmeInvoices.map((inv) => {
-                      const isDisallowed = inv.supplierType !== "medium" && !!inv.actualPaymentDate && new Date(inv.actualPaymentDate) > new Date("2026-03-31");
+                      const isDisallowed = msmeRuling.get(inv.id) === true;
                       return (
                         <tr key={inv.id} className={isDisallowed ? "bg-rose-50/40" : "hover:bg-stone-50"}>
-                          <td className="px-4 py-3 font-semibold text-stone-900">{inv.supplierName}</td>
+                          <td className="px-4 py-3 font-semibold text-stone-900">{inv.supplierName}{remove("msmeInvoices", inv.id, inv.supplierName)}</td>
                           <td className="px-3 py-3 capitalize">
                             <span className={`rounded px-1.5 py-0.5 font-bold ${
                               inv.supplierType === "micro"
@@ -429,7 +494,7 @@ export default function TaxAudit3CdClient() {
                 </table>
               </div>
 
-              {/* Add invoice trigger / guidance */}
+              <AddRow<Omit<MsmeInvoice, "id">> fields={MSME_FIELDS} what="Add bill" onAdd={(x) => add("msmeInvoices", x)} />
               <div className="mt-4 rounded-lg bg-amber-50 p-4 border border-amber-200 text-xs text-amber-900 leading-relaxed">
                 <strong>Statutory Note for CAs:</strong> In terms of Office Memorandum of Ministry of MSME dated 02.07.2021, traders (retail and wholesale) are registered only for priority sector lending and are NOT considered suppliers for Section 15 of MSMED Act. Only micro and small manufacturers and service enterprises attract Section 43B(h) disallowance.
               </div>
@@ -483,7 +548,7 @@ export default function TaxAudit3CdClient() {
                       const isBreach = item.amount > limit && !item.coveredByRule6DD;
                       return (
                         <tr key={item.id} className={isBreach ? "bg-rose-50/40" : "hover:bg-stone-50"}>
-                          <td className="px-4 py-3 font-semibold text-stone-900">{item.payeeName}</td>
+                          <td className="px-4 py-3 font-semibold text-stone-900">{item.payeeName}{remove("cashExpenditures", item.id, item.payeeName)}</td>
                           <td className="px-3 py-3 text-stone-600">{item.natureOfPayment}</td>
                           <td className="px-3 py-3">
                             <span className="rounded bg-stone-100 px-1.5 py-0.5 font-medium text-stone-700">
@@ -513,6 +578,7 @@ export default function TaxAudit3CdClient() {
                   </tbody>
                 </table>
               </div>
+              <AddRow<Omit<CashExpenditureItem, "id">> fields={CASH_FIELDS} what="Add cash payment" onAdd={(x) => add("cashExpenditures", x)} />
             </div>
           </div>
         )}
@@ -558,9 +624,9 @@ export default function TaxAudit3CdClient() {
                   </thead>
                   <tbody className="divide-y divide-stone-100">
                     {data.tdsDefaults.map((tds) => (
-                      <tr key={tds.id} className="bg-rose-50/40">
+                      <tr key={tds.id} className={tdsRuling.has(tds.id) ? "bg-rose-50/40" : "hover:bg-stone-50"}>
                         <td className="px-4 py-3 font-semibold text-stone-900">
-                          {tds.payeeName}
+                          {tds.payeeName}{remove("tdsDefaults", tds.id, tds.payeeName)}
                           <div className="text-stone-500">{tds.natureOfExpense}</div>
                         </td>
                         <td className="px-3 py-3 font-mono font-bold text-brand-700">{tds.section}</td>
@@ -570,13 +636,14 @@ export default function TaxAudit3CdClient() {
                         </td>
                         <td className="px-3 py-3 font-mono">{tds.returnDueDate}</td>
                         <td className="px-4 py-3 font-mono font-bold text-right text-rose-700">
-                          ₹{Math.round(tds.amount * 0.30).toLocaleString("en-IN")}
+                          ₹{(tdsRuling.get(tds.id)?.disallowance ?? 0).toLocaleString("en-IN")}
                         </td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
               </div>
+              <AddRow<Omit<TdsDefaultItem, "id">> fields={TDS_FIELDS} what="Add expense" onAdd={(x) => add("tdsDefaults", { ...x, tdsPaidToGovt: x.dateOfDepositWithGovt ? x.tdsDeducted : 0, returnDueDate: RETURN_DUE } as TdsDefaultItem)} />
             </div>
           </div>
         )}
@@ -617,7 +684,7 @@ export default function TaxAudit3CdClient() {
                   <tbody className="divide-y divide-stone-100">
                     {data.statutoryLiabilities.map((item) => (
                       <tr key={item.id} className={item.unpaidAmount > 0 ? "bg-rose-50/40" : "hover:bg-stone-50"}>
-                        <td className="px-4 py-3 font-semibold text-stone-900">{item.head.replace(/_/g, " ")}</td>
+                        <td className="px-4 py-3 font-semibold text-stone-900">{item.head.replace(/_/g, " ")}{remove("statutoryLiabilities", item.id, item.head.replace(/_/g, " "))}</td>
                         <td className="px-3 py-3 font-mono text-right">₹{item.amountPayableAsOnMarch31.toLocaleString("en-IN")}</td>
                         <td className="px-3 py-3 font-mono text-right text-emerald-700">₹{item.paidBeforeDueDate139.toLocaleString("en-IN")}</td>
                         <td className="px-3 py-3 font-mono font-bold text-right text-rose-700">₹{item.unpaidAmount.toLocaleString("en-IN")}</td>
@@ -637,6 +704,7 @@ export default function TaxAudit3CdClient() {
                   </tbody>
                 </table>
               </div>
+              <AddRow<Omit<StatutoryLiabilityItem, "id">> fields={DUES_FIELDS} what="Add amount due" onAdd={(x) => add("statutoryLiabilities", { ...x, paidAfterDueDate: 0, unpaidAmount: Math.max(0, x.amountPayableAsOnMarch31 - x.paidBeforeDueDate139), dueDate139: RETURN_DUE } as StatutoryLiabilityItem)} />
 
               {/* General Inadmissible Inputs */}
               <div className="mt-8 border-t border-stone-200 pt-6">

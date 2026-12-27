@@ -16,6 +16,7 @@ const inr = (n: number) => "₹" + Math.round(n).toLocaleString("en-IN");
 export default function ClientWorkbookWidget() {
   const [clients, setClients] = useState<RosterClient[]>([]);
   const [search, setSearch] = useState("");
+  const [firm, setFirm] = useState("");
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -23,6 +24,7 @@ export default function ClientWorkbookWidget() {
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => {
         if (Array.isArray(d?.items)) setClients(d.items);
+        if (d?.book?.firm) setFirm(d.book.firm);
       })
       .catch(() => {})
       .finally(() => setLoading(false));
@@ -103,7 +105,7 @@ export default function ClientWorkbookWidget() {
                     </td>
                     <td className="py-2.5 text-right">
                       <Link
-                        href={`/app?client=${encodeURIComponent(c.label)}`}
+                        href={`/app?client=${encodeURIComponent(c.label)}${firm ? `&firm=${encodeURIComponent(firm)}` : ""}`}
                         className="rounded-md bg-brand-600/30 border border-brand-500/40 px-2 py-1 text-[11px] font-bold text-brand-300 hover:bg-brand-600/50 transition"
                       >
                         Open ↗
@@ -118,7 +120,7 @@ export default function ClientWorkbookWidget() {
       </div>
 
       <div className="mt-4 pt-3 border-t border-stone-800 flex items-center justify-between text-xs">
-        <span className="text-[11px] text-stone-500">Protected by Supabase Row-Level Security &amp; Team Roles.</span>
+        <span className="text-[11px] text-stone-500">Each person in your team sees what their role allows.</span>
         <div className="flex items-center gap-2">
           <Link
             href="/tools/bulk-compute"

@@ -4,6 +4,8 @@
  * Section 44AB of Income-tax Act, 1961 and Sections 58/59 of Income-tax Act, 2025.
  */
 
+import { indiaToday, msmedInterest } from "./bankRate";
+
 export interface MsmeInvoice {
   id: string;
   supplierName: string;
@@ -58,6 +60,8 @@ export interface TaxAuditInput {
   pan: string;
   entityType: "proprietorship" | "partnership" | "llp" | "private_limited" | "public_limited";
   grossTurnover: number;
+  /** Cash is 5% or less of receipts and of payments. Left out: the ₹1 crore limit applies. */
+  mostlyDigital?: boolean;
   netProfitPerProfitLoss: number;
   msmeInvoices: MsmeInvoice[];
   cashExpenditures: CashExpenditureItem[];
@@ -124,7 +128,7 @@ export function evaluateMsmeInvoices(
     // Statutory allowable credit period: 15 days without agreement, capped at 45 days with agreement
     const maxDays = inv.hasWrittenAgreement ? Math.min(inv.agreedDays ?? 45, 45) : 15;
     const statutoryDueDateObj = new Date(invDate);
-    statutoryDueDateObj.setDate(statutoryDueDateObj.getDate() + maxDays);
+    statutoryDueDateObj.setUTCDate(statutoryDueDateObj.getUTCDate() + maxDays);
     const statutoryDueDate = statutoryDueDateObj.toISOString().slice(0, 10);
 
     const actualDateObj = inv.actualPaymentDate ? new Date(inv.actualPaymentDate) : null;
@@ -136,7 +140,9 @@ export function evaluateMsmeInvoices(
     // 1. Payment was NOT made within statutory due date (15/45 days)
     // 2. AND was outstanding / paid after FY end (31st March)
     // Note: Proviso to 43B (filing due date) explicitly does NOT apply to 43B(h)!
-    const isDisallowedCurrentYear = (!isPaid || paidAfterDueDate) && unpaidByFyEnd;
+    // A bill unpaid at the year end but still inside its 15 or 45 days is not disallowed.
+    const pastDue = isPaid ? paidAfterDueDate : statutoryDueDate < indiaToday();
+    const isDisallowedCurrentYear = pastDue && unpaidByFyEnd;
 
     let daysDelayed = 0;
     if (!isPaid) {
@@ -150,14 +156,9 @@ export function evaluateMsmeInvoices(
       disallowedAmount += inv.invoiceAmount;
     }
 
-    // Section 16 MSMED Act Interest: 3x RBI bank rate (approx ~19.5% to 20% p.a.), compounded monthly
-    if (daysDelayed > 0) {
-      const monthlyRate = (0.065 * 3) / 12; // ~19.5% p.a.
-      const months = daysDelayed / 30;
-      const compoundFactor = Math.pow(1 + monthlyRate, months) - 1;
-      const interest = Math.round(inv.invoiceAmount * compoundFactor);
-      ineligibleInterest += interest;
-    }
+    // Section 16 interest for this year: from the due date to payment, or to the year end if that came first.
+    const until = [inv.actualPaymentDate?.slice(0, 10) ?? indiaToday(), fyEnd].sort()[0];
+    ineligibleInterest += Math.round(msmedInterest(inv.invoiceAmount, statutoryDueDate, until));
 
     return {
       ...inv,
@@ -266,9 +267,9 @@ export function calculateTaxAudit3Cd(input: TaxAuditInput): TaxAuditReportResult
   const auditQualifications: string[] = [];
 
   // 1. Audit Applicability Check
-  // Digital heavy threshold: ₹10 Cr; Standard threshold: ₹1 Cr
-  const turnoverLimit = 100_000_000;
-  const isAuditMandatory = input.grossTurnover > 10_000_000;
+  // ₹10 crore when cash is 5% or less of receipts and of payments; otherwise ₹1 crore
+  const turnoverLimit = input.mostlyDigital ? 100_000_000 : 10_000_000;
+  const isAuditMandatory = input.grossTurnover > turnoverLimit;
 
   // 2. Clause 43B(h): MSME Overdue Payments
   const msmeEval = evaluateMsmeInvoices(input.msmeInvoices);
