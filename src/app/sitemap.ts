@@ -8,6 +8,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${base}/platform`, changeFrequency: "monthly", priority: 0.8 },
     { url: `${base}/connectors`, changeFrequency: "monthly", priority: 0.8 },
     { url: `${base}/app`, changeFrequency: "weekly", priority: 0.9 },
+    { url: `${base}/tools/world`, changeFrequency: "weekly", priority: 0.9 },
     { url: `${base}/tools/tax-audit-3cd`, changeFrequency: "weekly", priority: 0.9 },
     { url: `${base}/tools/turnover-reconciliation`, changeFrequency: "weekly", priority: 0.9 },
     { url: `${base}/tools/act-2025`, changeFrequency: "weekly", priority: 0.9 },

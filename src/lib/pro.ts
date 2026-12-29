@@ -105,6 +105,11 @@ export const PRO_TOOLS: ProTool[] = [
     href: "/tools/property", segment: "practitioner", tier: "free",
   },
   {
+    id: "world", title: "Tax by Country", icon: "🌍",
+    desc: "Who charges the VAT when you sell abroad, take-home pay in 16 countries, US sales tax by state, and a check on 45 countries' tax numbers.",
+    href: "/tools/world", segment: "practitioner", tier: "free",
+  },
+  {
     id: "residency", title: "Status & Gifts Desk", icon: "🌏",
     desc: "s.6 residential status (ROR/RNOR/NR) with every day-count relaxation, plus the s.56(2)(x) gift-taxability checker.",
     href: "/tools/residency", segment: "practitioner", tier: "free",

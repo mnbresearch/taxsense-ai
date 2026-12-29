@@ -2,7 +2,7 @@
  * TaxSense AI — Model Context Protocol (MCP) Server Engine
  * Protocol: JSON-RPC 2.0 (MCP 2024-11-05 / 2025-03-26 Streamable HTTP compatible)
  *
- * Exposes 10 deterministic Indian Direct Tax tools, 4 statutory resources, and 3 CA prompt workflows
+ * Exposes 17 deterministic tax tools, 4 statutory resources, and 3 CA prompt workflows
  * backed directly by the verified TaxSense tax-engine modules.
  */
 import { safeParseProfile } from "@/lib/tax-engine/validate";
@@ -20,6 +20,7 @@ import { auditApplicability, partnerRemuneration } from "@/lib/audit44ab";
 import { TDS_SECTIONS } from "@/lib/tdsRates";
 import { NEW_REGIME_SLABS, REBATE_87A, STANDARD_DEDUCTION } from "@/lib/tax-engine/constants";
 import { calculateTaxAudit3Cd, type TaxAuditInput } from "@/lib/taxAudit3cd";
+import { COUNTRY_TAX, checkTaxNumber, countryTaxCard, findTaxCountry, nexusFor, personalTax, sellingInto, PERSONAL_COUNTRIES, type StateSales } from "@/lib/world";
 import { computeTurnoverReconciliation, type TurnoverReconInput } from "@/lib/turnoverRecon";
 
 export const MCP_SERVER_INFO = {
@@ -27,7 +28,7 @@ export const MCP_SERVER_INFO = {
   version: "2.0.0",
   protocolVersion: "2024-11-05",
   description:
-    "Autonomous Indian Income-tax & CA Practice MCP Server (Income-tax Act 1961 ↔ Income-tax Act 2025 & Finance Act 2026).",
+    "Indian Income-tax and CA practice (Income-tax Act 1961 ↔ Income-tax Act 2025 & Finance Act 2026), and tax by country for the rest of the world.",
 };
 
 export interface McpToolDef {
@@ -270,6 +271,31 @@ export const MCP_TOOLS: McpToolDef[] = [
       },
     },
   },
+  {
+    name: "country_tax",
+    description: "Headline VAT or GST, company tax, withholding, top personal rate, company return dates and e-invoicing for one of 146 countries, with source and review date.",
+    inputSchema: { type: "object", required: ["country"], properties: { country: { type: "string", description: "Name or two-letter code, e.g. 'Germany' or 'DE'" } } },
+  },
+  {
+    name: "selling_abroad",
+    description: "Who accounts for VAT when a business in one country sells into another, what the invoice should say, and what is still to check.",
+    inputSchema: { type: "object", required: ["from", "to"], properties: { from: { type: "string" }, to: { type: "string" }, what: { type: "string", enum: ["goods", "services"] }, buyer: { type: "string", enum: ["business", "consumer"] }, taxNumber: { type: "string", description: "The buyer's VAT or tax number, if given" } } },
+  },
+  {
+    name: "personal_tax_abroad",
+    description: `National income tax and employee contributions on a year's income, line by line, with what is left out. Countries: ${PERSONAL_COUNTRIES.map((p) => p.cc).join(", ")}. For India use compute_tax.`,
+    inputSchema: { type: "object", required: ["country", "income"], properties: { country: { type: "string" }, income: { type: "number", description: "A year, in the country's currency" }, year: { type: "string" }, options: { type: "object", description: "e.g. { status: 'joint' }, { where: 'scot' }, { parts: '2' }, { age: '65' }" } } },
+  },
+  {
+    name: "us_sales_tax_registration",
+    description: "Compare sales into US states with each state's economic nexus line and say where a seller must register, where it is close, and where it is not.",
+    inputSchema: { type: "object", required: ["states"], properties: { states: { type: "array", items: { type: "object", properties: { state: { type: "string" }, sales: { type: "number" }, orders: { type: "number" }, presence: { type: "boolean", description: "Staff, stock or an office there" } } } } } },
+  },
+  {
+    name: "check_tax_number",
+    description: "Check the shape and check digit of a VAT, GST or business number from 45 countries. Says nothing about whose it is; links the official register.",
+    inputSchema: { type: "object", required: ["number"], properties: { number: { type: "string" }, country: { type: "string" } } },
+  },
 ];
 
 export const MCP_RESOURCES = [
@@ -469,6 +495,35 @@ export function executeMcpTool(name: string, args: Record<string, unknown> = {})
           totalScheduled: DEADLINES.length,
         },
       };
+    }
+
+    case "country_tax": {
+      const c = findTaxCountry(args.country);
+      if (!c) return { isError: true, data: { error: `We hold no rates for that place. ${COUNTRY_TAX.length} countries are held; give a name or a two-letter code.` } };
+      return { isError: false, data: countryTaxCard(c.cc) };
+    }
+
+    case "selling_abroad": {
+      const r = sellingInto({ from: String(args.from ?? ""), to: String(args.to ?? ""), what: args.what === "goods" ? "goods" : "services", buyer: args.buyer === "consumer" ? "consumer" : "business", taxNumber: typeof args.taxNumber === "string" ? args.taxNumber : undefined });
+      return { isError: "error" in r, data: r };
+    }
+
+    case "personal_tax_abroad": {
+      const c = findTaxCountry(args.country);
+      const o = args.options && typeof args.options === "object" && !Array.isArray(args.options) ? Object.fromEntries(Object.entries(args.options).map(([k, v]) => [k, String(v)])) : {};
+      const r = personalTax(c?.cc ?? "", Number(args.income), typeof args.year === "string" ? args.year : undefined, o);
+      return { isError: "error" in r, data: r };
+    }
+
+    case "us_sales_tax_registration": {
+      const rows = (Array.isArray(args.states) ? args.states : []).slice(0, 60).map((x): StateSales => ({ state: String(x?.state ?? ""), sales: Number(x?.sales) || 0, orders: x?.orders === undefined ? undefined : Number(x.orders) || 0, presence: x?.presence === true }));
+      if (!rows.length) return { isError: true, data: { error: "Give `states`: [{ state, sales, orders?, presence? }]." } };
+      return { isError: false, data: { states: nexusFor(rows) } };
+    }
+
+    case "check_tax_number": {
+      const c = findTaxCountry(args.country), r = checkTaxNumber(String(args.number ?? ""), c?.cc ?? null);
+      return r ? { isError: false, data: r } : { isError: true, data: { error: "Name the country: the number does not start with a code we know." } };
     }
 
     case "check_44ab_tax_audit": {

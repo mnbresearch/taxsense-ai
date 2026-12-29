@@ -8,12 +8,13 @@ const SECTIONS = [
   { id: "overview", num: "01", label: "Start here" },
   { id: "screens", num: "02", label: "AI Studio" },
   { id: "notice-room", num: "03", label: "Notice Room" },
-  { id: "integrations", num: "04", label: "APIs & Connectors" },
-  { id: "simulator", num: "05", label: "Live Sandbox" },
-  { id: "capabilities", num: "06", label: "Architecture" },
-  { id: "compare", num: "07", label: "Comparison" },
-  { id: "mnb", num: "08", label: "MNB Research" },
-  { id: "pricing", num: "09", label: "Pricing" },
+  { id: "world", num: "04", label: "Tax by Country" },
+  { id: "integrations", num: "05", label: "APIs & Connectors" },
+  { id: "simulator", num: "06", label: "Live Sandbox" },
+  { id: "capabilities", num: "07", label: "Architecture" },
+  { id: "compare", num: "08", label: "Comparison" },
+  { id: "mnb", num: "09", label: "MNB Research" },
+  { id: "pricing", num: "10", label: "Pricing" },
 ];
 
 export default function FlowySectionNav() {

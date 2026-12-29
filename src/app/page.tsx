@@ -7,6 +7,7 @@ import InteractiveSimulatorTabs from "./InteractiveSimulatorTabs";
 import FlowySectionNav from "./FlowySectionNav";
 import { PRO_TOOLS, type ProTool } from "@/lib/pro";
 import { nextDeadline } from "@/lib/deadlines";
+import { TAX_COUNTS, sellingInto } from "@/lib/world";
 
 /**
  * Landing page — Sovereign AI Brand Identity inspired by Sarvam.ai.
@@ -62,7 +63,7 @@ function ToolCards({ ids }: { ids: string[] }) {
 const INTEGRATIONS = [
   {
     code: "MCP 2.0",
-    title: "12-Tool Model Context Protocol",
+    title: "17-Tool Model Context Protocol",
     desc: "Native JSON-RPC 2.0 endpoint (/api/v1/mcp) for Claude Desktop, Cursor, and Antigravity agents.",
     href: "/developers",
   },
@@ -145,7 +146,7 @@ const KEY_FACTORS = [
 
 const COMPARE_ROWS = [
   ["1961 <-> 2025 Act Crosswalk", "Dual-Act Translator + FA 2026", "Static blogs", "None", "Delayed patches", "Split utilities"],
-  ["AI Agent MCP Server", "12 Native MCP Tools (/api/v1/mcp)", "None", "None", "Offline DB", "None"],
+  ["AI Agent MCP Server", "17 Native MCP Tools (/api/v1/mcp)", "None", "None", "Offline DB", "None"],
   ["REST APIs & Webhooks", "Scoped tsk_ Keys + HMAC Webhooks", "Enterprise ₹2L+ only", "None", "No cloud API", "ERI restricted"],
   ["Form 3CD Clause 43B(h)", "Auto MSME 15/45d + ICAI Notes", "Manual only", "None", "Legacy dongle", "Offline JSON"],
   ["GSTR vs ITR Reconciliation", "Auto Delta + s.143(1) Letter", "Excel sheet", "None", "Disconnected", "Issues notice"],
@@ -156,6 +157,7 @@ const COMPARE_ROWS = [
 
 export default function Landing() {
   const dl = nextDeadline();
+  const sale = sellingInto({ from: "IN", to: "DE", what: "services", buyer: "business", taxNumber: "DE136695976" });
 
   return (
     <main className="min-h-screen bg-[#FAF9F6] text-stone-900 selection:bg-[#2B32B2] selection:text-white">
@@ -244,7 +246,7 @@ export default function Landing() {
           </h1>
 
           <p className="mx-auto mt-6 max-w-2xl text-sm sm:text-lg text-stone-600 leading-relaxed">
-            For Chartered Accountants, finance teams, and Indian taxpayers. Compare Old vs New Regime, audit Clause 43B(h), reconcile GSTR-1, and connect agents via 12 MCP tools — backed by 434 automated tests.
+            For Chartered Accountants, finance teams, and Indian taxpayers, with tax by country for work that crosses a border. Compare Old vs New Regime, audit Clause 43B(h), reconcile GSTR-1, and connect agents via 17 MCP tools — backed by 434 automated tests.
           </p>
 
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
@@ -291,7 +293,7 @@ export default function Landing() {
           <div className="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-4 text-left sm:text-center">
             {[
               ["Act 1961 <-> 2025", "Dual-Act + FA 2026"],
-              ["12 MCP Tools", "REST APIs & Webhooks"],
+              ["17 MCP Tools", "REST APIs & Webhooks"],
               ["280+ Rules", "434 automated tests"],
               ["ITR-1 to ITR-7", "Form 3CD & GSTR Recon"],
             ].map(([title, sub]) => (
@@ -358,6 +360,34 @@ export default function Landing() {
             </dl>
             <figcaption className="border-t border-stone-200 px-5 py-3 text-xs text-stone-500">An example notice, read by the same rules you will use.</figcaption>
           </figure>
+        </div>
+      </section>
+
+      <section id="world" className="border-t border-stone-200/80 bg-white px-4 py-16 sm:px-6 sm:py-24">
+        <div className="mx-auto grid max-w-6xl items-center gap-10 lg:grid-cols-[1.05fr_1fr] xl:pl-16">
+          <div>
+            <h2 className="text-3xl font-extrabold tracking-tight text-stone-900 sm:text-5xl">
+              Your customer is abroad.{" "}
+              <span className="font-serif font-normal italic text-[#2B32B2]">Who charges the tax?</span>
+            </h2>
+            <p className="mt-4 max-w-xl text-base leading-relaxed text-stone-600">
+              Name the two countries and get the answer, the words for the invoice, and a check on the customer&apos;s tax number. See what is left of a salary in {TAX_COUNTS.personal} countries, which US states you must register in, and the VAT, company tax and filing dates of {TAX_COUNTS.countries}.
+            </p>
+            <div className="mt-7 flex flex-wrap gap-3">
+              <Link href="/tools/world" className="inline-flex min-h-[44px] items-center rounded-full bg-stone-900 px-7 py-3 text-sm font-bold text-white transition hover:bg-[#2B32B2]">Check a sale abroad</Link>
+              <Link href="/tools/world?tab=pay" className="inline-flex min-h-[44px] items-center rounded-full border border-stone-300 bg-white px-6 py-3 text-sm font-semibold text-stone-800 transition hover:border-stone-500">Work out take-home pay</Link>
+            </div>
+          </div>
+          {"error" in sale ? null : (
+            <figure className="rounded-2xl border border-stone-200 bg-[#FAF9F6] shadow-lg">
+              <p className="border-b border-stone-200 p-5 text-sm text-stone-600">A studio in Pune bills a company in Germany for design work.</p>
+              <p className="px-5 pt-4 text-lg font-bold leading-snug text-stone-900">{sale.headline}</p>
+              <dl className="divide-y divide-stone-200/80 px-5 text-sm">
+                {sale.points.slice(0, 2).map((p) => <div key={p.title} className="py-3.5"><dt className="font-semibold text-stone-900">{p.title}</dt><dd className="mt-0.5 text-stone-600">{p.say}</dd></div>)}
+              </dl>
+              <figcaption className="border-t border-stone-200 px-5 py-3 text-xs text-stone-500">Worked out on this page by the same rules you will use.</figcaption>
+            </figure>
+          )}
         </div>
       </section>
 
@@ -633,7 +663,7 @@ export default function Landing() {
                 price: "₹19,999",
                 period: "/ month",
                 factor: "Corporates & FinTech APIs",
-                items: ["Corporate 115BAA vs MAT 115JB", "12-Tool MCP Server + REST APIs", "Signed HMAC Webhooks & 24Q/26Q", "Dedicated SLA & B2B GST ITC"],
+                items: ["Corporate 115BAA vs MAT 115JB", "17-Tool MCP Server + REST APIs", "Signed HMAC Webhooks & 24Q/26Q", "Dedicated SLA & B2B GST ITC"],
                 cta: "Get Enterprise",
                 href: "/pricing",
                 featured: false,
