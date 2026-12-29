@@ -102,7 +102,7 @@ const INTEGRATIONS = [
 const KEY_FACTORS = [
   {
     code: "01",
-    tag: "Dual-Act 1961 <-> 2025",
+    tag: "Dual-Act 1961 ↔ 2025",
     title: "Zero Statutory Blindspots",
     desc: "Translates sections seamlessly between the 1961 Act and Income-tax Act, 2025 with Finance Act 2026 marks.",
     href: "/tools/act-2025",
@@ -132,7 +132,7 @@ const KEY_FACTORS = [
     code: "05",
     tag: "Veritas Proof",
     title: "Cryptographic Statutory Trail",
-    desc: "Every API and MCP computation emits a SHA-256 deterministic digest and exact section citations across 467 automated tests.",
+    desc: "Every API and MCP computation emits a SHA-256 deterministic digest and exact section citations across 490+ automated tests.",
     href: "/developers",
   },
   {
@@ -145,7 +145,7 @@ const KEY_FACTORS = [
 ];
 
 const COMPARE_ROWS = [
-  ["1961 <-> 2025 Act Crosswalk", "Dual-Act Translator + FA 2026", "Static blogs", "None", "Delayed patches", "Split utilities"],
+  ["1961 ↔ 2025 Act Crosswalk", "Dual-Act Translator + FA 2026", "Static blogs", "None", "Delayed patches", "Split utilities"],
   ["AI Agent MCP Server", "17 Native MCP Tools (/api/v1/mcp)", "None", "None", "Offline DB", "None"],
   ["REST APIs & Webhooks", "Scoped tsk_ Keys + HMAC Webhooks", "Enterprise ₹2L+ only", "None", "No cloud API", "ERI restricted"],
   ["Form 3CD Clause 43B(h)", "Auto MSME 15/45d + ICAI Notes", "Manual only", "None", "Legacy dongle", "Offline JSON"],
@@ -246,7 +246,7 @@ export default function Landing() {
           </h1>
 
           <p className="mx-auto mt-6 max-w-2xl text-sm sm:text-lg text-stone-600 leading-relaxed">
-            For Chartered Accountants, finance teams, and Indian taxpayers, with tax by country for work that crosses a border. Compare Old vs New Regime, audit Clause 43B(h), reconcile GSTR-1, and connect agents via 17 MCP tools — backed by 434 automated tests.
+            For Chartered Accountants, finance teams, and Indian taxpayers, with tax by country for work that crosses a border. Compare Old vs New Regime, audit Clause 43B(h), reconcile GSTR-1, and connect agents via 17 MCP tools — backed by 490+ automated tests.
           </p>
 
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
@@ -292,9 +292,9 @@ export default function Landing() {
           {/* 4-Metric Sovereign Proof Strip */}
           <div className="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-4 text-left sm:text-center">
             {[
-              ["Act 1961 <-> 2025", "Dual-Act + FA 2026"],
+              ["Act 1961 ↔ 2025", "Dual-Act + FA 2026"],
               ["17 MCP Tools", "REST APIs & Webhooks"],
-              ["280+ Rules", "434 automated tests"],
+              ["280+ Rules", "490+ automated tests"],
               ["ITR-1 to ITR-7", "Form 3CD & GSTR Recon"],
             ].map(([title, sub]) => (
               <div key={title} className="rounded-2xl border border-stone-200/80 bg-white p-4 shadow-xs">
@@ -587,7 +587,7 @@ export default function Landing() {
                   Engineered by MNB Research x Abrobot.ai
                 </h2>
                 <p className="mt-2 text-xs sm:text-sm text-stone-600 leading-relaxed">
-                  Part of the MNB Research AI product suite across voice (OMNI), law (NyayaAI), tax (TaxSense), audit (AuditFlow), and operations (Cortex). Protected by Supabase Row-Level Security, browser sandboxing, and 434 automated tests.
+                  Part of the MNB Research AI product suite across voice (OMNI), law (NyayaAI), tax (TaxSense), audit (AuditFlow), and operations (Cortex). Protected by Supabase Row-Level Security, browser sandboxing, and 490+ automated tests.
                 </p>
               </div>
               <div className="flex flex-col sm:flex-row gap-3 flex-none">
