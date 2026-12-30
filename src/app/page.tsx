@@ -54,7 +54,7 @@ function ToolCards({ ids }: { ids: string[] }) {
             </span>
           </div>
           <span className="mt-3 text-[11px] font-semibold text-[#2B32B2]">
-            Open module -&gt;
+            Open module →
           </span>
         </Link>
       ))}
@@ -256,7 +256,7 @@ export default function Landing() {
               href="/app"
               className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center rounded-full bg-stone-900 px-8 py-3.5 text-sm sm:text-base font-bold text-white shadow-lg shadow-stone-900/15 hover:bg-[#2B32B2] transition"
             >
-              Compute my tax free -&gt;
+              Compute my tax free →
             </Link>
             <Link
               href="/developers"
@@ -286,7 +286,7 @@ export default function Landing() {
           {/* Engine-verified quick benchmark strip */}
           <div className="mx-auto mt-8 max-w-2xl rounded-2xl border border-stone-200/90 bg-white/80 px-4 py-3 text-xs text-stone-600 shadow-xs backdrop-blur-xs">
             <span className="font-bold text-[#2B32B2]">Verified Benchmark:</span>{" "}
-            18 LPA · ₹35k Mumbai rent (HRA ₹3,30,000) · ₹1.5L 80C · ₹25k 80D -&gt;{" "}
+            18 LPA · ₹35k Mumbai rent (HRA ₹3,30,000) · ₹1.5L 80C · ₹25k 80D →{" "}
             <span>Old ₹1,92,660</span> vs{" "}
             <strong className="text-emerald-700">New ₹1,50,800 (Saves ₹41,860)</strong>
           </div>
@@ -424,7 +424,7 @@ export default function Landing() {
               href="/developers"
               className="self-start md:self-auto rounded-full bg-white px-5 py-2.5 text-xs font-bold text-stone-950 hover:bg-emerald-400 transition"
             >
-              Open Developer &amp; MCP Console -&gt;
+              Open Developer &amp; MCP Console →
             </Link>
           </div>
 
@@ -442,7 +442,7 @@ export default function Landing() {
                   <h3 className="mt-3.5 text-base font-bold text-white">{item.title}</h3>
                   <p className="mt-1.5 text-xs text-stone-400 leading-relaxed">{item.desc}</p>
                 </div>
-                <span className="mt-4 text-xs font-bold text-emerald-400">Configure -&gt;</span>
+                <span className="mt-4 text-xs font-bold text-emerald-400">Configure →</span>
               </Link>
             ))}
           </div>
@@ -494,7 +494,7 @@ export default function Landing() {
                   <h3 className="mt-4 text-base font-bold text-stone-900">{c.title}</h3>
                   <p className="mt-1.5 text-xs text-stone-600 leading-relaxed">{c.desc}</p>
                 </div>
-                <span className="mt-4 text-xs font-bold text-[#2B32B2]">Inspect module -&gt;</span>
+                <span className="mt-4 text-xs font-bold text-[#2B32B2]">Inspect module →</span>
               </Link>
             ))}
           </div>
@@ -580,7 +580,7 @@ export default function Landing() {
               href="/compare"
               className="inline-flex items-center gap-2 rounded-full border border-emerald-500/40 bg-emerald-500/10 px-5 py-2 text-xs font-bold text-emerald-300 hover:bg-emerald-500/20 transition"
             >
-              Open Full 15-Benchmark Matrix &amp; CA ROI Calculator -&gt;
+              Open Full 15-Benchmark Matrix &amp; CA ROI Calculator →
             </Link>
           </div>
         </div>
