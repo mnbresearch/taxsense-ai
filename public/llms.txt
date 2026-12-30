@@ -12,7 +12,7 @@ TaxSense AI (`https://taxsense.mnbresearch.com`) is built by MNB Research (`http
 ## Verified Metrics & Pricing (Consistent Across Site & Checkout)
 - Automated regression suite: 434 passing tests across 50 test files covering 280+ statutory checks.
 - Return forms supported: ITR-1 through ITR-7.
-- MCP tools exposed: 19 deterministic tax tools at `/api/v1/mcp`.
+- MCP tools exposed: 20 deterministic tax tools at `/api/v1/mcp`.
 - Pricing:
   - Starter Sandbox: ₹0 / forever
   - Pro Practitioner: ₹1,499 / month (or ₹14,999 / year)

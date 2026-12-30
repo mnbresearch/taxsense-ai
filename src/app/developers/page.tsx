@@ -30,7 +30,7 @@ export default function Developers() {
 
       <h2 className={H2}>1. Model Context Protocol (MCP) Server for CA AI Agents</h2>
       <p className="mt-2 text-sm text-stone-600">
-        Give your AI copilot <strong>19 deterministic tax tools</strong> (reading a notice, checking a return, tax by country, selling abroad, US sales tax, tax number checks, Dual-Regime Compute, 500-client Batch Compute, 1961 ↔ 2025 Act Crosswalk, High-Court Notice Petition Drafting, 234A/B/C Rule 119A Interest, Corporate 115BAA/MAT, Crypto 115BBH, 44AB Audit Check, Form 16 Parsing, and Statutory Deadlines) without hallucinated tax math.
+        Give your AI copilot <strong>20 deterministic tax tools</strong> (reading a notice, checking a return, tax by country, selling abroad, US sales tax, tax number checks, Dual-Regime Compute, 500-client Batch Compute, 1961 ↔ 2025 Act Crosswalk, High-Court Notice Petition Drafting, 234A/B/C Rule 119A Interest, Corporate 115BAA/MAT, Crypto 115BBH, 44AB Audit Check, Form 16 Parsing, and Statutory Deadlines) without hallucinated tax math.
       </p>
       <pre className={code}>{`// Add to claude_desktop_config.json / .cursor/mcp.json / Antigravity MCP config
 {
@@ -88,7 +88,7 @@ export default function Developers() {
         <thead className="text-xs text-stone-500"><tr><th className="py-1">Endpoint</th><th>Scope</th><th>What it does</th></tr></thead>
         <tbody className="text-stone-700">
           {[
-            ["POST /v1/mcp", "mcp:tools", "Model Context Protocol JSON-RPC 2.0 server (19 tools + statutory resources & prompts)."],
+            ["POST /v1/mcp", "mcp:tools", "Model Context Protocol JSON-RPC 2.0 server (20 tools + statutory resources & prompts)."],
             ["POST /v1/batch-compute", "compute", "Bulk compute both regimes & ITR forms across up to 500 JSON/CSV client profiles."],
             ["POST /documents/parse", "documents:parse", "Form 16 Part B / AIS text → amounts. Deterministic, no AI, nothing stored."],
             ["GET /deadlines", "deadlines:read", "Income-tax due dates (?from=YYYY-MM-DD&limit=)."],

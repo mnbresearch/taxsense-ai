@@ -42,6 +42,11 @@ export const PRO_TOOLS: ProTool[] = [
     desc: "Your return against the AIS, Form 26AS and Form 16 before it goes in: what was reported and is missing, TDS not claimed, the line behind each figure, and an Excel working.",
     href: "/tools/return-check", segment: "practitioner", tier: "free",
   },
+  {
+    id: "tds-check", title: "TDS Check", icon: "🧮",
+    desc: "Your list of payments checked before the quarterly statement: tax cut short, limits crossed, missing PANs, late deposits with interest, and the new payment codes. In Excel.",
+    href: "/tools/tds-check", segment: "practitioner", tier: "free",
+  },
   // ---------- Law students (free) ----------
   {
     id: "filing", title: "ITR Filing Kit", icon: "📋",
@@ -222,7 +227,7 @@ export const PRO_TOOLS: ProTool[] = [
   },
   {
     id: "mcp-api", title: "MCP Server & REST API Keys", icon: "🤖",
-    desc: "Connect Claude Desktop, Cursor, or Antigravity to 19 deterministic tax tools with tsk_ API keys.",
+    desc: "Connect Claude Desktop, Cursor, or Antigravity to 20 deterministic tax tools with tsk_ API keys.",
     href: "/developers", segment: "firm", tier: "free",
   },
   {

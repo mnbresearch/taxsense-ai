@@ -126,7 +126,7 @@ export function sheetRows(xml: string, shared: string[], dateStyles: ReadonlySet
     for (const c of (r[2] ?? "").matchAll(/<c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g)) {
       const a = c[1], body = c[2] ?? "", at = colOf(/r="([A-Z]+)\d+"/.exec(a)?.[1] ?? ""), type = /\bt="(\w+)"/.exec(a)?.[1], v = /<v[^>]*>([\s\S]*?)<\/v>/.exec(body)?.[1];
       let text = type === "inlineStr" ? unxml([...body.matchAll(/<t[^>]*>([\s\S]*?)<\/t>/g)].map((t) => t[1]).join("")) : type === "s" ? shared[Number(v)] ?? "" : v === undefined ? "" : unxml(v);
-      if (!type && text && dateStyles.has(Number(/\bs="(\d+)"/.exec(a)?.[1] ?? -1)) && Number(text) > 20_000 && Number(text) < 80_000) text = excelDate(Number(text));
+      if ((!type || type === "n") && text && dateStyles.has(Number(/\bs="(\d+)"/.exec(a)?.[1] ?? -1)) && Number(text) > 20_000 && Number(text) < 80_000) text = excelDate(Number(text));
       if (at >= 0 && at < 500) row[at] = text.trim();
     }
     const n = Number(/\br="(\d+)"/.exec(r[1])?.[1]) || rows.length + 1;

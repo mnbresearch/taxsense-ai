@@ -5,8 +5,8 @@ export const TEAMS: Team[] = [
   { id: "ca", name: "CA or tax practice", line: "Less copying between statements, returns and letters.", rows: [
     { job: "A client's return is ready to file", does: "Sets it beside the AIS, Form 26AS and Form 16, and counts income reported twice only once", get: "Each gap in rupees, the line it came from, and an Excel working", href: "/tools/return-check" },
     { job: "A client sends a notice", does: "Reads income-tax and GST notices, works out the time limits and finds what is wrong on the face", get: "A reply, request for time, correction, stay or appeal in Word", href: "/tools/notice-room" },
+    { job: "The TDS statement is due", does: "Checks each payment's rate, limit, PAN and deposit date, party by party through the year", get: "What to put right, the interest, and the new payment codes in Excel", href: "/tools/tds-check" },
     { job: "Tax audit season", does: "Works out the MSME, cash and TDS clauses of Form 3CD from the client's rows", get: "Figures and wording for the clause", href: "/tools/tax-audit-3cd" },
-    { job: "Regime advice for a whole list", does: "Runs up to 500 people from one CSV", get: "The better regime and the return form for each", href: "/tools/bulk-compute" },
     { job: "Staff work across many clients", does: "One client book, where an associate sees only the clients given to them", get: "Every client's position in one table", href: "/pro/clients" },
   ] },
   { id: "salaried", name: "Salaried", line: "Know the tax, claim all of it back, and file without a surprise later.", rows: [
@@ -18,7 +18,7 @@ export const TEAMS: Team[] = [
   ] },
   { id: "finance", name: "Finance team", line: "The tax side of month end, with the section beside each number.", rows: [
     { job: "GST turnover does not match the books", does: "Bridges the profit and loss account to GSTR-1, GSTR-3B and AIS", get: "A schedule that explains the gap", href: "/tools/turnover-reconciliation" },
-    { job: "Which TDS rate, and from what amount", does: "Looks it up under both Acts, with interest and late fees", get: "The rate, the section and the form", href: "/tools/tds-rates" },
+    { job: "Did we cut the right TDS?", does: "Reads the vendor payment list and finds where a yearly limit was crossed", get: "The shortfall by vendor, with interest to date", href: "/tools/tds-check" },
     { job: "Company tax rate and MAT", does: "Compares the normal rate, 115BAA and 115BAB with MAT", get: "The lowest lawful route, side by side", href: "/tools/corporate-tax" },
     { job: "A GST show-cause notice", does: "Checks the section, the last date it could be sent, and the credit rules", get: "The reply in the right form, in Word", href: "/tools/notice-room" },
     { job: "Payroll and ERP need the figures", does: "Gives the same engine by API, webhook and to AI assistants", get: "A scoped key and a test console", href: "/developers" },

@@ -2,7 +2,7 @@
  * TaxSense AI — Model Context Protocol (MCP) Server Engine
  * Protocol: JSON-RPC 2.0 (MCP 2024-11-05 / 2025-03-26 Streamable HTTP compatible)
  *
- * Exposes 19 deterministic tax tools, 4 statutory resources, and 3 CA prompt workflows
+ * Exposes 20 deterministic tax tools, 4 statutory resources, and 3 CA prompt workflows
  * backed directly by the verified TaxSense tax-engine modules.
  */
 import { safeParseProfile } from "@/lib/tax-engine/validate";
@@ -26,6 +26,7 @@ import { analyseNotice } from "@/lib/noticeRoom";
 import { analyseGstNotice, isGstNotice } from "@/lib/gstNotice";
 import { lettersFor, writeLetter, type LetterId } from "@/lib/noticeLetters";
 import { checkReturn, readReturnJson, readStatement, ASK, type Figures } from "@/lib/returnCheck";
+import { checkTds, readRows } from "@/lib/tdsCheck";
 import { computeTurnoverReconciliation, type TurnoverReconInput } from "@/lib/turnoverRecon";
 
 export const MCP_SERVER_INFO = {
@@ -309,6 +310,11 @@ export const MCP_TOOLS: McpToolDef[] = [
     inputSchema: { type: "object", required: ["text"], properties: { text: { type: "string", description: "The notice, at least 40 characters" }, receivedOn: { type: "string", description: "YYYY-MM-DD" }, returnFiledOn: { type: "string", description: "YYYY-MM-DD, income tax only" }, letter: { type: "string", enum: ["reply", "time", "rectify", "stay", "appeal"] }, name: { type: "string" }, explanation: { type: "string" } } },
   },
   {
+    name: "check_tds",
+    description: "Check a list of payments with the TDS cut on each, before the quarterly statement (tax year 2026-27, resident payees). Finds tax cut short, yearly and monthly limits crossed, missing or malformed PANs, late deposits with interest, and old section numbers with the payment code that replaces them. Bring every payment from April: the limits run through the year.",
+    inputSchema: { type: "object", required: ["payments"], properties: { payments: { type: "array", maxItems: 2000, items: { type: "object", required: ["party", "section", "date", "amount", "tds"], properties: { party: { type: "string" }, pan: { type: "string" }, section: { type: "string", description: "Payment code such as 1027, or old section such as 194J(b)" }, date: { type: "string", description: "YYYY-MM-DD, paid or credited, whichever is earlier" }, amount: { type: "number", description: "Before GST" }, tds: { type: "number" }, deposited: { type: "string", description: "YYYY-MM-DD" } } } } } },
+  },
+  {
     name: "check_return",
     description: "Compare the figures in an Indian income-tax return with the text of the AIS, Form 26AS and Form 16. Says what was reported and is missing, what each gap leads to, and TDS not claimed. Income reported by two routes is counted once. Every total carries the lines it came from.",
     inputSchema: { type: "object", required: ["statements"], properties: { statements: { type: "array", items: { type: "string" }, description: "The text of each statement" }, figures: { type: "object", description: `What the return says, in rupees. Keys: ${ASK.join(", ")}` }, returnJson: { type: "string", description: "Or the return's JSON file as text" } } },
@@ -554,6 +560,13 @@ export function executeMcpTool(name: string, args: Record<string, unknown> = {})
       const letters = lettersFor(a), want = s("letter", 10) as LetterId;
       if (want && !letters.some((l) => l.id === want)) return { isError: true, data: { error: letters.length ? `For this notice the letters are: ${letters.map((l) => l.id).join(", ")}.` : "The kind of notice could not be read, so no letter can be drafted.", analysis: a } };
       return { isError: false, data: { analysis: a, lettersAvailable: letters, ...(want ? { letter: writeLetter(want, a, [], { name: s("name"), explanation: s("explanation", 3000) }) } : {}) } };
+    }
+
+    case "check_tds": {
+      const list = (Array.isArray(args.payments) ? args.payments : []).slice(0, 2000) as Record<string, unknown>[], v = (x: Record<string, unknown>, k: string) => (x && (typeof x[k] === "string" || typeof x[k] === "number") ? String(x[k]).slice(0, 200) : "");
+      const t = readRows([["Party", "PAN", "Section or code", "Date paid or credited", "Amount before GST", "TDS cut", "Date deposited"], ...list.map((x) => ["party", "pan", "section", "date", "amount", "tds", "deposited"].map((k) => v(x, k)))]);
+      if (!t.ok) return { isError: true, data: { error: t.error } }; if (!list.some((x) => v(x, "deposited"))) t.missing.push("deposited"); if (!list.some((x) => v(x, "pan"))) t.missing.push("pan");
+      const c = checkTds(t, todayIn()); return { isError: false, data: { rows_are: "counted from 2, because the headings are row 1", ...c.totals, findings: c.findings, lines: c.lines.map((l) => ({ party: l.party, pan: l.pan, kind: l.rule.name, code: l.code, paid: l.paid, taxable: l.liable, rate: l.rate, due: l.due, cut: l.cut })), notes: c.notes, statement: c.statement } };
     }
 
     case "check_return": {

@@ -18,7 +18,7 @@ describe("Enterprise TDS Compliance & 194T Suite", () => {
   it("registry includes Section 194H at the reduced 2% rate", () => {
     const s194H = TDS_STATUTORY_REGISTRY["194H"];
     expect(s194H.standardRatePct).toBe(2);
-    expect(s194H.thresholdAnnual).toBe(15_000);
+    expect(s194H.thresholdAnnual).toBe(20_000);
   });
 
   it("registry includes Section 194Q purchase of goods at 0.1% above ₹50L", () => {

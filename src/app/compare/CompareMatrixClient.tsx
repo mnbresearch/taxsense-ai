@@ -26,7 +26,7 @@ const MATRIX_ROWS: CompareRow[] = [
   {
     category: "ai_api",
     capability: "Model Context Protocol (MCP) Server for AI Agents",
-    taxsense: "✓ Native /api/v1/mcp (19 deterministic tools)",
+    taxsense: "✓ Native /api/v1/mcp (20 deterministic tools)",
     cleartax: "✗ No MCP server",
     legacyCaDesktop: "✗ Closed desktop database",
     govtPortal: "✗ None",
