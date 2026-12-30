@@ -82,7 +82,7 @@ export default function NoticeRoom() {
       </p>
 
       <section className="mt-8">
-        <FileDrop label="Choose the notice, or drop it here" hint="PDF (locked ones too), Word or text. It is opened on your own computer." accept=".pdf,.docx,.txt" onRead={(x) => setText(x.lines.map((l) => l.text).join("\n").slice(0, 40_000))} />
+        <FileDrop label="Choose the notice, or drop it here" hint="PDF, Word, a scan or a photo of it. Locked PDFs too. It is opened on your own computer." accept=".pdf,.docx,.txt,.jpg,.jpeg,.png,.webp" onRead={(x) => setText(x.lines.map((l) => l.text).join("\n").slice(0, 40_000))} />
         <div className="mt-6 flex flex-wrap items-baseline justify-between gap-2">
           <label htmlFor="notice" className="text-sm font-semibold text-stone-800">Or paste its text</label>
           <span className="flex gap-4 text-xs font-semibold text-brand-700"><button type="button" onClick={() => setText(EXAMPLE)} className="min-h-[32px] underline">Income-tax example</button><button type="button" onClick={() => setText(GST_EXAMPLE)} className="min-h-[32px] underline">GST example</button></span>

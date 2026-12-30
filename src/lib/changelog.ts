@@ -13,6 +13,8 @@ export const CHANGELOG: ChangeEntry[] = [
       "Return Check (/tools/return-check): choose the AIS, Form 26AS and Form 16, and see what the department already holds and the return leaves out. Income reported twice is counted once, each figure shows the line it came from, and TDS you have not claimed is pointed out",
       "Notice Room reads GST notices too: DRC-01, DRC-01A, DRC-01B, DRC-01C, DRC-07, ASMT-10, REG-17, REG-03, GSTR-3A, RFD-08 and ADT-01, with the time limits of sections 73, 74 and 74A",
       "Choose the notice as a PDF or Word file. It is opened on your own computer, and a locked PDF asks for its password there",
+      "Scans and photographs are read as well: a scanned page inside a PDF, or a picture of a notice, a 26AS or a Form 16. It is read in your browser, straightened if it was taken at an angle, and marked so you check the figures",
+      "Return Check reads the new form 168 layout and the codes of the Income-tax Act, 2025, and says when the entries in an AIS do not add up to its own total",
       "Besides the reply: a request for more time, a correction, a stay of the demand, and the facts and grounds of an appeal, each as a Word file with what is still to fill in marked yellow",
       "The tax working as an Excel file with live formulas, both regimes side by side: change an input and the rest follows",
       "Corrected: the turnover letter answered an adjustment under section 143(1)(a)(vi), which has not applied to returns since assessment year 2018-19. It now explains the difference and says so",

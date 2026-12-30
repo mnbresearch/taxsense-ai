@@ -32,13 +32,20 @@ export const CATS: Record<Cat, Meta> = {
 };
 export const ASK: Cat[] = ["salary", "savings", "deposits", "refund", "dividend", "rent", "securities", "property", "business", "crypto", "winnings", "tds", "tcs"];
 
-export interface Item { from: "AIS" | "Form 26AS" | "Form 16"; cat: Cat; code: string; source: string; amount: number; line: string; duplicate?: boolean }
+export interface Item { from: "AIS" | "Form 26AS" | "Form 16"; cat: Cat; code: string; source: string; amount: number; line: string; duplicate?: boolean; check?: string }
 export type Figures = Partial<Record<Cat, number>>;
 
+const DETAIL = /\bQ[1-4]\b.*?\s((?:\d{1,3}(?:,\d{2,3})+|\d+)(?:\.\d+)?)\s+((?:\d{1,3}(?:,\d{2,3})+|\d+)(?:\.\d+)?)\s+(?:(?:\d{1,3}(?:,\d{2,3})+|\d+)(?:\.\d+)?)\s+((active|inactive)\b.*)$/i;
 const AMT = /(?:\d{1,3}(?:,\d{2,3})+|\d+)(?:\.\d{1,2})?/;
 const n = (s: string) => Math.round(Number(s.replace(/,/g, "")) * 100) / 100;
+const rs = (v: number) => `₹${Math.round(v).toLocaleString("en-IN")}`;
 const one = (s: string) => s.replace(/\s+/g, " ").trim();
 
+/** From tax year 2026-27 the statement (Form 168) prints the table of section 393 instead of 194-something: "TDS-393(1)[Table: S.No. 6(iii)]". */
+function newAct(sec: string, sub?: string, no?: string, part?: string): Cat {
+  if (sec === "2") return "salary"; if (sub !== "1") return sub === "3" && no === "7" ? "business" : "explain";
+  return ({ "1": "business", "2": "rent", "3": "property", "5": "deposits", "7": "dividend", "8": part === "VI" ? "crypto" : "business" } as Record<string, Cat>)[no ?? ""] ?? (no === "6" ? "business" : "explain");
+}
 function catOf(code: string, text: string): Cat {
   const c = code.toUpperCase().replace(/\s/g, ""), s = /(\d{3}[A-Z-]*)/.exec(c.replace(/^(TDS|TCS)-?/, ""))?.[1]?.replace(/-/g, "") ?? "";
   if (c.startsWith("SFT")) {
@@ -51,6 +58,11 @@ function catOf(code: string, text: string): Cat {
     return "explain";
   }
   if (c.startsWith("TCS") || s.startsWith("206")) return "explain";
+  const n25 = /^(?:TDS-?)?39([23])(?:\((\d)\))?(?:.*?NO\.?(\d{1,2})(?:\.?\(([IVX]+)\))?)?/.exec(c); if (n25) {
+    // The statement's own words come first: a table row can hold more than one kind of payment.
+    const w: [RegExp, Cat][] = [[/salary/i, "salary"], [/virtual digital/i, "crypto"], [/dividend|units? of (?:a )?mutual fund/i, "dividend"], [/\brent\b/i, "rent"], [/immovable property/i, "property"], [/interest/i, "deposits"], [/winning|lottery|online gam/i, "winnings"]];
+    return w.find(([re]) => re.test(text))?.[1] ?? newAct(n25[1], n25[2], n25[3], n25[4]);
+  }
   if (/^192/.test(s)) return "salary";
   if (/^193|^194A$/.test(s)) return "deposits";
   if (/^194$|^194K/.test(s)) return "dividend";
@@ -65,7 +77,7 @@ function catOf(code: string, text: string): Cat {
 /** One row of the AIS: a code, who reported it, how many entries, the amount. A row that wraps is joined to the next. */
 export function readAis(text: string): Item[] {
   const lines = text.split(/\r?\n/).map(one).filter(Boolean), out: Item[] = [];
-  const CODE = /\b((?:TDS|TCS|SFT)-?\s?\d{2,3}[A-Z]{0,3}(?:-?I[AB])?(?:\([A-Za-z0-9-]{2,6}\))?)(?=\s|$)/;
+  const CODE = /\b((?:TDS|TCS)-?\s?39\d(?:\(\d\))?\s?\[[^\]]{3,30}\]|(?:TDS|TCS|SFT)-?\s?\d{2,3}[A-Z]{0,3}(?:-?I[AB])?(?:\([A-Za-z0-9-]{2,6}\))?)(?=\s|$)/;
   for (let i = 0; i < lines.length; i++) {
     const m = CODE.exec(lines[i]); if (!m || !/^(?:\d{1,4}\s+)?$/.test(lines[i].slice(0, m.index))) continue;
     let row = lines[i];
@@ -78,14 +90,22 @@ export function readAis(text: string): Item[] {
     const cut = /^.*\((?:Section|SFT|u\/s)[^)]*\)\s*(?:[-–:]\s*)?/i.exec(body)?.[0] ?? "";
     const source = body.slice(cut.length).replace(/^(?:interest from (?:savings bank|deposits?|term deposits?|others)|dividend|salary)\s*/i, "").trim() || body;
     const cat = catOf(m[1], mid);
-    out.push({ from: "AIS", cat, code: m[1].replace(/\s/g, ""), source: source.slice(0, 80), amount, line: row.slice(0, 220) });
+    const item: Item = { from: "AIS", cat, code: m[1].replace(/\s/g, ""), source: source.slice(0, 80), amount, line: row.slice(0, 220) }; out.push(item);
+    // The entries under a TDS line carry the tax cut. One marked Inactive was corrected or withdrawn, and does not count.
+    if (/^TDS/i.test(m[1])) {
+      let paid = 0, tax = 0, n1 = 0;
+      for (let k = i + 1; k < lines.length && !(CODE.test(lines[k]) && /^(?:\d{1,4}\s+)?(?:TDS|TCS|SFT)/.test(lines[k])); k++) { const d = DETAIL.exec(lines[k]); if (!d || !/^active/i.test(d[4])) continue; paid += n(d[1]); tax += n(d[2]); n1++; }
+      if (tax > 0) out.push({ from: "AIS", cat: "tds", code: item.code, source: item.source, amount: Math.round(tax * 100) / 100, line: `${n1} ${n1 === 1 ? "entry" : "entries"} under ${item.code}, ${item.source}` });
+      if (n1 && Math.abs(paid - amount) > 2) item.check = `Its ${n1 === 1 ? "entry adds" : `${n1} entries add`} to ${rs(paid)}, not ${rs(amount)}.`;
+    }
   }
   return out;
 }
 
 /** Form 26AS: one heading per deductor (name, TAN, paid, tax cut, tax deposited), then its entries with the section. */
 export function read26as(text: string): Item[] {
-  const lines = text.split(/\r?\n/).map((l) => one(l.replace(/\^/g, " "))).filter(Boolean), out: Item[] = [], TAN = /\b[A-Z]{4}\d{5}[A-Z]\b/;
+  // A scan can lose the space between the row number and the section: "1192 31-Mar-2026" is row 1, section 192.
+  const lines = text.split(/\r?\n/).map((l) => one(l.replace(/\^/g, " ")).replace(/^(\d{1,2})(19[2-6][A-Z]{0,3}|206C[A-Z]*)(?=\s+\d{1,2}[-/])/, "$1 $2")).filter(Boolean), out: Item[] = [], TAN = /\b[A-Z]{4}O?[\dO]\d{4}[A-Z]\b/; // a scan can add or swap an O
   const A = String.raw`(-?\d[\d,]*(?:\.\d{1,2})?)`, tail = new RegExp(`${A}\\s+${A}\\s+${A}$`);
   let tcs = false;
   for (let i = 0; i < lines.length; i++) {
@@ -107,7 +127,7 @@ export function readForm16(text: string): Item[] {
 
 /** Which statement this is, from its own words, and what it says. */
 export function readStatement(text: string): { kind: Item["from"] | null; items: Item[] } {
-  if (/\b(?:TDS|SFT)-?\s?\d{2,3}/.test(text) || /annual information statement/i.test(text)) return { kind: "AIS", items: readAis(text) };
+  if (/\b(?:TDS|SFT)-?\s?\d{2,3}/.test(text) || /annual information statement|\bform (?:no\.? )?168\b/i.test(text)) return { kind: "AIS", items: readAis(text) };
   if (/form\s*(?:no\.?\s*)?26\s*AS|annual tax statement|total tax deducted/i.test(text)) { const items = read26as(text); if (items.length || /26\s*AS|annual tax statement/i.test(text)) return { kind: "Form 26AS", items }; }
   if (/form\s*(?:no\.?\s*)?16\b|certificate under section 203/i.test(text)) return { kind: "Form 16", items: readForm16(text) };
   return { kind: null, items: [] };
@@ -144,8 +164,8 @@ const who = (s: string) => s.toUpperCase().replace(/\b(?:LTD|LIMITED|PVT|PRIVATE
 export function countOnce(items: Item[]): Item[] {
   const g = new Map<string, Map<string, Item[]>>();
   for (const it of items) {
-    if (it.cat === "explain" || it.cat === "tds" || it.cat === "tcs") continue;
-    const k = `${it.cat}|${it.cat === "property" || (it.cat === "salary" && items.some((x) => x.from === "Form 16")) && items.filter((x) => x.cat === "salary" && x.from !== "Form 16").length <= 1 ? "all" : who(it.source)}`, route = `${it.from}|${it.code}`;
+    if (it.cat === "explain" || it.cat === "tcs") continue;
+    const k = `${it.cat}|${it.cat === "property" || (it.cat === "salary" && items.some((x) => x.from === "Form 16")) && items.filter((x) => x.cat === "salary" && x.from !== "Form 16").length <= 1 ? "all" : who(it.source)}`, route = it.cat === "tds" ? it.from : `${it.from}|${it.code}`;
     const m = g.get(k) ?? new Map<string, Item[]>(); g.set(k, m); m.set(route, [...(m.get(route) ?? []), it]);
   }
   const drop = new Set<Item>();
@@ -153,7 +173,6 @@ export function countOnce(items: Item[]): Item[] {
   return items.map((x) => (drop.has(x) ? { ...x, duplicate: true } : { ...x, duplicate: false }));
 }
 
-const rs = (v: number) => `₹${Math.round(v).toLocaleString("en-IN")}`;
 export function checkReturn(items: Item[], figures: Figures): Checked {
   const all = countOnce(items), rows: Row[] = [];
   for (const cat of ASK) {

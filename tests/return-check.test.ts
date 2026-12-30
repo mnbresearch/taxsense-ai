@@ -33,8 +33,8 @@ const row = (c: ReturnType<typeof checkReturn>, k: string) => c.rows.find((r) =>
 
 describe("the return against AIS and Form 26AS", () => {
   it("reads each AIS row, one that wraps too, and skips the detail under it", () => {
-    const a = readAis(AIS); expect(a.map((x) => [x.cat, x.amount])).toEqual([["salary", 1800000], ["deposits", 61000], ["dividend", 9000], ["savings", 8450], ["deposits", 74000], ["dividend", 9000], ["securities", 625000], ["explain", 120000]]);
-    expect(a[4].source).toBe("HDFC BANK LTD"); expect(a[0].source).toBe("NORTHWIND SOFTWARE PRIVATE LIMITED");
+    const a = readAis(AIS); expect(a.map((x) => [x.cat, x.amount])).toEqual([["salary", 1800000], ["tds", 12000], ["deposits", 61000], ["dividend", 9000], ["savings", 8450], ["deposits", 74000], ["dividend", 9000], ["securities", 625000], ["explain", 120000]]);
+    expect(a[5].source).toBe("HDFC BANK LTD"); expect(a[0].source).toBe("NORTHWIND SOFTWARE PRIVATE LIMITED");
   });
   it("counts income reported by two routes once, at the higher figure", () => {
     const c = checkReturn(items, {}); expect(row(c, "deposits").reported).toBe(74000); expect(row(c, "dividend").reported).toBe(9000); expect(row(c, "salary").reported).toBe(1800000); expect(row(c, "tds").reported).toBe(150100);
@@ -50,6 +50,28 @@ describe("the return against AIS and Form 26AS", () => {
   it("reads the figures out of a return file", () => {
     const j = JSON.stringify({ ITR: { ITR1: { ITR1_IncomeDeductions: { GrossSalary: 1800000, OthersInc: { OthersIncDtlsOthSrc: [{ OthSrcNatureDesc: "SAV", OthSrcOthAmount: 8450 }, { OthSrcNatureDesc: "IFD", OthSrcOthAmount: 74000 }] } }, TaxPaid: { TaxesPaid: { TDS: 150100, TCS: 0 } } } } });
     expect(readReturnJson(j)).toMatchObject({ form: "ITR1", figures: { salary: 1800000, savings: 8450, deposits: 74000, tds: 150100 } }); expect(readReturnJson("{}")).toBeNull(); expect(readReturnJson("hello")).toBeNull();
+  });
+  it("reads tax cut from the entries under a line, leaves out a withdrawn one, and says when they do not add up", () => {
+    const t = `Annual Information Statement (AIS)
+1 TDS-194J Fees for professional services (Section 194J) ACME DESIGN LLP (PNEA12345B) 3 90,000
+1 Q1(Apr-Jun) 30/06/2025 50,000 5,000 5,000 Active
+2 Q2(Jul-Sep) 30/09/2025 40,000 4,000 4,000 Active
+3 Q2(Jul-Sep) 30/09/2025 40,000 4,000 4,000 Inactive`;
+    const a = readAis(t); expect(a.find((x) => x.cat === "tds")?.amount).toBe(9000); expect(a[0].check).toBeUndefined();
+    expect(readAis(t.replace("3 90,000", "3 95,000"))[0].check).toContain("₹90,000, not ₹95,000");
+    const both = checkReturn([...a, { from: "Form 26AS", cat: "tds", code: "194J", source: "ACME DESIGN LLP", amount: 9000, line: "" }], {}); expect(row(both, "tds").reported).toBe(9000);
+  });
+  it("reads the new codes of Form 168, tax year 2026-27", () => {
+    const a = readAis(`Form No. 168
+1 TDS-393(1)[Table: S.No. 6(iii)] Fees for professional or technical services ACME DESIGN LLP (PNEA12345B) 2 90,000
+2 TDS-393(1)[Table: S.No. 5(ii)] Interest other than interest on securities CITY BANK LIMITED (MUMC03189E) 4 61,000
+3 TDS-393(1)[Table: S.No. 7] Dividend EASTERN INDUSTRIES LTD (MUME12345C) 1 9,000
+4 TDS-392 Salary NORTHWIND SOFTWARE PVT LTD (BLRN12345B) 12 18,00,000`);
+    expect(a.map((x) => [x.cat, x.amount])).toEqual([["business", 90000], ["deposits", 61000], ["dividend", 9000], ["salary", 1800000]]);
+  });
+  it("mends a TAN that a scan misread, and a lost space", async () => {
+    const { fixShapes } = await import("@/lib/files/readFile"); expect(fixShapes("BLRN123458 27AAPFUO939F1ZV")).toBe("BLRN12345B 27AAPFU0939F1ZV"); expect(fixShapes("18.00.000.00 1,44,000.00 1,50.000.00 12.50")).toBe("18,00,000.00 1,44,000.00 1,50,000.00 12.50"); expect(fixShapes("1234567890 INVOICE NO")).toBe("1234567890 INVOICE NO");
+    expect(readStatement("Form 26AS\n1 HDFC BANK LIMITED MUMHO3189E 61,000.00 6,100.00 6,100.00\n1194A 31-Mar-2026 F 20-May-2026 - 61,000.00 6,100.00 6,100.00").items.map((x) => x.cat)).toEqual(["tds", "deposits"]);
   });
   it("text that is not a statement gives nothing", () => { expect(readStatement("Dear customer, your account statement is attached.")).toEqual({ kind: null, items: [] }); });
   it.skipIf(!existsSync("/usr/bin/soffice"))("the Excel file adds up its own lines", () => {

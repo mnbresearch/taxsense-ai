@@ -45,7 +45,7 @@ export default function ReturnCheck() {
       <section className="mt-8 grid gap-6 lg:grid-cols-2">
         <div>
           <h2 className="text-lg font-bold text-stone-900">1. What was reported</h2>
-          <div className="mt-3"><FileDrop label="Choose AIS, Form 26AS and Form 16" hint="PDF (locked ones too), Word, CSV or text. They are read on your own computer and not uploaded." multiple onRead={(f, file) => add(f.sheets ? f.sheets.map((s) => s.rows.map((r) => r.join(" ")).join("\n")).join("\n") : f.lines.map((l) => l.text).join("\n"), file.name)} /></div>
+          <div className="mt-3"><FileDrop label="Choose AIS, Form 26AS and Form 16" hint="PDF, scan or photo, Word or CSV. Locked PDFs too. They are read on your own computer and not uploaded." multiple onRead={(f, file) => add(f.sheets ? f.sheets.map((s) => s.rows.map((r) => r.join(" ")).join("\n")).join("\n") : f.lines.map((l) => l.text).join("\n"), file.name)} /></div>
           <details className="mt-3 rounded-xl border border-stone-200 bg-white p-4 text-sm"><summary className="cursor-pointer font-semibold text-stone-800">Paste the text instead</summary>
             <textarea aria-label="Statement text" value={paste} onChange={(e) => setPaste(e.target.value)} rows={6} className="mt-3 w-full rounded-lg border border-stone-300 p-3 font-mono text-xs" />
             <button type="button" disabled={paste.trim().length < 20} onClick={() => { add(paste, "The text"); setPaste(""); }} className="mt-2 min-h-[44px] rounded-lg bg-stone-900 px-5 text-sm font-semibold text-white disabled:opacity-50">Read it</button>
@@ -86,7 +86,7 @@ export default function ReturnCheck() {
                 <p className="mt-3 text-sm leading-relaxed text-stone-700">{r.says}</p>
                 {r.status !== "match" && r.status !== "waiting" && <p className="mt-1 text-sm leading-relaxed text-stone-600">{r.fix} <span className="font-semibold text-stone-800">{r.where}.</span></p>}
                 {r.items.length > 0 && <details className="mt-2 text-sm"><summary className="cursor-pointer font-semibold text-brand-700">{r.items.length === 1 ? "The line it came from" : `The ${r.items.length} lines it came from`}</summary>
-                  <ul className="mt-2 space-y-2">{r.items.map((x, i) => <li key={i} className={`border-l-2 pl-3 ${x.duplicate ? "border-stone-200 text-stone-500" : "border-emerald-300 text-stone-800"}`}><span className="font-semibold">{x.from}, {x.code}: {rs(x.amount)}</span>{x.duplicate && " (the same money, reported twice, so not counted)"}<br /><span className="break-words font-mono text-xs">{x.line}</span></li>)}</ul>
+                  <ul className="mt-2 space-y-2">{r.items.map((x, i) => <li key={i} className={`border-l-2 pl-3 ${x.duplicate ? "border-stone-200 text-stone-500" : "border-emerald-300 text-stone-800"}`}><span className="font-semibold">{x.from}, {x.code}: {rs(x.amount)}</span>{x.duplicate && " (the same money, reported twice, so not counted)"}<br /><span className="break-words font-mono text-xs">{x.line}</span>{x.check && <span className="block text-amber-900">{x.check} Look at the entries on the portal.</span>}</li>)}</ul>
                 </details>}
               </li>
             ))}
