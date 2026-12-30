@@ -124,7 +124,7 @@ export function gstCalendar(qrmp: boolean): GstDeadline[] {
     { day: "11th of next month", what: "GSTR-1 (outward supplies)", who: qrmp ? "Monthly filers (QRMP uses IFF by 13th)" : "Monthly filers" },
     { day: qrmp ? "22nd/24th after quarter" : "20th of next month", what: "GSTR-3B + tax payment", who: qrmp ? "QRMP (date by state group; PMT-06 monthly by 25th)" : "Monthly filers" },
     { day: "18th after quarter", what: "CMP-08 (composition payment)", who: "Composition dealers" },
-    { day: "30 April", what: "GSTR-4 annual return", who: "Composition dealers" },
+    { day: "30 June", what: "GSTR-4 annual return", who: "Composition dealers" },
     { day: "31 December", what: "GSTR-9/9C annual return", who: "Turnover > ₹2cr (9C > ₹5cr)" },
   ];
   return rows;

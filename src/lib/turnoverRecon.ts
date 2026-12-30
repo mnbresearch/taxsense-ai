@@ -1,7 +1,8 @@
 /**
  * GSTR-1 / GSTR-3B / AIS vs ITR Turnover Reconciliation Engine
  * Formatted in strict compliance with ICAI Guidance Note on Turnover Reconciliation
- * and Section 143(1)(a)(vi) objection representations.
+ * and a letter explaining the difference. The adjustment in section 143(1)(a)(vi) has not been
+ * open to the department since AY 2018-19 (proviso to the section), and the letter says so.
  */
 
 export interface TurnoverReconInput {
@@ -135,11 +136,11 @@ export function computeTurnoverReconciliation(input: TurnoverReconInput): Turnov
     `BEFORE THE ASSESSING OFFICER / CENTRALIZED PROCESSING CENTRE (CPC), BENGALURU`,
     `IN THE MATTER OF: ${input.entityName || "[ASSESSEE NAME]"}`,
     `PAN: ${input.pan || "[PAN]"} | FINANCIAL YEAR: ${input.financialYear || "2025-26"}`,
-    `SUBJECT: WRITTEN SUBMISSION IN RESPONSE TO PROPOSED ADJUSTMENT UNDER SECTION 143(1)(a)(vi) FOR TURNOVER MISMATCH BETWEEN ITR AND GSTR-1 / AIS\n`,
+    `SUBJECT: EXPLANATION OF THE DIFFERENCE BETWEEN TURNOVER IN THE RETURN AND IN GSTR-1 / AIS\n`,
     `Respected Sir / Madam,`,
-    `With reference to the intimation / communication proposing adjustment under Section 143(1)(a)(vi) regarding difference between turnover reported in ITR (₹${pl.toLocaleString("en-IN")}) and GSTR-1/AIS (₹${gstr1.toLocaleString("en-IN")}), the assessee respectfully submits as follows:\n`,
+    `With reference to your communication [REFERENCE NUMBER AND DATE] about the difference between turnover reported in ITR (₹${pl.toLocaleString("en-IN")}) and GSTR-1/AIS (₹${gstr1.toLocaleString("en-IN")}), the assessee respectfully submits as follows:\n`,
     `1. STATUTORY JURISPRUDENCE — DIFFERENT TAX BASES:`,
-    `It is well settled that the levy of Goods and Services Tax (GST) is on the 'supply of goods and services' under Section 7 of the CGST Act, 2017, whereas Income Tax is chargeable on 'realized income' under Section 4 and 5 of the Income-tax Act, 1961 read with Section 145 and applicable Accounting Standards (AS-9 / Ind AS 115). Hence, turnover reported in GSTR-1 can never be mechanically equated with income in ITR without examining reconciling differences.\n`,
+    `The levy of Goods and Services Tax (GST) is on the 'supply of goods and services' under Section 7 of the CGST Act, 2017, whereas Income Tax is chargeable on 'realized income' under Section 4 and 5 of the Income-tax Act, 1961 read with Section 145 and applicable Accounting Standards (AS-9 / Ind AS 115). Hence, turnover reported in GSTR-1 can never be mechanically equated with income in ITR without examining reconciling differences.\n`,
     `2. MATHEMATICAL RECONCILIATION AS PER ICAI NORMS:`,
     `Gross Turnover per Audited P&L:           ₹${pl.toLocaleString("en-IN")}`,
     `Add: Advances for services (GST taxable):   ₹${(input.advancesReceivedForServices || 0).toLocaleString("en-IN")}`,
@@ -153,7 +154,7 @@ export function computeTurnoverReconciliation(input: TurnoverReconInput): Turnov
     `Reported Turnover in GSTR-1:                ₹${gstr1.toLocaleString("en-IN")}`,
     `Net Unreconciled Variance:                  ₹${varianceGstr1VsComputed.toLocaleString("en-IN")}\n`,
     `3. PRAYER:`,
-    `In light of the above statutory reconciliation, your Honour is prayed to accept the turnover reported in the ITR without making any prima-facie adjustment under Section 143(1)(a)(vi) and process the return accordingly.\n`,
+    `In light of the above statutory reconciliation, your Honour is prayed to accept the turnover reported in the ITR. No adjustment for this difference can be made while processing the return: by the proviso to section 143(1), clause (a)(vi) does not apply to returns for assessment years starting on or after 1 April 2018.\n`,
     `Yours faithfully,`,
     `For ${input.entityName || "[ASSESSEE NAME]"}`,
     `Authorized Signatory / Chartered Accountant`,

@@ -5,3 +5,6 @@ node_modules/
 *.log
 .DS_Store
 *.tsbuildinfo
+
+# Copied from node_modules before each build (scripts/copy-ocr.mjs)
+public/ocr/

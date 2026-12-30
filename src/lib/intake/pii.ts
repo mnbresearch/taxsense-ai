@@ -8,12 +8,15 @@
  */
 
 const PAN = /\b[A-Z]{3}[ABCFGHLJPTK][A-Z]\d{4}[A-Z]\b/gi;
+/** A GSTIN carries the PAN inside it, so it goes first. */
+const GSTIN = /\b\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]\b/gi;
 const TAN = /\b[A-Z]{4}\d{5}[A-Z]\b/gi;
 const AADHAAR = /\b\d{4}[\s-]?\d{4}[\s-]?\d{4}\b/g;
 const ACCOUNT = /\b\d{11,18}\b/g; // bank account / long reference numbers
 
 export function redactPII(text: string): string {
   return text
+    .replace(GSTIN, "[GSTIN removed]")
     .replace(PAN, "[PAN removed]")
     .replace(TAN, "[TAN removed]")
     .replace(AADHAAR, "[ID removed]")

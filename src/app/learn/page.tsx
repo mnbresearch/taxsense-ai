@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { GLOSSARY } from "@/lib/glossary";
-import RemindMe from "../deadlines/RemindMe";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/learn" },
@@ -53,8 +52,8 @@ export default function LearnPage() {
 
         <div className="mt-12 rounded-2xl border border-brand-100 bg-brand-50/60 p-6 text-center">
           <h2 className="text-lg font-bold">Knowledge is nice. Reminders are better.</h2>
-          <p className="mx-auto mt-1 max-w-md text-sm text-stone-600">Free email nudges 7 days and 1 day before every income-tax deadline.</p>
-          <div className="mt-4"><RemindMe /></div>
+          <p className="mx-auto mt-1 max-w-md text-sm text-stone-600">An email a week and a day before each of your due dates: income tax, TDS, GST and more. Free.</p>
+          <div className="mt-4"><Link href="/deadlines" className="inline-flex min-h-[44px] items-center rounded-lg bg-brand-600 px-5 text-sm font-semibold text-white hover:bg-brand-700">Choose my dates</Link></div>
         </div>
 
         <div className="mt-12 rounded-2xl bg-brand-700 p-8 text-center">

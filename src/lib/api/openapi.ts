@@ -84,8 +84,8 @@ export function openApiSpec(baseUrl = "https://taxsense.mnbresearch.com") {
         requestBody: { required: true, ...json({ type: "object", required: ["text"], properties: { text: { type: "string", maxLength: 200000 }, kind: { type: "string", enum: ["form16", "ais"] } } }) },
         responses: { "200": { description: "Parsed amounts", ...data({ type: "object" }) }, "400": err, "413": err, ...std } } },
       "/deadlines": { get: {
-        summary: "Income-tax deadline calendar", security: sec("deadlines:read"),
-        parameters: [{ name: "from", in: "query", schema: { type: "string", format: "date" } }, { name: "limit", in: "query", schema: { type: "integer", minimum: 1, maximum: 50, default: 10 } }],
+        summary: "Due dates: income tax, or with `for` also TDS, TCS, GST, PF and ESI, company and LLP forms", security: sec("deadlines:read"),
+        parameters: [{ name: "from", in: "query", schema: { type: "string", format: "date" } }, { name: "limit", in: "query", schema: { type: "integer", minimum: 1, maximum: 50, default: 10 } }, { name: "for", in: "query", description: "Comma-separated, for example tds,gst-monthly,company", schema: { type: "string" } }, { name: "state", in: "query", description: "First two digits of the GSTIN, for a quarterly GST filer", schema: { type: "string" } }],
         responses: { "200": { description: "Deadlines", ...data({ type: "object" }) }, "400": err, ...std } } },
       "/profiles": {
         get: { summary: "List your saved profiles (cursor pagination)", security: sec("profiles:read"),

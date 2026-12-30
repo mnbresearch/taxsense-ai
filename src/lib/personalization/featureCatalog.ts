@@ -403,7 +403,7 @@ export const ALL_FEATURES: FeatureDefinition[] = [
   {
     id: "turnover_recon",
     name: "GSTR vs ITR Turnover Reconciliation Engine",
-    description: "Reconcile audited P&L turnover with GSTR-1, GSTR-3B & AIS. Defend against Section 143(1)(a)(vi) mismatch notices with ICAI-compliant submission letters.",
+    description: "Reconcile audited P&L turnover with GSTR-1, GSTR-3B & AIS. Draft the letter that explains the difference.",
     category: "practice_compliance",
     product: PRODUCT_CODE,
     targetPersonas: ["ca_practitioner", "corporate_cfo"],

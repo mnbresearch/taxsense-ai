@@ -41,6 +41,9 @@ export function verifyUnsubToken(email: string, token: string): boolean {
 export function unsubUrl(email: string): string {
   return `https://taxsense.mnbresearch.com/api/unsubscribe?e=${encodeURIComponent(email.trim().toLowerCase())}&t=${unsubToken(email)}`;
 }
+/** For the person who stopped our emails and wants reminders again: only a link sent to the address can do that. */
+export const backOnToken = (email: string) => { const s = process.env.UNSUBSCRIBE_SECRET || process.env.SUPABASE_SERVICE_ROLE_KEY; return s ? hmac20(s, `on:${email.trim().toLowerCase()}`) : ""; };
+export function verifyBackOn(email: string, token: string): boolean { const want = Buffer.from(backOnToken(email)), got = Buffer.from(token); return want.length === 20 && got.length === 20 && timingSafeEqual(want, got); }
 const REPLY_TO = "mnbgotyou@gmail.com";
 export const ADMIN_EMAIL = "mnbgotyou@gmail.com";
 const APP_NAME = "TaxSense AI";
@@ -65,7 +68,8 @@ function esc(s: string): string {
 }
 
 /** Shared branded shell (TaxSense green, inline styles for email clients). */
-export function brandedShell(title: string, body: string): string {
+/** `behalfOf` is set when somebody else, a firm, is writing to its own client through us: then the footer does not sell and does not say they signed up. */
+export function brandedShell(title: string, body: string, on: { behalfOf?: string } = {}): string {
   return `<!DOCTYPE html><html><body style="margin:0;padding:0;background:#f5f5f4;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;">
   <div style="max-width:560px;margin:0 auto;padding:24px 16px;">
     <div style="background:#083c30;border-radius:14px 14px 0 0;padding:22px 28px;">
@@ -76,7 +80,7 @@ export function brandedShell(title: string, body: string): string {
       <h1 style="margin:0 0 14px;font-size:20px;color:#1c1917;">${title}</h1>
       ${body}
     </div>
-    <div style="text-align:center;margin-top:18px;">
+${on.behalfOf ? `<p style="text-align:center;margin-top:18px;color:#78716c;font-size:12px;">Sent for ${esc(on.behalfOf)} with TaxSense AI, a product of MNB Research. Replies go to ${esc(on.behalfOf)}.</p>` : `    <div style="text-align:center;margin-top:18px;">
       <p style="color:#57534e;font-size:12px;font-weight:700;margin:0 0 4px;">TaxSense <span style="font-weight:400;">AI</span> — by MNB Research</p>
       <p style="margin:0 0 8px;font-size:11px;">
         <a href="https://taxsense.mnbresearch.com/app" style="color:#0d5947;text-decoration:none;font-weight:600;">Open the app</a>
@@ -87,9 +91,8 @@ export function brandedShell(title: string, body: string): string {
       <p style="color:#a8a29e;font-size:11px;margin:0 0 4px;">Visit <a href="https://mnbresearch.com" style="color:#78716c;font-weight:600;text-decoration:underline;">MNB Research</a> for more details on everything we build.</p>
       <p style="color:#a8a29e;font-size:11px;margin:0;">${CONTACT_LINE}</p>
       <p style="color:#d6d3d1;font-size:10px;margin:6px 0 0;">You're receiving this because you signed up at taxsense.mnbresearch.com. Reply to this email to reach us directly.</p>
-    </div>
-  </div>
-</body></html>`;
+    </div>`}
+  </div></body></html>`;
 }
 
 async function logEmail(entry: { to_email: string; subject: string; kind: EmailKind; status: "sent" | "failed" | "skipped"; error?: string; track_id?: string; template_name?: string | null }): Promise<void> {
@@ -104,8 +107,8 @@ async function logEmail(entry: { to_email: string; subject: string; kind: EmailK
 /** Sends one email via Resend and logs the outcome. Never throws. */
 const SITE = "https://taxsense.mnbresearch.com";
 
-export async function sendOne(payload: { to: string; subject: string; html: string; kind: EmailKind; trackId?: string; templateName?: string | null; cc?: string[] }): Promise<SendResult> {
-  const { to, subject, html, kind, trackId, templateName, cc } = payload;
+export async function sendOne(payload: { to: string; subject: string; html: string; kind: EmailKind; trackId?: string; templateName?: string | null; cc?: string[]; /** Shown as the sender's name; the address stays ours. */ fromName?: string; replyTo?: string }): Promise<SendResult> {
+  const { to, subject, html, kind, trackId, templateName, cc, fromName, replyTo } = payload;
   const meta = trackId ? { track_id: trackId, template_name: templateName ?? null } : {};
   try {
     if (!EMAIL_RE.test(to)) {
@@ -119,11 +122,12 @@ export async function sendOne(payload: { to: string; subject: string; html: stri
       await logEmail({ to_email: to, subject, kind, status: "skipped", error: "RESEND_API_KEY not configured", ...meta });
       return { to, ok: false, error: "RESEND_API_KEY not configured" };
     }
-    const res = await fetch(RESEND_URL, {
+    const from = fromName ? `"${fromName.replace(/[^\p{L}\p{N} .,&'()-]/gu, "").trim().slice(0, 60) || APP_NAME} via TaxSense" <${FROM.split("<")[1]}` : FROM;
+    const post = () => fetch(RESEND_URL, {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
       body: JSON.stringify({
-        from: FROM, reply_to: REPLY_TO, to: [to], subject, html,
+        from, reply_to: replyTo && EMAIL_RE.test(replyTo) ? replyTo : REPLY_TO, to: [to], subject, html,
         ...(cc && cc.length ? { cc } : {}),
         // RFC 8058 one-click unsubscribe for everything except internal admin mail.
         ...(kind !== "admin_notify"
@@ -131,6 +135,12 @@ export async function sendOne(payload: { to: string; subject: string; html: stri
           : {}),
       }),
     });
+    let res = await post();
+    // Two sends a second is the limit; a burst waits and tries once more. "daily_quota_exceeded" is not a burst.
+    if (res.status === 429 && !/quota/i.test(await res.clone().text())) {
+      await new Promise((ok) => setTimeout(ok, Math.min(5000, 1000 * (Number(res.headers.get("retry-after")) || 1.2))));
+      res = await post();
+    }
     if (!res.ok) {
       const err = (await res.text()).slice(0, 300);
       console.error("resend error", res.status, err);

@@ -134,7 +134,7 @@ export default function Pricing() {
               "44AD / 44ADA presumptive guidance end to end",
               "Advance-tax calendar with 234B/234C amounts per client",
               "s.40(b) partner remuneration + entity comparisons",
-              "Deadline reminder service for your clients (D-7 & D-1)",
+              "Due-date board: every filing for every client, with emails to them a week and a day before",
             ]} />
             <div className="mt-auto pt-6"><PlanRequest plan="Business (₹4,999/mo or ₹49,999/yr)" /></div>
           </div>

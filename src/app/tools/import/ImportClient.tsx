@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import FileDrop from "@/app/FileDrop";
 
 type Field = { path: string; label: string; value: number; evidence: string };
 type Result = { kind: string; fields: Field[]; notes: string[]; recognised: boolean; error?: string };
@@ -42,7 +43,7 @@ export default function ImportClient() {
       <a href="/tools" className="text-sm text-emerald-800 hover:underline">← All tools</a>
       <h1 className="mt-3 text-2xl font-bold text-stone-900">Form 16 &amp; AIS import</h1>
       <p className="mt-2 text-stone-600 text-sm leading-relaxed">
-        Stop typing your numbers. Paste the text of your <strong>Form 16 (Part B)</strong> or your{" "}
+        Stop typing your numbers. Choose your <strong>Form 16 (Part B)</strong> or your{" "}
         <strong>AIS / TIS summary</strong> below — TaxSense reads the amounts for you. Everything is parsed
         on the fly, nothing is stored, and <strong>you review every figure</strong> before using it.
       </p>
@@ -56,9 +57,13 @@ export default function ImportClient() {
         ))}
       </div>
 
+      <div className="mt-4"><FileDrop compact label="Choose the file" hint="PDF (locked ones too), Word or text. Opened on your own computer." onRead={(f) => setText(f.lines.map((l) => l.text).join("\n").slice(0, 200_000))} /></div>
+      <p className="mt-3 text-sm text-stone-600">Want to compare it with a return? Use <a className="font-semibold text-emerald-800 underline" href="/tools/return-check">Return Check</a>.</p>
+
       <textarea
+        aria-label="Text of the document"
         value={text} onChange={(e) => setText(e.target.value)}
-        placeholder="Open your Form 16 or AIS PDF, select the Part B / summary section, copy, and paste it here…"
+        placeholder="Or paste the text here. Open your Form 16 or AIS PDF, select the Part B / summary section, copy, and paste it here…"
         className="mt-3 w-full h-56 rounded-lg border border-stone-300 p-3 font-mono text-xs"
       />
       <button onClick={parse} disabled={busy || !text.trim()}

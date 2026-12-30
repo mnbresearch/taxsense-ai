@@ -49,7 +49,9 @@ export type ClientEvent =
   | "show_more"
   | "swipe_row_scroll"
   | "demo_interact"
+  | "team_table"
   | "scroll_depth";
 export function trackEvent(event: ClientEvent, props: Record<string, string | number | boolean> = {}) {
-  send({ type: "event", event, props, path: location.pathname });
+  // Only what the server keeps is sent. The rest would be refused, and shows as an error in the browser.
+  if (event === "plan_selected" || event === "onboarding_completed" || event === "feature_used") send({ type: "event", event, props, path: location.pathname });
 }

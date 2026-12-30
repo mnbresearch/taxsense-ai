@@ -33,3 +33,17 @@ describe("landing page claims", () => {
     expect(page).toContain("280+");
   });
 });
+
+describe("the team table and the tool count", () => {
+  it("every line opens a page that exists, and every team has five", async () => {
+    const { TEAMS } = await import("@/lib/teams"); const { existsSync } = await import("fs");
+    expect(TEAMS.length).toBeGreaterThanOrEqual(6);
+    for (const t of TEAMS) { expect(t.rows).toHaveLength(5); for (const r of t.rows) expect(existsSync(`src/app${r.href.split("?")[0]}/page.tsx`), r.href).toBe(true); }
+  });
+  it("the number of tools for assistants is the same everywhere it is said", async () => {
+    const { MCP_TOOLS } = await import("@/lib/mcp/server"), n = MCP_TOOLS.length;
+    for (const f of ["src/app/page.tsx", "src/app/layout.tsx", "src/app/AiScreensShowcase.tsx", "src/app/compare/CompareMatrixClient.tsx", "src/app/developers/page.tsx", "src/lib/pro.ts", "public/llms.txt"]) {
+      const said = [...readFileSync(f, "utf8").matchAll(/\b(\d{2}) (?:native )?(?:MCP|deterministic|CA|tools \+)/gi)].map((m) => Number(m[1])); expect(said.length, f).toBeGreaterThan(0); for (const x of said) expect(x, f).toBe(n);
+    }
+  });
+});
