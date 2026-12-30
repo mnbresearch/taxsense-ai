@@ -739,7 +739,7 @@ export default function Landing() {
               Subscribe for Weekly Tax Alerts, Act 2025 Updates &amp; Access
             </h3>
             <p className="mt-1.5 text-xs sm:text-sm text-stone-600">
-              Get D-7 and D-1 advance tax &amp; ITR deadline reminders, Finance Act 2026 circulars, and early workspace access.
+              Get reminders before advance tax and ITR dates, Finance Act 2026 circulars, and early workspace access.
             </p>
             <div className="mt-6">
               <RequestAccess />

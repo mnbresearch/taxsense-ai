@@ -16,6 +16,7 @@ import type { TaxProfile } from "@/lib/tax-engine/types";
 import { computeVdaTax, type VdaTransaction } from "@/lib/cryptoTax";
 import { importDocument, fieldsToPartialProfile } from "@/lib/intake/docImport";
 import { upcomingDeadlines, DEADLINES } from "@/lib/deadlines";
+import { addDays, APPLIES, cleanApplies, dues, todayIn } from "@/lib/dueDates";
 import { auditApplicability, partnerRemuneration } from "@/lib/audit44ab";
 import { TDS_SECTIONS } from "@/lib/tdsRates";
 import { NEW_REGIME_SLABS, REBATE_87A, STANDARD_DEDUCTION } from "@/lib/tax-engine/constants";
@@ -196,12 +197,14 @@ export const MCP_TOOLS: McpToolDef[] = [
   {
     name: "list_tax_deadlines",
     description:
-      "Retrieve upcoming Indian statutory compliance & advance-tax deadlines (AY 2026-27 belated/extended Mar 31 window & TY 2026-27 installments).",
+      `Upcoming due dates in India: income tax, TDS, TCS, GST, PF and ESI, company and LLP forms, with the rule behind each and any extension. Give \`applies\` for one person or business: ${Object.keys(APPLIES).join(", ")}.`,
     inputSchema: {
       type: "object",
       properties: {
         fromDate: { type: "string", description: "YYYY-MM-DD (defaults to today)" },
         limit: { type: "number", default: 6 },
+        applies: { type: "array", items: { type: "string", enum: Object.keys(APPLIES) }, description: "What applies. Left out: income-tax dates only" },
+        state: { type: "string", description: "First two digits of the GSTIN, for a quarterly filer's GSTR-3B" },
       },
     },
   },
@@ -501,7 +504,11 @@ export function executeMcpTool(name: string, args: Record<string, unknown> = {})
 
     case "list_tax_deadlines": {
       const from = typeof args.fromDate === "string" ? new Date(args.fromDate + "T00:00:00+05:30") : new Date();
-      const limit = Math.min(20, Math.max(1, Number(args.limit ?? 6)));
+      const limit = Math.min(50, Math.max(1, Number(args.limit ?? 6) || 6)), applies = cleanApplies(args.applies);
+      if (applies.length) {
+        const day = Number.isNaN(from.getTime()) ? todayIn() : todayIn("Asia/Kolkata", from), list = dues(applies, day, addDays(day, 430), { state: typeof args.state === "string" ? args.state : null });
+        return { isError: false, data: { upcoming: list.slice(0, limit), totalScheduled: list.length, calendar: `https://taxsense.mnbresearch.com/api/calendar?for=${applies.join(",")}` } };
+      }
       return {
         isError: false,
         data: {

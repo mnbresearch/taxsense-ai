@@ -3,9 +3,10 @@ import { upcomingDeadlines } from "@/lib/deadlines";
 import { NextRequest, NextResponse } from "next/server";
 import { computeBoth, emptyProfile } from "@/lib/tax-engine";
 import { supabaseAdmin } from "@/lib/supabase/server";
-import { deadlinesInDays } from "@/lib/deadlines";
-import { ADMIN_EMAIL, brandedShell, sendOne, sendCampaign, unsubUrl } from "@/lib/email";
+import { remindClients, remindSubscribers, remindTheOldWay, weekForFirms } from "@/lib/reminders";
+import { ADMIN_EMAIL, brandedShell, sendOne, sendCampaign } from "@/lib/email";
 import { escHtml } from "@/lib/html";
+import { failedSteps } from "@/lib/nightly";
 import { runCheckoutFollowups } from "@/lib/followups";
 import { retryFailedDeliveries } from "@/lib/api/webhooks";
 import { supabaseStore } from "@/lib/api/store";
@@ -93,37 +94,20 @@ export async function GET(req: NextRequest) {
     }
   }
 
-  // 4. Deadline reminder emails: D-7 and D-1 nudges to every active subscriber
-  try {
-    const due = [...deadlinesInDays(new Date(), 7).map((d) => ({ ...d, when: "in 7 days" })),
-                 ...deadlinesInDays(new Date(), 1).map((d) => ({ ...d, when: "TOMORROW" }))];
-    if (alreadyRan) {
-      out.reminders = "skipped (already ran today)";
-    } else if (due.length > 0) {
-      const { data: subs } = await sb.from("tax_reminders").select("email").eq("active", true).limit(1000);
-      let sent = 0;
-      for (const s of subs ?? []) {
-        for (const dl of due) {
-          const res = await sendOne({
-            to: s.email,
-            subject: `⏰ ${dl.label} — ${dl.when}`,
-            kind: "custom",
-            html: brandedShell(
-              `${dl.label} is ${dl.when.toLowerCase()}`,
-              `<p style="color:#44403c;font-size:14px;line-height:1.6;"><strong>${new Date(dl.date + "T00:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" })}</strong> — ${escHtml(dl.detail)}</p>
-               <p style="margin:18px 0;"><a href="https://taxsense.mnbresearch.com/app" style="background:#0d5947;color:#ffffff;text-decoration:none;font-weight:600;font-size:14px;padding:11px 22px;border-radius:8px;display:inline-block;">Compute what you owe →</a></p>
-               <p style="color:#78716c;font-size:12px;">Don't want these? <a href="${unsubUrl(s.email)}" style="color:#78716c;">Unsubscribe</a> or reply STOP.</p>`
-            ),
-          });
-          if (res.ok) sent++;
-        }
-      }
-      out.reminders = `${due.length} deadline(s) due, ${sent} email(s) sent`;
-    } else {
-      out.reminders = "no deadlines in 7d/1d window";
-    }
-  } catch (e) {
-    out.reminders = String(e).slice(0, 120);
+  // 4. Reminders: what is due for each subscriber and each firm's clients.
+  //    What went out is kept in reminder_sends, so these are safe to run twice
+  //    and make good a day that was missed. Emails stop at `until`, the rest wait a day.
+  const until = Date.now() + 200_000, step = async (name: string, f: () => Promise<unknown>) => {
+    try { out[name] = await f(); } catch (e) { out[name] = `error: ${String((e as Error)?.message ?? e).slice(0, 160)}`; }
+  };
+  await step("reminders", () => remindSubscribers(sb, { until }));
+  if (/^error: .*(applies|reminder_sends)/.test(String(out.reminders))) {
+    // Migration 0018 has not been run: the old way, on the exact day, once.
+    out.needsMigration = "0018_due_dates.sql"; if (alreadyRan) out.reminders = "skipped (already ran today)"; else await step("reminders", () => remindTheOldWay(sb));
+  } else {
+    await step("clientReminders", () => remindClients(sb, { until }));
+    await step("firmWeek", () => weekForFirms(sb, { until }));
+    await step("reminderHistory", async () => { const { error } = await sb.from("reminder_sends").delete().lt("sent_at", new Date(Date.now() - 400 * 86_400_000).toISOString()); if (error) throw new Error(error.message); return "ok"; });
   }
 
   // 5. Founder daily digest: last-24h activity straight to the admin inbox
@@ -167,7 +151,7 @@ export async function GET(req: NextRequest) {
     if (!alreadyRan && leads24 + emails24 + subs24 > 0) {
       const row = (k: string, v: number) =>
         `<tr><td style="padding:7px 0;color:#78716c;border-bottom:1px solid #f5f5f4;">${k}</td><td style="padding:7px 0;color:#1c1917;font-weight:700;text-align:right;border-bottom:1px solid #f5f5f4;">${v}</td></tr>`;
-      await sendOne({
+      const mail = await sendOne({
         to: ADMIN_EMAIL,
         subject: `📊 TaxSense daily: ${leads24} lead${leads24 === 1 ? "" : "s"}${plans24 ? `, ${plans24} plan request${plans24 === 1 ? "" : "s"} 💰` : ""}`,
         kind: "admin_notify",
@@ -183,7 +167,7 @@ export async function GET(req: NextRequest) {
            <p style="margin-top:16px;"><a href="https://taxsense.mnbresearch.com/admin" style="color:#0d5947;font-weight:600;">Open the admin panel →</a></p>`
         ),
       });
-      out.digest = `sent (${leads24} leads, ${plans24} plans)`;
+      out.digest = !mail.ok ? `error: ${mail.error}` : `sent (${leads24} leads, ${plans24} plans)`;
     } else {
       out.digest = "no activity in 24h — skipped";
     }
@@ -245,6 +229,16 @@ export async function GET(req: NextRequest) {
     out.webhookRetries = await retryFailedDeliveries(supabaseStore(sb));
   } catch (e) {
     out.webhookRetries = String(e).slice(0, 120);
+  }
+
+  // 9. A step that failed says so to a person, not only to a log nobody opens.
+  const failed = failedSteps(out);
+  out.failed = failed;
+  if (failed.length && !alreadyRan) {
+    await sendOne({
+      to: ADMIN_EMAIL, kind: "admin_notify", subject: `TaxSense nightly job: ${failed.length} ${failed.length === 1 ? "step" : "steps"} failed`,
+      html: brandedShell("The nightly job needs a look", `<table style="width:100%;border-collapse:collapse;font-size:14px;">${failed.map((f) => `<tr><td style="padding:8px 16px 8px 0;border-bottom:1px solid #f5f5f4;font-weight:700;vertical-align:top;">${escHtml(f.step)}</td><td style="padding:8px 0;border-bottom:1px solid #f5f5f4;color:#57534e;">${escHtml(f.why)}</td></tr>`).join("")}</table><p style="color:#57534e;font-size:13px;">Everything else ran. It tries again tomorrow at 7:30 am.</p>`),
+    });
   }
 
   // 6. Log the run so the admin panel can display "last keep-alive"

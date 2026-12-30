@@ -64,7 +64,7 @@ export const CONNECTORS: Connector[] = [
   // ── dates ──
   { id: "calendar", name: "Google, Apple & Outlook Calendar", kind: "dates", tool: "calendar",
     what: "Every income-tax due date for the year as one calendar file you add once.",
-    consumer: "src/app/tools/calendar/CalendarTool.tsx", marker: "\"BEGIN:VCALENDAR\"" },
+    consumer: "src/app/api/calendar/route.ts", marker: "text/calendar" },
   { id: "reminders", name: "Email reminders", kind: "dates",
     what: "A reminder a week before and the day before each deadline, with a one-click unsubscribe.",
     consumer: "src/app/api/reminders/route.ts", marker: "from(\"tax_reminders\").insert(" },

@@ -147,6 +147,7 @@ export default function Workbook() {
               </select>
             </label>
           )}
+          {status === "ok" && <Link href={`/pro/due${book?.firm ? `?firm=${encodeURIComponent(book.firm)}` : ""}`} className="rounded-xl border border-stone-300 bg-white px-3.5 py-2.5 text-xs font-bold text-stone-700 shadow-xs hover:border-brand-600 hover:text-brand-700 transition">Due dates</Link>}
           {(!book || book.canManage) && status === "ok" && <button
             onClick={() => setTeamModalOpen(true)}
             className="rounded-xl border border-stone-300 bg-white px-3.5 py-2.5 text-xs font-bold text-stone-700 shadow-xs hover:border-brand-600 hover:text-brand-700 transition flex items-center gap-1.5"

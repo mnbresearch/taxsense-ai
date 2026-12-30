@@ -675,6 +675,9 @@ export default function AdminPage() {
                   </div>
                 </div>
               </div>
+              {ops.lastKeepalive && (ops.failedSteps?.length ? (
+                <div role="alert" className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-900"><p className="font-semibold">Last night&apos;s job: {ops.failedSteps.length} to look at</p><ul className="mt-1 list-disc pl-5">{ops.failedSteps.map((f: { step: string; why: string }) => <li key={f.step}>{f.step}: {f.why}</li>)}</ul></div>
+              ) : <p className="mt-4 text-sm text-emerald-800">Every step of last night&apos;s job went through.</p>)}
               {ops.adminActions && ops.adminActions.length > 0 && (
                 <div className="mt-4 text-xs text-stone-500">
                   Recent admin actions:{" "}

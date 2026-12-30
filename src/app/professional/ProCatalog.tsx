@@ -41,7 +41,7 @@ const PRACTICE_PILLARS: { id: string; code: string; title: string; subtitle: str
     id: "firm_scale",
     code: "03",
     title: "Firm Scale, Batch & Agent APIs",
-    subtitle: "Multi-client firm workbooks, 500-row CSV batch computation, automated D-7/D-1 deadline nudges, and 12-tool MCP Server integration.",
+    subtitle: "Multi-client firm workbooks, 500-row CSV batch computation, reminders to clients before each date, and 12-tool MCP Server integration.",
     toolIds: ["clients", "bulk-compute", "mcp-api", "calendar", "campaigns", "pdfs"],
   },
   {

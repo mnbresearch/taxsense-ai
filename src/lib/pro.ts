@@ -165,8 +165,8 @@ export const PRO_TOOLS: ProTool[] = [
     href: "/tools/crypto", segment: "practitioner", tier: "free",
   },
   {
-    id: "calendar", title: "Deadline Calendar (.ics)", icon: "📅",
-    desc: "Every due date into Google/Apple/Outlook Calendar in one click, day-before alarms included.",
+    id: "calendar", title: "Compliance Calendar", icon: "📅",
+    desc: "TDS, GST, income tax, PF and company forms for one business, in a live Google, Apple or Outlook calendar that moves when a date is extended.",
     href: "/tools/calendar", segment: "practitioner", tier: "free",
   },
   {
@@ -191,9 +191,9 @@ export const PRO_TOOLS: ProTool[] = [
     href: "/pro/clients", segment: "firm", tier: "business",
   },
   {
-    id: "campaigns", title: "Deadline Reminder Service", icon: "🔔",
-    desc: "Your clients get D-7 and D-1 emails before every due date — you get the credit.",
-    href: "/deadlines", segment: "firm", tier: "business",
+    id: "campaigns", title: "Due-Date Board", icon: "🔔",
+    desc: "Every filing for every client on one page: tick what is done, and each client is emailed a week and a day before, in your firm's name.",
+    href: "/pro/due", segment: "firm", tier: "business",
   },
   {
     id: "forms", title: "All ITR Forms (1-7) Navigator", icon: "📑",

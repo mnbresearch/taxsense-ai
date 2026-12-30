@@ -27,7 +27,7 @@ export const TEAMS: Team[] = [
     { job: "Do I need a tax audit?", does: "Tests turnover, cash and presumptive rules", get: "Yes or no, with the reason", href: "/tools/audit" },
     { job: "Advance tax", does: "Works out each instalment and the interest for missing one", get: "What to pay next, and by when", href: "/tools/advance-tax" },
     { job: "GST registration and late fees", does: "Checks limits, composition, late fees and interest", get: "The amount and the due date", href: "/tools/gst" },
-    { job: "Every due date in one place", does: "Puts them in your own calendar", get: "A reminder the day before each", href: "/tools/calendar" },
+    { job: "Every due date for every client", does: "Lists TDS, GST, income tax, PF and company filings, and emails the client before each", get: "One board to tick, and nobody to chase", href: "/pro/due" },
     { job: "Ways to pay less, lawfully", does: "Explains fourteen, each with worked figures", get: "The ones that fit you", href: "/playbook" },
   ] },
   { id: "legal", name: "Tax lawyer", line: "Start from the time limit and the record.", rows: [

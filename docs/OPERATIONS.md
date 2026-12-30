@@ -53,3 +53,9 @@ npm run dev                   # http://localhost:3000
 npm run typecheck && npm run lint && npm test && npm run build
 ```
 Demo mode needs no secrets: the API platform uses an in-memory store and a demo admin user, so `/developers` and `/api/v1/*` work end-to-end locally.
+
+## Due dates and reminders (migration 0018)
+
+- Dates come from rules in `src/lib/dueDates.ts`. When the government extends one, add a line to `EXTENDED` there with the date and who extended it: the pages, the calendar feed, the board and the emails all follow.
+- Run `supabase/migrations/0018_due_dates.sql` once. Until then the public reminders go out the old way (exact day, income tax only) and the firm board says it is waiting.
+- The nightly job emails the admin address when any step fails, and the admin page lists the steps. `reminder_sends` holds what went out; a failed send is taken back out so the next night tries again.

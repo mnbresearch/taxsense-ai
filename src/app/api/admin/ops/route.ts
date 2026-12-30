@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { failedSteps } from "@/lib/nightly";
 import { isAdminEmail, supabaseAdmin, supabaseServer } from "@/lib/supabase/server";
 
 export const runtime = "nodejs";
@@ -35,6 +36,7 @@ export async function GET() {
       cronSecret: process.env.CRON_SECRET ? "set" : "not set (optional)",
     },
     lastKeepalive: keepalive?.[0] ?? null,
+    failedSteps: failedSteps((keepalive?.[0]?.meta as Record<string, unknown> | undefined) ?? {}),
     adminActions: adminActions ?? [],
   });
 }
