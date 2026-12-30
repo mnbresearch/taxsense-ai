@@ -342,6 +342,17 @@ export const ALL_FEATURES: FeatureDefinition[] = [
     icon: "📅",
   },
   {
+    id: "world_tax_desk",
+    name: "Tax by Country",
+    description: "VAT, company tax and withholding in 146 countries, who charges the tax when you sell abroad, take-home pay, US sales tax by state, and tax number checks.",
+    category: "practice_compliance",
+    product: PRODUCT_CODE,
+    targetPersonas: ["ca_practitioner", "corporate_cfo", "freelancer_consultant", "hni_real_estate"],
+    subscriptionTier: "free",
+    route: "/tools/world",
+    icon: "🌍",
+  },
+  {
     id: "residency_desk",
     name: "Section 6 Residential Status & Gifts Desk",
     description: "Determines ROR, RNOR, and Non-Resident status with 182/60-day counting rules, and Section 56(2)(x) gift taxability check.",

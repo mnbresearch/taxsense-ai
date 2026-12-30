@@ -7,6 +7,18 @@ export interface ChangeEntry {
 
 export const CHANGELOG: ChangeEntry[] = [
   {
+    date: "2026-12-30",
+    title: "Tax by country",
+    items: [
+      "Selling abroad (/tools/world): name the two countries, goods or services, and who the buyer is. It says who charges the VAT, what to write on the invoice, and whether they may hold tax back from your payment",
+      "Take-home pay in 16 countries, line by line, with what is left out said beside it. The United States, Canada and Ireland have 2026 and 2027",
+      "US sales tax: enter your sales by state and see where you must register, where you are close, and where you are not",
+      "Check a VAT, GST or business number from 45 countries, digit by digit, before it goes on an invoice",
+      "One page for each of 146 countries: VAT, company tax, tax held back on payments abroad, filing dates and electronic invoicing",
+      "Five new tools on the MCP server for the same answers inside Claude, ChatGPT and other assistants",
+    ],
+  },
+  {
     date: "2026-12-27",
     title: "Your firm, on one client book",
     items: [

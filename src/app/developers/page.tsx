@@ -30,7 +30,7 @@ export default function Developers() {
 
       <h2 className={H2}>1. Model Context Protocol (MCP) Server for CA AI Agents</h2>
       <p className="mt-2 text-sm text-stone-600">
-        Give your AI copilot <strong>10 deterministic Indian Direct Tax tools</strong> (Dual-Regime Compute, 500-client Batch Compute, 1961 ↔ 2025 Act Crosswalk, High-Court Notice Petition Drafting, 234A/B/C Rule 119A Interest, Corporate 115BAA/MAT, Crypto 115BBH, 44AB Audit Check, Form 16 Parsing, and Statutory Deadlines) without hallucinated tax math.
+        Give your AI copilot <strong>17 deterministic tax tools</strong> (tax by country, selling abroad, US sales tax, tax number checks, Dual-Regime Compute, 500-client Batch Compute, 1961 ↔ 2025 Act Crosswalk, High-Court Notice Petition Drafting, 234A/B/C Rule 119A Interest, Corporate 115BAA/MAT, Crypto 115BBH, 44AB Audit Check, Form 16 Parsing, and Statutory Deadlines) without hallucinated tax math.
       </p>
       <pre className={code}>{`// Add to claude_desktop_config.json / .cursor/mcp.json / Antigravity MCP config
 {
