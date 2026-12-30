@@ -70,7 +70,7 @@ export default function TurnoverReconClient() {
                 GSTR vs ITR Turnover Reconciliation Engine
               </h1>
               <p className="mt-1 text-sm text-stone-600">
-                Defend against Section 143(1)(a)(vi) prima-facie mismatch notices. Reconciles P&amp;L turnover with GSTR-1, GSTR-3B &amp; AIS in compliance with ICAI Guidance Notes.
+                Explain why GST turnover and the return differ. Reconciles P&amp;L turnover with GSTR-1, GSTR-3B &amp; AIS in compliance with ICAI Guidance Notes.
               </p>
             </div>
             <div className="flex items-center gap-2">
@@ -96,7 +96,7 @@ export default function TurnoverReconClient() {
             {[
               { id: "statement", label: "📄 1. ICAI Turnover Reconciliation Statement" },
               { id: "inputs", label: "⚙️ 2. Data & Adjustment Inputs" },
-              { id: "objection", label: "⚖️ 3. Formal s.143(1)(a)(vi) Defense Petition" },
+              { id: "objection", label: "⚖️ 3. Letter of explanation" },
             ].map((tab) => (
               <button
                 key={tab.id}
@@ -362,10 +362,10 @@ export default function TurnoverReconClient() {
               <div className="flex items-center justify-between">
                 <div>
                   <h2 className="text-base font-bold text-stone-900">
-                    Formal Legal Submission under Section 143(1)(a)(vi)
+                    Letter explaining the difference
                   </h2>
                   <p className="text-xs text-stone-500 mt-0.5">
-                    Ready-to-upload objection letter citing jurisdictional precedents on GST vs Income-tax turnover differences.
+                    For a query on GST and income-tax turnover. It cites no cases: add only those you have read.
                   </p>
                 </div>
                 <button

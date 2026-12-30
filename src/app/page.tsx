@@ -7,6 +7,8 @@ import InteractiveSimulatorTabs from "./InteractiveSimulatorTabs";
 import FlowySectionNav from "./FlowySectionNav";
 import { PRO_TOOLS, type ProTool } from "@/lib/pro";
 import { nextDeadline } from "@/lib/deadlines";
+import TeamTable from "./TeamTable";
+import { TEAMS } from "@/lib/teams";
 import { TAX_COUNTS, sellingInto } from "@/lib/world";
 
 /**
@@ -146,11 +148,11 @@ const KEY_FACTORS = [
 
 const COMPARE_ROWS = [
   ["1961 ↔ 2025 Act Crosswalk", "Dual-Act Translator + FA 2026", "Static blogs", "None", "Delayed patches", "Split utilities"],
-  ["AI Agent MCP Server", "17 Native MCP Tools (/api/v1/mcp)", "None", "None", "Offline DB", "None"],
+  ["AI Agent MCP Server", "19 Native MCP Tools (/api/v1/mcp)", "None", "None", "Offline DB", "None"],
   ["REST APIs & Webhooks", "Scoped tsk_ Keys + HMAC Webhooks", "Enterprise ₹2L+ only", "None", "No cloud API", "ERI restricted"],
   ["Form 3CD Clause 43B(h)", "Auto MSME 15/45d + ICAI Notes", "Manual only", "None", "Legacy dongle", "Offline JSON"],
   ["GSTR vs ITR Reconciliation", "Auto Delta + s.143(1) Letter", "Excel sheet", "None", "Disconnected", "Issues notice"],
-  ["Notice Defense & Petitions", "DIN Check + HC Cited Drafts", "Paid ₹3,000+", "None", "Word templates", "Sends demands"],
+  ["Notice Defense & Petitions", "Income tax and GST, letters in Word", "Paid ₹3,000+", "None", "Word templates", "Sends demands"],
   ["Zero-Leak Browser Privacy", "100% Client-Side Sandbox", "Cloud creds", "Server upload", "Windows local", "Direct portal"],
   ["CA Bulk Compute & RBAC", "500 Rows/run + Cloud RBAC", "Separate tool", "Individual only", "Local LAN", "Single PAN"],
 ];
@@ -246,7 +248,7 @@ export default function Landing() {
           </h1>
 
           <p className="mx-auto mt-6 max-w-2xl text-sm sm:text-lg text-stone-600 leading-relaxed">
-            For Chartered Accountants, finance teams, and Indian taxpayers, with tax by country for work that crosses a border. Compare Old vs New Regime, audit Clause 43B(h), reconcile GSTR-1, and connect agents via 17 MCP tools — backed by 490+ automated tests.
+            For Chartered Accountants, finance teams, and Indian taxpayers, with tax by country for work that crosses a border. Compare Old vs New Regime, audit Clause 43B(h), reconcile GSTR-1, and connect agents via 19 MCP tools — backed by 490+ automated tests.
           </p>
 
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
@@ -293,7 +295,7 @@ export default function Landing() {
           <div className="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-4 text-left sm:text-center">
             {[
               ["Act 1961 ↔ 2025", "Dual-Act + FA 2026"],
-              ["17 MCP Tools", "REST APIs & Webhooks"],
+              ["19 MCP Tools", "REST APIs & Webhooks"],
               ["280+ Rules", "490+ automated tests"],
               ["ITR-1 to ITR-7", "Form 3CD & GSTR Recon"],
             ].map(([title, sub]) => (
@@ -303,6 +305,17 @@ export default function Landing() {
               </div>
             ))}
           </div>
+        </div>
+      </section>
+
+      {/* WHO IT IS FOR: pick a team, see each job, what happens and what you get */}
+      <section id="teams" className="scroll-mt-20 border-t border-stone-200/80 bg-[#FAF9F6] px-4 py-16 sm:px-6 sm:py-24">
+        <div className="mx-auto max-w-6xl xl:pl-16">
+          <h2 className="max-w-3xl text-3xl font-extrabold tracking-tight text-stone-900 sm:text-5xl">
+            Say who you are.{" "}
+            <span className="font-serif font-normal italic text-[#2B32B2]">See what it does for you.</span>
+          </h2>
+          <div className="mt-8"><TeamTable teams={TEAMS} /></div>
         </div>
       </section>
 
@@ -337,8 +350,8 @@ export default function Landing() {
               <span className="font-serif font-normal italic text-[#2B32B2]">Start with what it got wrong.</span>
             </h2>
             <p className="mt-4 max-w-xl text-base leading-relaxed text-stone-600">
-              Two Income-tax Acts are in force at once this year. Paste the notice and the agent tells you which one applies, the day your reply is due, whether the time limit had already
-              run out, and what to collect. Then it drafts the reply, leaving your facts for you and every authority for you to verify.
+              Income tax or GST, as a PDF, a Word file or pasted text. It tells you which section and which Act apply, the day your reply is due, whether the time limit had already run out,
+              and what to collect. Then it writes the reply, a request for time, a correction, a stay or an appeal in Word, leaving your facts for you and every authority for you to verify.
             </p>
             <div className="mt-7 flex flex-wrap gap-3">
               <Link href="/tools/notice-room" className="inline-flex min-h-[44px] items-center rounded-full bg-stone-900 px-7 py-3 text-sm font-bold text-white transition hover:bg-[#2B32B2]">Read my notice</Link>
@@ -498,7 +511,7 @@ export default function Landing() {
             <div className="mt-6 space-y-8 border-t border-stone-200 pt-6">
               <div>
                 <h4 className="text-xs font-bold uppercase tracking-wider text-[#2B32B2]">Ingestion &amp; Notice Defense</h4>
-                <ToolCards ids={["import", "filing", "tds", "notices", "rent-receipts", "calendar"]} />
+                <ToolCards ids={["return-check", "notice-room", "import", "filing", "tds", "notices", "rent-receipts", "calendar"]} />
               </div>
               <div>
                 <h4 className="text-xs font-bold uppercase tracking-wider text-[#2B32B2]">Planning, Crypto &amp; Capital Gains</h4>

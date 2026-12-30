@@ -149,7 +149,7 @@ const SAMPLE_CALLS: Record<string, { label: string; desc: string; args: string }
   },
   check_turnover_reconciliation: {
     label: "GSTR vs ITR Turnover Reconciliation",
-    desc: "Reconcile P&L vs GSTR-1, AIS & draft s.143(1)(a)(vi) objection",
+    desc: "Reconcile P&L vs GSTR-1, AIS & draft the explanation",
     args: JSON.stringify(
       {
         entityName: "Nexus Logistics Pvt Ltd",

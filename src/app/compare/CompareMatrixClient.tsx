@@ -26,7 +26,7 @@ const MATRIX_ROWS: CompareRow[] = [
   {
     category: "ai_api",
     capability: "Model Context Protocol (MCP) Server for AI Agents",
-    taxsense: "✓ Native /api/v1/mcp (12 deterministic CA tools)",
+    taxsense: "✓ Native /api/v1/mcp (19 deterministic tools)",
     cleartax: "✗ No MCP server",
     legacyCaDesktop: "✗ Closed desktop database",
     govtPortal: "✗ None",
@@ -42,7 +42,7 @@ const MATRIX_ROWS: CompareRow[] = [
   {
     category: "ca_practice",
     capability: "GSTR vs ITR Turnover Reconciliation Engine",
-    taxsense: "✓ Auto P&L vs GSTR-1/AIS delta & s.143(1)(a)(vi) objection",
+    taxsense: "✓ Auto P&L vs GSTR-1/AIS delta & explanation letter",
     cleartax: "✗ Basic excel template",
     legacyCaDesktop: "✗ Separate modules with zero crosswalk",
     govtPortal: "✗ Generates mismatch notice",

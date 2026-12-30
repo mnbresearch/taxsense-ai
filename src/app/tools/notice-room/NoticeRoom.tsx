@@ -3,6 +3,10 @@
 import { useState } from "react";
 import Link from "next/link";
 import type { NoticeAnalysis, NoticeIssue } from "@/lib/noticeRoom";
+import { isGstNotice } from "@/lib/gstNotice";
+import { lettersFor, writeLetter, type LetterId } from "@/lib/noticeLetters";
+import { download, DOCX, letterDocx } from "@/lib/files/office";
+import FileDrop from "@/app/FileDrop";
 
 type Out = { analysis: NoticeAnalysis; issues: NoticeIssue[]; readBy: "model" | "rules"; reply: string | null; proofUrl: string | null };
 
@@ -17,6 +21,18 @@ Information is available with this office which suggests that income chargeable 
 2. Purchase of mutual fund units of Rs. 9,00,000, source not furnished.
 You are requested to show cause on or before 04/01/2027 why a notice under section 148 should not be issued.`;
 
+const GST_EXAMPLE = `CENTRAL GOODS AND SERVICES TAX
+FORM GST DRC-01
+Reference No: ZD0912260012345
+Date of issue: 15/12/2026
+GSTIN: 27AAPFU0939F1ZV
+Show cause notice under section 73 of the CGST Act, 2017
+Financial Year: 2022-23
+
+1. Input tax credit of Rs. 4,20,000 availed in GSTR-3B is in excess of GSTR-2B and is ineligible.
+2. Outward supply of Rs. 11,00,000 declared in GSTR-1 was not paid in GSTR-3B.
+You are directed to file your reply by 14/01/2027.`;
+
 const field = "mt-1 w-full rounded-lg border border-stone-300 bg-white px-3 py-2.5 text-sm outline-hidden focus:border-brand-600";
 const day = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 const MARK = {
@@ -27,11 +43,11 @@ const MARK = {
 
 export default function NoticeRoom() {
   const [text, setText] = useState("");
-  const [f, setF] = useState({ receivedOn: "", returnFiledOn: "", name: "", pan: "", explanation: "" });
+  const [f, setF] = useState({ receivedOn: "", returnFiledOn: "", name: "", pan: "", gstin: "", explanation: "" });
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
   const [out, setOut] = useState<Out | null>(null);
-  const [reply, setReply] = useState("");
+  const [texts, setTexts] = useState<Partial<Record<LetterId, string>>>({}), [which, setWhich] = useState<LetterId>("reply");
   const [copied, setCopied] = useState("");
   const on = (k: keyof typeof f) => (e: { target: { value: string } }) => setF((s) => ({ ...s, [k]: e.target.value }));
 
@@ -41,7 +57,7 @@ export default function NoticeRoom() {
       const r = await fetch("/api/notice-room", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ text, ...f }) });
       const j = await r.json();
       if (!r.ok) { setErr(j.error ?? "The notice could not be read. Try again."); return; }
-      setOut(j); setReply(j.reply ?? "");
+      setOut(j); setTexts({}); setWhich(lettersFor(j.analysis)[0]?.id ?? "reply");
       requestAnimationFrame(() => document.getElementById("reading")?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }));
     } catch {
       setErr("The notice could not be sent. Check your connection and try again.");
@@ -53,39 +69,42 @@ export default function NoticeRoom() {
     try { await navigator.clipboard.writeText(value); setCopied(what); setTimeout(() => setCopied(""), 2000); } catch { setCopied(""); setErr("Your browser blocked copying. Select the text and copy it."); }
   }
 
-  const a = out?.analysis;
+  const a = out?.analysis, gst = text.length > 40 && isGstNotice(text), letters = a ? lettersFor(a) : [];
+  const letter = a && out ? texts[which] ?? writeLetter(which, a, out.issues, f) ?? "" : "", blanks = (letter.match(/\[[A-Z][^\]]*\]/g) ?? []).length;
   const order = { problem: 0, ask: 1, ok: 2 } as const;
   return (
     <main className="mx-auto max-w-4xl px-4 pb-16 pt-6 sm:px-6">
       <Link href="/tools" className="text-xs font-semibold text-brand-700">← All tools</Link>
-      <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-stone-900 sm:text-5xl">Paste the notice. Know where you stand.</h1>
+      <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-stone-900 sm:text-5xl">Bring the notice. Know where you stand.</h1>
       <p className="mt-3 max-w-2xl text-base leading-relaxed text-stone-600">
-        Two Income-tax Acts are in force at once this year, and a reply under the wrong one starts badly. The Notice Room reads which Act applies, when your reply is due, what is
-        wrong on the face of the notice, and drafts the reply. It never invents a case citation.
+        Income tax or GST. The Notice Room reads which section it is under and whether that is the right one, when your reply is due, and what is wrong on the face of the notice. Then it
+        writes the letter you need, as a Word file. It never invents a case citation.
       </p>
 
       <section className="mt-8">
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <label htmlFor="notice" className="text-sm font-semibold text-stone-800">Text of the notice</label>
-          <button type="button" onClick={() => setText(EXAMPLE)} className="text-xs font-semibold text-brand-700 underline">Fill in an example</button>
+        <FileDrop label="Choose the notice, or drop it here" hint="PDF (locked ones too), Word or text. It is opened on your own computer." accept=".pdf,.docx,.txt" onRead={(x) => setText(x.lines.map((l) => l.text).join("\n").slice(0, 40_000))} />
+        <div className="mt-6 flex flex-wrap items-baseline justify-between gap-2">
+          <label htmlFor="notice" className="text-sm font-semibold text-stone-800">Or paste its text</label>
+          <span className="flex gap-4 text-xs font-semibold text-brand-700"><button type="button" onClick={() => setText(EXAMPLE)} className="min-h-[32px] underline">Income-tax example</button><button type="button" onClick={() => setText(GST_EXAMPLE)} className="min-h-[32px] underline">GST example</button></span>
         </div>
         <textarea id="notice" value={text} onChange={(e) => setText(e.target.value)} rows={11} className={`${field} font-mono text-[13px] leading-relaxed`} />
         <p className="mt-1 text-xs text-stone-500">
-          Your notice is not stored. PAN, TAN, Aadhaar and long numbers are removed before an AI model reads it; names and addresses are not, so delete any you would rather not send.
+          Your notice is not stored. PAN, GSTIN, TAN, Aadhaar and long numbers are removed before an AI model reads it; names and addresses are not, so delete any you would rather not send.
         </p>
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
           <label className="text-sm font-semibold text-stone-800">Date you received it
             <input type="date" value={f.receivedOn} onChange={on("receivedOn")} className={field} />
           </label>
-          <label className="text-sm font-semibold text-stone-800">Date you filed that year&apos;s return
+          {!gst && <label className="text-sm font-semibold text-stone-800">Date you filed that year&apos;s return
             <input type="date" value={f.returnFiledOn} onChange={on("returnFiledOn")} className={field} />
-          </label>
+          </label>}
         </div>
         <details className="mt-4 text-sm">
-          <summary className="cursor-pointer font-semibold text-stone-800">Add your name, PAN and side of the story to the draft</summary>
+          <summary className="cursor-pointer font-semibold text-stone-800">Add your name, {gst ? "GSTIN" : "PAN"} and side of the story to the letter</summary>
           <div className="mt-3 grid gap-4 sm:grid-cols-2">
             <label className="font-semibold text-stone-800">Name<input value={f.name} onChange={on("name")} className={field} /></label>
-            <label className="font-semibold text-stone-800">PAN<input value={f.pan} onChange={on("pan")} maxLength={10} className={`${field} uppercase`} /></label>
+            {gst ? <label className="font-semibold text-stone-800">GSTIN<input value={f.gstin} onChange={on("gstin")} maxLength={15} className={`${field} uppercase`} /></label>
+              : <label className="font-semibold text-stone-800">PAN<input value={f.pan} onChange={on("pan")} maxLength={10} className={`${field} uppercase`} /></label>}
             <label className="font-semibold text-stone-800 sm:col-span-2">What happened, in your words<textarea rows={3} value={f.explanation} onChange={on("explanation")} className={field} /></label>
           </div>
         </details>
@@ -98,13 +117,13 @@ export default function NoticeRoom() {
       {a && out && (
         <div id="reading" className="mt-12 scroll-mt-6">
           <div className="rounded-2xl bg-stone-900 p-6 text-white sm:p-8">
-            <p className="text-sm text-stone-300">{a.kind ? `${a.kind.name}, section ${a.citedSection}${a.year ? ` · ${a.year.label}` : ""}` : "The section could not be read"}</p>
+            <p className="text-sm text-stone-300">{a.kind ? `${a.kind.name}, ${a.tax === "gst" ? `form ${a.kind.form}` : `section ${a.citedSection}`}${a.year ? ` · ${a.year.label}` : ""}` : "The section could not be read"}</p>
             {a.reply.dueOn && a.reply.daysLeft !== null ? (
               <>
-                <p className="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl">{a.reply.daysLeft >= 0 ? `Reply by ${day(a.reply.dueOn)}` : `The reply was due ${day(a.reply.dueOn)}`}</p>
+                <p className="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl">{a.reply.daysLeft >= 0 ? `${a.kind?.id === "DRC-07" ? "Appeal" : "Reply"} by ${day(a.reply.dueOn)}` : `The ${a.kind?.id === "DRC-07" ? "appeal" : "reply"} was due ${day(a.reply.dueOn)}`}</p>
                 <p className="mt-1 text-lg text-stone-200">{a.reply.daysLeft >= 0 ? `${a.reply.daysLeft} ${a.reply.daysLeft === 1 ? "day" : "days"} left` : `${-a.reply.daysLeft} days ago`}</p>
               </>
-            ) : <p className="mt-2 text-2xl font-bold">No reply date could be read. Find it in e-Proceedings first.</p>}
+            ) : <p className="mt-2 text-2xl font-bold">No reply date could be read. Find it on the {a.tax === "gst" ? "GST portal" : "e-Proceedings page"} first.</p>}
             <p className="mt-3 max-w-2xl text-sm leading-relaxed text-stone-300">{a.reply.basis}</p>
           </div>
 
@@ -136,19 +155,23 @@ export default function NoticeRoom() {
             </>
           )}
 
-          {out.reply && (
+          {letters.length > 0 && (
             <>
-              <h2 className="mt-10 text-xl font-bold text-stone-900">Your draft reply</h2>
-              <p className="mt-1 text-sm text-stone-600">Fill in what is in [brackets], then have the person who signs read all of it. Adding case law? <a className="font-semibold text-brand-700 underline" href="https://nyaya.mnbresearch.com/citation-certificate">Check every citation on NyayaAI</a> first.</p>
-              <textarea aria-label="Draft reply" value={reply} onChange={(e) => setReply(e.target.value)} rows={22} className={`${field} font-mono text-[13px] leading-relaxed`} />
+              <h2 className="mt-10 text-xl font-bold text-stone-900">The letter to send</h2>
+              <div role="tablist" aria-label="Which letter" className="mt-3 flex flex-wrap gap-2">
+                {letters.map((l) => <button key={l.id} type="button" role="tab" aria-selected={which === l.id} onClick={() => setWhich(l.id)} className={`min-h-[44px] rounded-full border px-4 text-sm font-semibold ${which === l.id ? "border-stone-900 bg-stone-900 text-white" : "border-stone-300 bg-white text-stone-800 hover:border-brand-600"}`}>{l.label}</button>)}
+              </div>
+              <p className="mt-3 text-sm text-stone-600">{letters.find((l) => l.id === which)?.when} {blanks > 0 ? `${blanks} ${blanks === 1 ? "place" : "places"} in [brackets] still to fill in, marked yellow in the Word file.` : ""} Have the person who signs read all of it. Adding case law? <a className="font-semibold text-brand-700 underline" href="https://nyaya.mnbresearch.com/citation-certificate">Check every citation on NyayaAI first</a>.</p>
+              <textarea aria-label="Draft letter" value={letter} onChange={(e) => setTexts((t) => ({ ...t, [which]: e.target.value }))} rows={22} className={`${field} mt-3 font-mono text-[13px] leading-relaxed`} />
               <div className="mt-3 flex flex-wrap gap-3">
-                <button type="button" onClick={() => copy("reply", reply)} className="min-h-[44px] rounded-lg bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-700">{copied === "reply" ? "Copied" : "Copy the reply"}</button>
-                {out.proofUrl && <button type="button" onClick={() => copy("proof", out.proofUrl!)} className="min-h-[44px] rounded-lg border border-stone-300 bg-white px-5 py-2.5 text-sm font-semibold text-stone-800 hover:border-brand-600">{copied === "proof" ? "Copied" : "Copy the signed reading"}</button>}
+                <button type="button" onClick={() => download(`${letters.find((l) => l.id === which)!.label.replace(/[^A-Za-z0-9 -]/g, "")} ${a.kind!.form ?? a.citedSection ?? ""}.docx`.replace(/[()]/g, ""), letterDocx(letter), DOCX)} className="min-h-[44px] rounded-lg bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-700">Download as Word</button>
+                <button type="button" onClick={() => copy("reply", letter)} className="min-h-[44px] rounded-lg border border-stone-300 bg-white px-5 py-2.5 text-sm font-semibold text-stone-800 hover:border-brand-600">{copied === "reply" ? "Copied" : "Copy"}</button>
+                {out.proofUrl && <button type="button" onClick={() => copy("proof", out.proofUrl!)} className="min-h-[44px] rounded-lg border border-stone-300 bg-white px-5 py-2.5 text-sm font-semibold text-stone-800 hover:border-brand-600">{copied === "proof" ? "Link copied" : "Copy the signed reading"}</button>}
               </div>
               {out.proofUrl && <p className="mt-2 text-xs text-stone-500">The signed reading shows a client or partner what was read, and when. They can check it without an account.</p>}
             </>
           )}
-          <p className="mt-10 border-t border-stone-200 pt-4 text-xs leading-relaxed text-stone-500">This is a reading of the text you pasted, not legal advice. A notice about reopening, scrutiny or a penalty deserves a professional.</p>
+          <p className="mt-10 border-t border-stone-200 pt-4 text-xs leading-relaxed text-stone-500">This is a reading of the text you gave, not legal advice. A notice about reopening, scrutiny or a penalty deserves a professional.</p>
         </div>
       )}
     </main>

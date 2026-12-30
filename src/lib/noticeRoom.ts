@@ -16,7 +16,7 @@ import { actForIncomeYear, istDate } from "./taxYear";
 
 export type CheckStatus = "ok" | "problem" | "ask";
 export interface NoticeCheck { title: string; status: CheckStatus; detail: string; basis: string }
-export interface NoticeKind { id: string; name: string; s61: string; s25: string; days: number | null; daysBasis: string; guideId: string | null }
+export interface NoticeKind { id: string; name: string; s61: string; s25: string; days: number | null; daysBasis: string; guideId: string | null; form?: string; replyForm?: string }
 
 /** `days` is the usual reply window when the notice states none; null means only the notice can say. */
 export const KINDS: NoticeKind[] = [
@@ -35,6 +35,7 @@ export const KINDS: NoticeKind[] = [
 ];
 
 export interface NoticeAnalysis {
+  tax: "income" | "gst";
   kind: NoticeKind | null;
   citedSection: string | null;
   citedAct: "1961" | "2025" | null;
@@ -50,11 +51,11 @@ export interface NoticeAnalysis {
   extracts: string[];
 }
 
-const norm = (s: string) => s.replace(/\u00a0/g, " ").replace(/[\u2013\u2014]/g, "-").replace(/[ \t]+/g, " ");
+export const norm = (s: string) => s.replace(/\u00a0/g, " ").replace(/[\u2013\u2014]/g, "-").replace(/[ \t]+/g, " ");
 const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 const MONTH = "jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?";
-const DATE = `(?:\\d{1,2}[./-]\\d{1,2}[./-]\\d{4}|\\d{4}-\\d{2}-\\d{2}|\\d{1,2}(?:st|nd|rd|th)?[ -]+(?:${MONTH})[ ,-]+\\d{4})`;
+export const DATE = `(?:\\d{1,2}[./-]\\d{1,2}[./-]\\d{4}|\\d{4}-\\d{2}-\\d{2}|\\d{1,2}(?:st|nd|rd|th)?[ -]+(?:${MONTH})[ ,-]+\\d{4})`;
 
 /** Day first, as every Indian notice writes it. An impossible date is null, never rolled over. */
 export function parseDate(raw: string): string | null {
@@ -73,7 +74,7 @@ export function parseDate(raw: string): string | null {
 /** "4 January 2027": every date a person reads is written out, so day and month cannot be swapped. */
 export const longDate = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 export const addDays = (iso: string, n: number) => new Date(Date.parse(`${iso}T00:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
-const between = (a: string, b: string) => Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 86_400_000);
+export const between = (a: string, b: string) => Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 86_400_000);
 
 function findKind(t: string): { kind: NoticeKind; act: "1961" | "2025"; cited: string } | null {
   const says25 = /income[- ]tax act,? 2025/i.test(t);
@@ -98,8 +99,8 @@ function findYear(t: string) {
   return null;
 }
 
-const money = (s: string) => Math.round(Number(s.replace(/,/g, "")));
-const AMOUNT = "(?:rs\\.?|inr|₹)\\s*([\\d,]+(?:\\.\\d{1,2})?)";
+export const money = (s: string) => Math.round(Number(s.replace(/,/g, "")));
+export const AMOUNT = "(?:rs\\.?|inr|₹)\\s*([\\d,]+(?:\\.\\d{1,2})?)";
 
 const EVIDENCE: Record<string, string[]> = {
   "143(1)(a)": ["The return as filed, with its computation", "Form 26AS and AIS for the year", "Proof of the item CPC proposes to change"],
@@ -187,7 +188,7 @@ export function analyseNotice(raw: string, opts: { now?: Date; receivedOn?: stri
   const extracts = t.split(/\n|(?<=[a-z]{4}[.;]|[a-z]{4}\))\s+(?=[A-Z(])/).map((l) => l.trim())
     .filter((l) => l.length > 25 && l.length < 420 && (new RegExp(AMOUNT, "i").test(l) || /mismatch|not offered|undisclosed|unexplained|disallow|defect|not furnished|explain|high value|sft|cash deposit|escaped/i.test(l))).slice(0, 8);
 
-  return { kind, citedSection: hit?.cited ?? null, citedAct: hit?.act ?? null, year, governingAct, din, noticeDate, amounts, demand, reply, checks, evidence: kind ? EVIDENCE[kind.id] ?? [] : [], extracts };
+  return { tax: "income", kind, citedSection: hit?.cited ?? null, citedAct: hit?.act ?? null, year, governingAct, din, noticeDate, amounts, demand, reply, checks, evidence: kind ? EVIDENCE[kind.id] ?? [] : [], extracts };
 }
 
 export interface NoticeIssue { point: string; quote: string }

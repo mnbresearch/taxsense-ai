@@ -2,7 +2,7 @@
  * TaxSense AI — Model Context Protocol (MCP) Server Engine
  * Protocol: JSON-RPC 2.0 (MCP 2024-11-05 / 2025-03-26 Streamable HTTP compatible)
  *
- * Exposes 17 deterministic tax tools, 4 statutory resources, and 3 CA prompt workflows
+ * Exposes 19 deterministic tax tools, 4 statutory resources, and 3 CA prompt workflows
  * backed directly by the verified TaxSense tax-engine modules.
  */
 import { safeParseProfile } from "@/lib/tax-engine/validate";
@@ -21,6 +21,10 @@ import { TDS_SECTIONS } from "@/lib/tdsRates";
 import { NEW_REGIME_SLABS, REBATE_87A, STANDARD_DEDUCTION } from "@/lib/tax-engine/constants";
 import { calculateTaxAudit3Cd, type TaxAuditInput } from "@/lib/taxAudit3cd";
 import { COUNTRY_TAX, checkTaxNumber, countryTaxCard, findTaxCountry, nexusFor, personalTax, sellingInto, PERSONAL_COUNTRIES, type StateSales } from "@/lib/world";
+import { analyseNotice } from "@/lib/noticeRoom";
+import { analyseGstNotice, isGstNotice } from "@/lib/gstNotice";
+import { lettersFor, writeLetter, type LetterId } from "@/lib/noticeLetters";
+import { checkReturn, readReturnJson, readStatement, ASK, type Figures } from "@/lib/returnCheck";
 import { computeTurnoverReconciliation, type TurnoverReconInput } from "@/lib/turnoverRecon";
 
 export const MCP_SERVER_INFO = {
@@ -248,7 +252,7 @@ export const MCP_TOOLS: McpToolDef[] = [
   {
     name: "check_turnover_reconciliation",
     description:
-      "Reconcile audited P&L turnover with GSTR-1, GSTR-3B & AIS. Defend against Section 143(1)(a)(vi) mismatch notices with ICAI Guidance Note compliant schedule and ready-to-file written submission.",
+      "Reconcile audited P&L turnover with GSTR-1, GSTR-3B & AIS. Returns the bridging schedule and a letter explaining the difference.",
     inputSchema: {
       type: "object",
       required: ["turnoverPerProfitLoss", "turnoverPerGstr1"],
@@ -295,6 +299,16 @@ export const MCP_TOOLS: McpToolDef[] = [
     name: "check_tax_number",
     description: "Check the shape and check digit of a VAT, GST or business number from 45 countries. Says nothing about whose it is; links the official register.",
     inputSchema: { type: "object", required: ["number"], properties: { number: { type: "string" }, country: { type: "string" } } },
+  },
+  {
+    name: "read_notice",
+    description: "Read the text of an Indian income-tax or GST notice: the section or form, the governing Act, when the reply is due, what is wrong on its face (time limit, wrong section, missing reference), and the papers to collect. Give `letter` to draft one: reply, time, rectify, stay or appeal. Facts not known are left in [BRACKETS]. It never cites a case.",
+    inputSchema: { type: "object", required: ["text"], properties: { text: { type: "string", description: "The notice, at least 40 characters" }, receivedOn: { type: "string", description: "YYYY-MM-DD" }, returnFiledOn: { type: "string", description: "YYYY-MM-DD, income tax only" }, letter: { type: "string", enum: ["reply", "time", "rectify", "stay", "appeal"] }, name: { type: "string" }, explanation: { type: "string" } } },
+  },
+  {
+    name: "check_return",
+    description: "Compare the figures in an Indian income-tax return with the text of the AIS, Form 26AS and Form 16. Says what was reported and is missing, what each gap leads to, and TDS not claimed. Income reported by two routes is counted once. Every total carries the lines it came from.",
+    inputSchema: { type: "object", required: ["statements"], properties: { statements: { type: "array", items: { type: "string" }, description: "The text of each statement" }, figures: { type: "object", description: `What the return says, in rupees. Keys: ${ASK.join(", ")}` }, returnJson: { type: "string", description: "Or the return's JSON file as text" } } },
   },
 ];
 
@@ -524,6 +538,23 @@ export function executeMcpTool(name: string, args: Record<string, unknown> = {})
     case "check_tax_number": {
       const c = findTaxCountry(args.country), r = checkTaxNumber(String(args.number ?? ""), c?.cc ?? null);
       return r ? { isError: false, data: r } : { isError: true, data: { error: "Name the country: the number does not start with a code we know." } };
+    }
+
+    case "read_notice": {
+      const text = String(args.text ?? "").slice(0, 40_000), s = (k: string, n = 200) => (typeof args[k] === "string" ? (args[k] as string).slice(0, n) : "");
+      if (text.trim().length < 40) return { isError: true, data: { error: "Give `text`: the notice itself, at least 40 characters." } };
+      const a = isGstNotice(text) ? analyseGstNotice(text, { receivedOn: s("receivedOn", 10) || null }) : analyseNotice(text, { receivedOn: s("receivedOn", 10) || null, returnFiledOn: s("returnFiledOn", 10) || null });
+      const letters = lettersFor(a), want = s("letter", 10) as LetterId;
+      if (want && !letters.some((l) => l.id === want)) return { isError: true, data: { error: letters.length ? `For this notice the letters are: ${letters.map((l) => l.id).join(", ")}.` : "The kind of notice could not be read, so no letter can be drafted.", analysis: a } };
+      return { isError: false, data: { analysis: a, lettersAvailable: letters, ...(want ? { letter: writeLetter(want, a, [], { name: s("name"), explanation: s("explanation", 3000) }) } : {}) } };
+    }
+
+    case "check_return": {
+      const st = (Array.isArray(args.statements) ? args.statements : []).slice(0, 6).map((t) => readStatement(String(t).slice(0, 400_000)));
+      const items = st.flatMap((x) => x.items); if (!items.length) return { isError: true, data: { error: "No income or tax lines were found. Give `statements`: the text of the AIS, Form 26AS or Form 16." } };
+      const given = args.figures && typeof args.figures === "object" ? (args.figures as Record<string, unknown>) : {}, j = typeof args.returnJson === "string" ? readReturnJson(args.returnJson) : null;
+      const figures: Figures = { ...j?.figures }; for (const k of ASK) { const v = Number(given[k]); if (given[k] !== undefined && given[k] !== null && Number.isFinite(v)) figures[k] = v; }
+      return { isError: false, data: { read: st.map((x) => ({ statement: x.kind, lines: x.items.length })), ...checkReturn(items, figures) } };
     }
 
     case "check_44ab_tax_audit": {

@@ -7,6 +7,19 @@ export interface ChangeEntry {
 
 export const CHANGELOG: ChangeEntry[] = [
   {
+    date: "2026-12-31",
+    title: "Check a return before it goes in, GST notices, and Word and Excel files",
+    items: [
+      "Return Check (/tools/return-check): choose the AIS, Form 26AS and Form 16, and see what the department already holds and the return leaves out. Income reported twice is counted once, each figure shows the line it came from, and TDS you have not claimed is pointed out",
+      "Notice Room reads GST notices too: DRC-01, DRC-01A, DRC-01B, DRC-01C, DRC-07, ASMT-10, REG-17, REG-03, GSTR-3A, RFD-08 and ADT-01, with the time limits of sections 73, 74 and 74A",
+      "Choose the notice as a PDF or Word file. It is opened on your own computer, and a locked PDF asks for its password there",
+      "Besides the reply: a request for more time, a correction, a stay of the demand, and the facts and grounds of an appeal, each as a Word file with what is still to fill in marked yellow",
+      "The tax working as an Excel file with live formulas, both regimes side by side: change an input and the rest follows",
+      "Corrected: the turnover letter answered an adjustment under section 143(1)(a)(vi), which has not applied to returns since assessment year 2018-19. It now explains the difference and says so",
+      "Two new tools for Claude, ChatGPT and other assistants: read a notice, and check a return",
+    ],
+  },
+  {
     date: "2026-12-30",
     title: "Tax by country",
     items: [

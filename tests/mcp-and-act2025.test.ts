@@ -101,7 +101,7 @@ describe("Model Context Protocol (MCP) Server /api/v1/mcp", () => {
     const mRes = await mcpManifest();
     expect(mRes.status).toBe(200);
     const mData = await mRes.json();
-    expect(mData.tools.length).toBe(17);
+    expect(mData.tools.length).toBe(19);
     expect(mData.resources.length).toBe(4);
 
     const initRes = await mcpPost(rpcReq({ jsonrpc: "2.0", id: 1, method: "initialize" }));
@@ -110,7 +110,7 @@ describe("Model Context Protocol (MCP) Server /api/v1/mcp", () => {
 
     const listRes = await mcpPost(rpcReq({ jsonrpc: "2.0", id: 2, method: "tools/list" }));
     expect(listRes.status).toBe(200);
-    expect((await listRes.json()).result.tools).toHaveLength(17);
+    expect((await listRes.json()).result.tools).toHaveLength(19);
   });
 
   it("enforces authentication and mcp:tools scope on tools/call", async () => {

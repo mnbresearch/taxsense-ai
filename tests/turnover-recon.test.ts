@@ -32,7 +32,7 @@ describe("GSTR vs ITR Turnover Reconciliation Engine", () => {
     expect(res.computedGstTurnover).toBe(58_500_000);
     expect(res.varianceGstr1VsComputed).toBe(0);
     expect(res.isFullyReconciled).toBe(true);
-    expect(res.section143ObjectionDraft).toContain("Section 143(1)(a)(vi)");
+    expect(res.section143ObjectionDraft).toMatch(/clause \(a\)\(vi\) does not apply to returns for assessment years starting on or after 1 April 2018/);
     expect(res.section143ObjectionDraft).toContain("Ind AS 115");
   });
 

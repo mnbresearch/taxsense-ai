@@ -37,6 +37,11 @@ export const PRO_TOOLS: ProTool[] = [
     desc: "Paste your Form 16 or AIS and TaxSense reads every number — salary, HRA, 80C/80D/NPS, interest, capital gains — so you review instead of type. Nothing stored.",
     href: "/tools/import", segment: "practitioner", tier: "free",
   },
+  {
+    id: "return-check", title: "Return Check", icon: "🔎",
+    desc: "Your return against the AIS, Form 26AS and Form 16 before it goes in: what was reported and is missing, TDS not claimed, the line behind each figure, and an Excel working.",
+    href: "/tools/return-check", segment: "practitioner", tier: "free",
+  },
   // ---------- Law students (free) ----------
   {
     id: "filing", title: "ITR Filing Kit", icon: "📋",
@@ -146,7 +151,7 @@ export const PRO_TOOLS: ProTool[] = [
   },
   {
     id: "notice-room", title: "Notice Room", icon: "📨",
-    desc: "Paste any income-tax notice: which Act applies, when the reply is due, what is wrong on its face, the papers to collect, and a draft reply.",
+    desc: "Upload or paste an income-tax or GST notice: when the reply is due, what is wrong on its face, the papers to collect, and the letter to send as a Word file.",
     href: "/tools/notice-room", segment: "practitioner", tier: "free",
   },
   {
@@ -217,7 +222,7 @@ export const PRO_TOOLS: ProTool[] = [
   },
   {
     id: "mcp-api", title: "MCP Server & REST API Keys", icon: "🤖",
-    desc: "Connect Claude Desktop, Cursor, or Antigravity to 12 deterministic tax tools with tsk_ API keys.",
+    desc: "Connect Claude Desktop, Cursor, or Antigravity to 19 deterministic tax tools with tsk_ API keys.",
     href: "/developers", segment: "firm", tier: "free",
   },
   {
@@ -227,7 +232,7 @@ export const PRO_TOOLS: ProTool[] = [
   },
   {
     id: "turnover-recon", title: "GSTR vs ITR Turnover Recon", icon: "⚖️",
-    desc: "Reconcile audited P&L turnover with GSTR-1, GSTR-3B & AIS; draft ready-to-file Section 143(1)(a)(vi) objection letters.",
+    desc: "Reconcile audited P&L turnover with GSTR-1, GSTR-3B & AIS, and draft the explanation of the difference.",
     href: "/tools/turnover-reconciliation", segment: "firm", tier: "free",
   },
 ];

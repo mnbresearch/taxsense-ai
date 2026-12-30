@@ -91,7 +91,7 @@ const SCREENS: {
     label: "Form 3CD & GSTR Recon",
     title: "Automate Clause 43B(h) MSME audits and GSTR-1 vs ITR recon.",
     subtitle:
-      "Computes 15/45-day MSME overdue disallowances, Clause 40A(3) cash ceilings, and instant s.143(1)(a)(vi) objection letters.",
+      "Computes 15/45-day MSME overdue disallowances, Clause 40A(3) cash ceilings, and the letter that explains a turnover difference.",
     href: "/tools/tax-audit-3cd",
     cta: "Open Form 3CD Suite",
   },
@@ -99,7 +99,7 @@ const SCREENS: {
     id: "mcp",
     badge: "04 · Developer & MCP",
     label: "MCP Server & APIs",
-    title: "Equip AI agents and ERPs with 12 deterministic tax tools.",
+    title: "Equip AI agents and ERPs with 19 deterministic tax tools.",
     subtitle:
       "JSON-RPC 2.0 MCP endpoint (/api/v1/mcp), scoped SHA-256 tsk_ API keys, HMAC webhooks, and live 1961 to 2025 Act translation.",
     href: "/developers",

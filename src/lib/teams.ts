@@ -1,0 +1,47 @@
+/** What each kind of visitor gets, for the table on the home page. Every line names a page that does the job today (tests/landing-claims.test.ts opens each). */
+export interface TeamRow { job: string; does: string; get: string; href: string }
+export interface Team { id: string; name: string; line: string; rows: TeamRow[] }
+export const TEAMS: Team[] = [
+  { id: "ca", name: "CA or tax practice", line: "Less copying between statements, returns and letters.", rows: [
+    { job: "A client's return is ready to file", does: "Sets it beside the AIS, Form 26AS and Form 16, and counts income reported twice only once", get: "Each gap in rupees, the line it came from, and an Excel working", href: "/tools/return-check" },
+    { job: "A client sends a notice", does: "Reads income-tax and GST notices, works out the time limits and finds what is wrong on the face", get: "A reply, request for time, correction, stay or appeal in Word", href: "/tools/notice-room" },
+    { job: "Tax audit season", does: "Works out the MSME, cash and TDS clauses of Form 3CD from the client's rows", get: "Figures and wording for the clause", href: "/tools/tax-audit-3cd" },
+    { job: "Regime advice for a whole list", does: "Runs up to 500 people from one CSV", get: "The better regime and the return form for each", href: "/tools/bulk-compute" },
+    { job: "Staff work across many clients", does: "One client book, where an associate sees only the clients given to them", get: "Every client's position in one table", href: "/pro/clients" },
+  ] },
+  { id: "salaried", name: "Salaried", line: "Know the tax, claim all of it back, and file without a surprise later.", rows: [
+    { job: "Old regime or new", does: "Works out both, to the rupee, with each step shown", get: "The cheaper one, as a PDF or an Excel file with live formulas", href: "/app" },
+    { job: "Changed jobs, or hold a few accounts", does: "Reads your AIS and Form 26AS and finds what the return misses", get: "What to add, and TDS you have not claimed", href: "/tools/return-check" },
+    { job: "Paying rent", does: "Finds the HRA exemption, and which of the three limits holds it down", get: "The exemption and twelve rent receipts", href: "/tools/hra" },
+    { job: "A letter from the department", does: "Says what it is, how long you have and what to collect", get: "A reply to check and sign", href: "/tools/notice-room" },
+    { job: "Selling a flat or shares", does: "Compares the two ways of taxing the gain, and the exemptions", get: "One final figure and the dates to keep", href: "/tools/property" },
+  ] },
+  { id: "finance", name: "Finance team", line: "The tax side of month end, with the section beside each number.", rows: [
+    { job: "GST turnover does not match the books", does: "Bridges the profit and loss account to GSTR-1, GSTR-3B and AIS", get: "A schedule that explains the gap", href: "/tools/turnover-reconciliation" },
+    { job: "Which TDS rate, and from what amount", does: "Looks it up under both Acts, with interest and late fees", get: "The rate, the section and the form", href: "/tools/tds-rates" },
+    { job: "Company tax rate and MAT", does: "Compares the normal rate, 115BAA and 115BAB with MAT", get: "The lowest lawful route, side by side", href: "/tools/corporate-tax" },
+    { job: "A GST show-cause notice", does: "Checks the section, the last date it could be sent, and the credit rules", get: "The reply in the right form, in Word", href: "/tools/notice-room" },
+    { job: "Payroll and ERP need the figures", does: "Gives the same engine by API, webhook and to AI assistants", get: "A scoped key and a test console", href: "/developers" },
+  ] },
+  { id: "owner", name: "Business owner", line: "What is due, when, and what it costs to miss it.", rows: [
+    { job: "Do I need a tax audit?", does: "Tests turnover, cash and presumptive rules", get: "Yes or no, with the reason", href: "/tools/audit" },
+    { job: "Advance tax", does: "Works out each instalment and the interest for missing one", get: "What to pay next, and by when", href: "/tools/advance-tax" },
+    { job: "GST registration and late fees", does: "Checks limits, composition, late fees and interest", get: "The amount and the due date", href: "/tools/gst" },
+    { job: "Every due date in one place", does: "Puts them in your own calendar", get: "A reminder the day before each", href: "/tools/calendar" },
+    { job: "Ways to pay less, lawfully", does: "Explains fourteen, each with worked figures", get: "The ones that fit you", href: "/playbook" },
+  ] },
+  { id: "legal", name: "Tax lawyer", line: "Start from the time limit and the record.", rows: [
+    { job: "Is this notice in time?", does: "Works out the limit for that year and that section, for income tax and GST", get: "The date it ended, and the provision", href: "/tools/notice-room" },
+    { job: "Grounds of appeal", does: "Sets out the facts and grounds from the order itself", get: "A Word draft. It never adds a case citation", href: "/tools/notice-room" },
+    { job: "Old section to new section", does: "Translates between the 1961 and 2025 Acts", get: "Both sections, and what changed", href: "/tools/act-2025" },
+    { job: "Interest under 234A, B and C", does: "Works it out by month and instalment", get: "The figure to accept or contest", href: "/tools/interest" },
+    { job: "Someone must rely on your numbers", does: "Seals a computation so that others can run it again", get: "A link anyone can check", href: "/verify" },
+  ] },
+  { id: "abroad", name: "Selling or working abroad", line: "Tax by country, before the invoice goes out.", rows: [
+    { job: "Billing a customer abroad", does: "Says who accounts for the VAT, and what to write on the invoice", get: "The answer and the wording", href: "/tools/world" },
+    { job: "What is left of a salary there", does: "Works out tax and contributions in 16 countries", get: "Take-home pay, line by line", href: "/tools/world?tab=pay" },
+    { job: "Selling into the United States", does: "Compares your sales with each state's limit", get: "Where to register, and where you are close", href: "/tools/world?tab=us" },
+    { job: "Is this tax number real?", does: "Checks its shape and check digit for 45 countries", get: "Pass or fail, and the official register", href: "/tools/world?tab=number" },
+    { job: "Resident or not?", does: "Counts days under every rule of section 6", get: "Your status for the year", href: "/tools/residency" },
+  ] },
+];
