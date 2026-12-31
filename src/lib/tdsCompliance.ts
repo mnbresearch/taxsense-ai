@@ -9,7 +9,8 @@
  *  - Section 194Q purchase of goods (0.1% above ₹50L)
  *  - Section 234E late filing fee (₹200/day capped at total TDS)
  *  - Section 201(1A) interest (1% deduction delay, 1.5% deposit delay)
- *  - Section 206AA / 206AB non-filer rate escalation
+ *  - Section 206AA: 20% without a PAN (206AB, for non-filers, ended on 31 March 2025)
+ *  - Limits as raised by the Finance Act, 2025
  */
 
 export type TdsFormKind = "24Q" | "26Q" | "27Q" | "27EQ";
@@ -20,6 +21,8 @@ export interface TdsSectionRule {
   description: string;
   standardRatePct: number;
   thresholdAnnual: number;
+  /** The limit is for each month, not the year. */
+  per?: "month";
   singleBillThreshold?: number;
   form: TdsFormKind;
   statutoryNotes: string;
@@ -48,15 +51,15 @@ export const TDS_STATUTORY_REGISTRY: Record<string, TdsSectionRule> = {
     section: "194J(1)(a)",
     description: "Fees for Professional Services",
     standardRatePct: 10,
-    thresholdAnnual: 30_000,
+    thresholdAnnual: 50_000,
     form: "26Q",
-    statutoryNotes: "10% on professional services (legal, medical, engineering, accountancy, interior).",
+    statutoryNotes: "10% on professional services (legal, medical, engineering, accountancy, interior), over ₹50,000 a year (₹30,000 until March 2025).",
   },
   "194J_TECH": {
     section: "194J(1)(b)",
     description: "Fees for Technical Services (FTS) & Call Centre",
     standardRatePct: 2,
-    thresholdAnnual: 30_000,
+    thresholdAnnual: 50_000,
     form: "26Q",
     statutoryNotes: "2% on technical services, royalty (other than cinematographic films) and call centres.",
   },
@@ -64,15 +67,17 @@ export const TDS_STATUTORY_REGISTRY: Record<string, TdsSectionRule> = {
     section: "194I(b)",
     description: "Rent for Land, Building & Furniture",
     standardRatePct: 10,
-    thresholdAnnual: 240_000,
+    thresholdAnnual: 50_000,
+    per: "month",
     form: "26Q",
-    statutoryNotes: "10% when aggregate rent paid to a payee exceeds ₹2,40,000 in the financial year.",
+    statutoryNotes: "10% when the rent for a month exceeds ₹50,000 (it was ₹2,40,000 a year until March 2025).",
   },
   "194I_RENT_PLANT": {
     section: "194I(a)",
     description: "Rent for Plant, Machinery & Equipment",
     standardRatePct: 2,
-    thresholdAnnual: 240_000,
+    thresholdAnnual: 50_000,
+    per: "month",
     form: "26Q",
     statutoryNotes: "2% on plant, machinery or equipment hire.",
   },
@@ -80,9 +85,9 @@ export const TDS_STATUTORY_REGISTRY: Record<string, TdsSectionRule> = {
     section: "194H",
     description: "Commission or Brokerage",
     standardRatePct: 2, // reduced from 5% to 2%
-    thresholdAnnual: 15_000,
+    thresholdAnnual: 20_000,
     form: "26Q",
-    statutoryNotes: "Rate reduced to 2% by Finance (No. 2) Act 2024. Exemption limit ₹15,000.",
+    statutoryNotes: "Rate reduced to 2% by Finance (No. 2) Act 2024. Limit ₹20,000 a year (₹15,000 until March 2025).",
   },
   "194Q": {
     section: "194Q",
@@ -112,9 +117,9 @@ export const TDS_STATUTORY_REGISTRY: Record<string, TdsSectionRule> = {
     section: "194A",
     description: "Interest other than Interest on Securities",
     standardRatePct: 10,
-    thresholdAnnual: 40_000,
+    thresholdAnnual: 10_000,
     form: "26Q",
-    statutoryNotes: "10% rate. Threshold ₹40,000 for banking/post office (₹50k for senior citizens), ₹5,000 for others.",
+    statutoryNotes: "10%. Limit ₹10,000 a year where a business pays, ₹50,000 where a bank or post office pays (₹1,00,000 for senior citizens).",
   },
   "195": {
     section: "195",

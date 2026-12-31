@@ -162,8 +162,8 @@ export default function EnterpriseTdsClient() {
 
           {/* Section guidance */}
           <div className="rounded-xl border border-stone-200 bg-stone-50 p-4 text-xs text-stone-600">
-            <strong>Statutory Rule u/s {rule.section}:</strong> {rule.statutoryNotes} (Threshold: ₹
-            {rule.thresholdAnnual.toLocaleString("en-IN")})
+            <strong>Statutory Rule u/s {rule.section}:</strong> {rule.statutoryNotes} (Limit: ₹
+            {rule.thresholdAnnual.toLocaleString("en-IN")} {rule.per === "month" ? "a month" : "a year"})
           </div>
 
           {/* Audit Results */}

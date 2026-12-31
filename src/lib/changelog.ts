@@ -7,6 +7,17 @@ export interface ChangeEntry {
 
 export const CHANGELOG: ChangeEntry[] = [
   {
+    date: "2027-01-01",
+    title: "TDS checked before the statement",
+    items: [
+      "TDS Check (/tools/tds-check): bring your list of payments in Excel. Each party is followed through the year, so a limit crossed in October shows the tax missed in May. It finds tax cut short, missing PANs, late deposits with interest, and payments listed twice",
+      "The new payment codes, such as 1027 for professional fees, in place of the old section numbers that statements no longer take for payments from 1 April 2026",
+      "Everything in Excel: what to put right, and one line for each party for the statement. The list is read in your browser and is not uploaded",
+      "Corrected: the Enterprise TDS desk still used the limits from before April 2025. They are ₹50,000 a year for professional and technical fees, ₹50,000 a month for rent, ₹20,000 for commission, and ₹10,000 for interest paid by a business. If you relied on it since then, check those payments again",
+      "One more tool for Claude, ChatGPT and other assistants: check TDS",
+    ],
+  },
+  {
     date: "2026-12-31",
     title: "Check a return before it goes in, GST notices, and Word and Excel files",
     items: [

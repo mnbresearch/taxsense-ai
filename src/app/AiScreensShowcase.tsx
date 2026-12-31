@@ -99,7 +99,7 @@ const SCREENS: {
     id: "mcp",
     badge: "04 · Developer & MCP",
     label: "MCP Server & APIs",
-    title: "Equip AI agents and ERPs with 19 deterministic tax tools.",
+    title: "Equip AI agents and ERPs with 20 deterministic tax tools.",
     subtitle:
       "JSON-RPC 2.0 MCP endpoint (/api/v1/mcp), scoped SHA-256 tsk_ API keys, HMAC webhooks, and live 1961 to 2025 Act translation.",
     href: "/developers",

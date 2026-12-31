@@ -44,7 +44,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "TaxSense AI — Tax, Audits & Notices Proven to the Rupee",
-    description: "Dual-regime tax, Form 3CD Clause 43B(h), GSTR-1 recon, and 19 MCP tools.",
+    description: "Dual-regime tax, Form 3CD Clause 43B(h), GSTR-1 recon, and 20 MCP tools.",
     images: ["/og.png"],
   },
 };
