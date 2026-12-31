@@ -47,6 +47,11 @@ export const PRO_TOOLS: ProTool[] = [
     desc: "Your list of payments checked before the quarterly statement: tax cut short, limits crossed, missing PANs, late deposits with interest, and the new payment codes. In Excel.",
     href: "/tools/tds-check", segment: "practitioner", tier: "free",
   },
+  {
+    id: "tds-credit", title: "TDS Credit Match", icon: "🧾",
+    desc: "Your TDS receivable against Form 26AS or the AIS, customer by customer: who cut tax and never reported it, what credit is missing, and a letter in Word for each.",
+    href: "/tools/tds-credit", segment: "practitioner", tier: "free",
+  },
   // ---------- Law students (free) ----------
   {
     id: "filing", title: "ITR Filing Kit", icon: "📋",

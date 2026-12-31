@@ -1,11 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import Link from "next/link";
 import {
   calculateTaxAudit3Cd,
   evaluateMsmeInvoices,
   evaluateTdsDefaults,
+  evaluateCashExpenditures,
+  evaluatePartners,
+  returnDue,
   type CashExpenditureItem,
   type MsmeInvoice,
   type StatutoryLiabilityItem,
@@ -13,8 +16,13 @@ import {
   type TdsDefaultItem,
 } from "@/lib/taxAudit3cd";
 import AddRow, { type RowField } from "./AddRow";
+import { auditBooks, auditWorkbook, yearOfBooks } from "@/lib/booksTo3cd";
+import { indiaToday } from "@/lib/bankRate";
+import { download, XLSX } from "@/lib/files/office";
+import { BooksDrop, Found, PayBy, type Loaded } from "./FromBooks";
 
-const RETURN_DUE = "2026-10-31";
+const YEARS = ["2024-25", "2025-26", "2026-27"], AY = (fy: string) => `${Number(fy.slice(0, 4)) + 1}-${String((Number(fy.slice(5)) + 1) % 100).padStart(2, "0")}`;
+const nice = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 const MSME_FIELDS: readonly RowField[] = [
   { key: "supplierName", label: "Supplier" },
   { key: "supplierType", label: "Udyam category", type: "select", options: [["micro", "Micro"], ["small", "Small"], ["medium", "Medium"]] },
@@ -23,6 +31,7 @@ const MSME_FIELDS: readonly RowField[] = [
   { key: "hasWrittenAgreement", label: "Written agreement on credit days", type: "check" },
   { key: "agreedDays", label: "Agreed days (45 at most)", type: "number", start: "45", optional: true },
   { key: "actualPaymentDate", label: "Paid on (blank if unpaid)", type: "date", optional: true },
+  { key: "isTrader", label: "Only buys and sells (trader)", type: "check" },
 ];
 const CASH_FIELDS: readonly RowField[] = [
   { key: "payeeName", label: "Paid to" },
@@ -43,9 +52,9 @@ const TDS_FIELDS: readonly RowField[] = [
   { key: "dateOfDepositWithGovt", label: "Deposited on (blank if not)", type: "date", optional: true },
 ];
 const DUES_FIELDS: readonly RowField[] = [
-  { key: "head", label: "Head", type: "select", options: [["GST", "GST"], ["Provident_Fund", "Provident fund"], ["ESI", "ESI"], ["Bonus_Commission", "Bonus or commission"], ["Bank_Interest", "Bank interest"], ["Leave_Encashment", "Leave encashment"]] },
+  { key: "head", label: "Head", type: "select", options: [["GST", "GST"], ["Provident_Fund", "Employer's PF"], ["ESI", "Employer's ESI"], ["Gratuity", "Gratuity"], ["Bonus_Commission", "Bonus or commission"], ["Bank_Interest", "Bank interest"], ["Leave_Encashment", "Leave encashment"]] },
   { key: "amountPayableAsOnMarch31", label: "Payable on 31 March (₹)", type: "number" },
-  { key: "paidBeforeDueDate139", label: `Paid by ${RETURN_DUE} (₹)`, type: "number", optional: true },
+  { key: "paidBeforeDueDate139", label: "Paid by the due date of the return (₹)", type: "number", optional: true },
 ];
 
 const SAMPLE_DATA: TaxAuditInput = {
@@ -163,18 +172,32 @@ const BLANK: TaxAuditInput = {
 };
 
 export default function TaxAudit3CdClient() {
-  const [data, setData] = useState<TaxAuditInput>(SAMPLE_DATA);
-  const [activeTab, setActiveTab] = useState<"summary" | "msme" | "cash" | "tds" | "statutory" | "report">("summary");
+  const [typed, setData] = useState<TaxAuditInput>(SAMPLE_DATA);
+  const [loaded, setLoaded] = useState<Loaded[]>([]), [skip, setSkip] = useState<ReadonlySet<string>>(new Set()), [except, setExcept] = useState<ReadonlySet<string>>(new Set()), [addBack, setAddBack] = useState<ReadonlySet<string>>(new Set());
+  const fy = typed.financialYear, flip = (set: typeof setSkip, id: string) => set((o) => { const n = new Set(o); if (!n.delete(id)) n.add(id); return n; });
+  const audit = useMemo(() => (loaded.length ? auditBooks(loaded.map((l) => l.book), fy, indiaToday()) : null), [loaded, fy]);
+  /** What was typed, with what the books gave. */
+  const data = useMemo<TaxAuditInput>(() => {
+    if (!audit) return typed; const keep = <T extends { id: string }>(xs: T[]) => xs.filter((x) => !skip.has(x.id)), f = audit.fill, more = (w: string) => audit.clauses.filter((c) => c.id.startsWith(`w-${w}`) && addBack.has(c.id)).reduce((t, c) => t + c.amount, 0);
+    return { ...typed, msmeInvoices: [...keep(f.msmeInvoices), ...typed.msmeInvoices], cashExpenditures: [...keep(f.cashExpenditures).map((x) => (except.has(x.id) ? { ...x, coveredByRule6DD: !x.coveredByRule6DD, rule6DdReason: x.coveredByRule6DD ? undefined : "Marked by you" } : x)), ...typed.cashExpenditures], tdsDefaults: [...keep(f.tdsDefaults), ...typed.tdsDefaults], statutoryLiabilities: [...keep(f.statutoryLiabilities), ...typed.statutoryLiabilities],
+      employeeFundLate: f.employeeFundLate + (typed.employeeFundLate ?? 0), personalExpensesChargedToPl: typed.personalExpensesChargedToPl + more("Personal"), penaltiesAndFinesChargedToPl: typed.penaltiesAndFinesChargedToPl + more("Fines"), csrExpenditureChargedToPl: typed.csrExpenditureChargedToPl + more("Donations") };
+  }, [audit, typed, skip, except, addBack]);
+  const setYear = (y: string) => setData((d) => ({ ...d, financialYear: y, assessmentYear: AY(y) }));
+  const addBooks = (l: Loaded[]) => { const next = [...loaded.filter((x) => !l.some((n) => n.id === x.id)), ...l], y = yearOfBooks(next.map((x) => x.book)); setLoaded(next); setData((d) => ({ ...(d.entityName === SAMPLE_DATA.entityName ? { ...BLANK, msmeInterestBooked: false } : d), financialYear: loaded.length ? d.financialYear : y, assessmentYear: AY(loaded.length ? d.financialYear : y) })); setActiveTab("books"); };
+  const [activeTab, setActiveTab] = useState<"summary" | "books" | "msme" | "cash" | "tds" | "statutory" | "partners" | "report">("summary");
   const [copied, setCopied] = useState(false);
 
   const result = calculateTaxAudit3Cd(data);
   // The tables read the same rulings as the totals above them.
-  const msmeRuling = new Map(evaluateMsmeInvoices(data.msmeInvoices).overdueInvoices.map((i) => [i.id, i.isDisallowedCurrentYear]));
+  const msmeRuling = new Map(evaluateMsmeInvoices(data.msmeInvoices, `${Number(fy.slice(0, 4)) + 1}-03-31`).overdueInvoices.map((i) => [i.id, i.isDisallowedCurrentYear]));
   const tdsRuling = new Map(evaluateTdsDefaults(data.tdsDefaults).breachedItems.map((i) => [i.id, i]));
+  const cashRuling = new Set(evaluateCashExpenditures(data.cashExpenditures).breachedItems.map((i) => i.id));
+  const partners = data.partners ?? { bookProfit: 0, remuneration: 0, deedAllows: true, interest: [] }, partnerResult = evaluatePartners(partners), setPartners = (x: Partial<typeof partners>) => setData((d) => ({ ...d, partners: { ...partners, ...x } }));
+  const excel = () => download(`Tax audit ${data.entityName || "working papers"} ${fy}.xlsx`.replace(/[^\p{L}\p{N} ._-]/gu, ""), auditWorkbook(audit, data, result), XLSX);
   type Lists = "msmeInvoices" | "cashExpenditures" | "tdsDefaults" | "statutoryLiabilities";
   const add = (list: Lists, row: { id: string }) => setData((d) => ({ ...d, [list]: [...d[list], row] }));
   const remove = (list: Lists, id: string, name: string) => (
-    <button type="button" aria-label={`Remove ${name}`} onClick={() => setData((d) => ({ ...d, [list]: d[list].filter((x) => x.id !== id) }))} className="ml-2 font-normal text-stone-400 hover:text-rose-700">Remove</button>
+    <button type="button" aria-label={`Remove ${name}`} onClick={() => { setSkip((o) => new Set(o).add(id)); setData((d) => ({ ...d, [list]: d[list].filter((x) => x.id !== id) })); }} className="ml-2 font-normal text-stone-400 hover:text-rose-700">Remove</button>
   );
 
   function handleCopyReport() {
@@ -182,7 +205,7 @@ export default function TaxAudit3CdClient() {
       `========================================================================`,
       `FORM 3CD TAX AUDIT REPORT OBSERVATIONS & DISALLOWANCE RECONCILIATION`,
       `Assessee: ${data.entityName} | PAN: ${data.pan} | AY: ${data.assessmentYear}`,
-      `Statutory Authority: Sec. 44AB (Act 1961) ↔ Sec. 58/59 (Act 2025)`,
+      `Statutory Authority: Sec. 44AB (Act 1961) ↔ Sec. 63 (Act 2025)`,
       `========================================================================\n`,
       `1. NET PROFIT & BUSINESS INCOME RECONCILIATION:`,
       `   Net Profit as per Profit & Loss A/c: ₹${data.netProfitPerProfitLoss.toLocaleString("en-IN")}`,
@@ -197,7 +220,7 @@ export default function TaxAudit3CdClient() {
       `\n3. AUDITOR'S STATUTORY QUALIFICATIONS & NOTES (FOR FORM 3CA/3CB):`,
       ...result.auditQualifications.map((q, i) => `   (${i + 1}) ${q}`),
       `\n========================================================================`,
-      `Generated deterministically via TaxSense AI Form 3CD Clause Engine`,
+      `Prepared with TaxSense AI for the auditor to check. Not the signed report.`,
     ].join("\n");
 
     navigator.clipboard.writeText(reportText).then(() => {
@@ -230,19 +253,18 @@ export default function TaxAudit3CdClient() {
                 Form 3CD Tax Audit Suite (Section 44AB)
               </h1>
               <p className="mt-1 text-sm text-stone-600">
-                Autonomous clause auditor for CAs. Instant Clause 43B(h) MSME overdue calculations, Clause 40A(3) cash limits, Clause 40(a)(ia) TDS defaults, and dual-act citations (Act 1961 ↔ Act 2025).
+                Bring the books, and the clauses fill themselves: supplier bills under 43B(h), cash under 40A(3), loans and large receipts, TDS, PF and ESI, dues, GST status and partners&apos; pay. Every figure keeps its row.
               </p>
             </div>
             <div className="flex items-center gap-2">
-              <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700 border border-emerald-200">
-                ✓ Act 2025 Sec. 58/59 Ready
-              </span>
+              <label className="flex items-center gap-2 text-sm font-semibold text-stone-700">Year <select value={fy} onChange={(e) => setYear(e.target.value)} className="min-h-[44px] rounded-lg border border-stone-300 bg-white px-3 text-sm">{YEARS.map((y) => <option key={y} value={y}>{y}</option>)}</select></label>
+              <button type="button" onClick={excel} className="min-h-[44px] rounded-lg bg-brand-600 px-4 text-sm font-bold text-white hover:bg-brand-700">Download working papers</button>
               <button
                 type="button"
                 onClick={handleCopyReport}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-brand-600 px-4 py-2 text-xs font-bold text-white shadow-sm hover:bg-brand-700 transition"
+                className="min-h-[44px] rounded-lg border border-stone-300 bg-white px-4 text-sm font-semibold text-stone-800 hover:border-brand-600"
               >
-                {copied ? "✓ Copied to Clipboard" : "📋 Copy Audit Notes"}
+                {copied ? "Copied" : "Copy the remarks"}
               </button>
             </div>
           </div>
@@ -250,18 +272,20 @@ export default function TaxAudit3CdClient() {
           {/* Navigation Tabs */}
           <div className="mt-6 flex flex-wrap gap-2 border-b border-stone-200">
             {[
-              { id: "summary", label: "📊 1. Reconciliation & Overview" },
-              { id: "msme", label: "🏭 2. Clause 43B(h) MSME Checker" },
-              { id: "cash", label: "💵 3. Clause 40A(3) Cash Limit" },
-              { id: "tds", label: "📑 4. Clause 40(a)(ia) TDS Defaults" },
-              { id: "statutory", label: "⚖️ 5. Clause 26 & Sec. 37 Items" },
-              { id: "report", label: "📝 6. Form 3CB/CD Notes" },
+              { id: "summary", label: "Overview" },
+              ...(audit ? [{ id: "books", label: "Found in the books" }] : []),
+              { id: "msme", label: "Suppliers 43B(h)" },
+              { id: "cash", label: "Cash 40A(3)" },
+              { id: "tds", label: "TDS 40(a)(ia)" },
+              { id: "statutory", label: "Dues and section 37" },
+              { id: "partners", label: "Partners 40(b)" },
+              { id: "report", label: "Remarks" },
             ].map((tab) => (
               <button
                 key={tab.id}
                 type="button"
                 onClick={() => setActiveTab(tab.id as typeof activeTab)}
-                className={`px-4 py-2.5 text-xs font-bold rounded-t-lg transition border-b-2 ${
+                className={`min-h-[44px] px-4 text-sm font-bold rounded-t-lg transition border-b-2 ${
                   activeTab === tab.id
                     ? "border-brand-600 text-brand-700 bg-brand-50/50"
                     : "border-transparent text-stone-600 hover:text-stone-900 hover:bg-stone-100"
@@ -275,6 +299,8 @@ export default function TaxAudit3CdClient() {
       </div>
 
       <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+        <div className="mb-8"><BooksDrop loaded={loaded} onAdd={addBooks} onRemove={(id) => setLoaded((l) => { const n = l.filter((x) => x.id !== id); if (!n.length && activeTab === "books") setActiveTab("summary"); return n; })} /></div>
+        {activeTab === "books" && audit && <Found audit={audit} added={addBack} onAddBack={(id) => flip(setAddBack, id)} />}
         {/* TAB 1: SUMMARY & RECONCILIATION */}
         {activeTab === "summary" && (
           <div className="space-y-6">
@@ -287,7 +313,7 @@ export default function TaxAudit3CdClient() {
                   <input
                     type="text"
                     value={data.entityName}
-                    onChange={(e) => setData({ ...data, entityName: e.target.value })}
+                    onChange={(e) => setData((d) => ({ ...d, entityName: e.target.value }))}
                     className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm font-semibold text-stone-800"
                   />
                 </div>
@@ -296,7 +322,7 @@ export default function TaxAudit3CdClient() {
                   <input
                     type="text"
                     value={data.pan}
-                    onChange={(e) => setData({ ...data, pan: e.target.value.toUpperCase() })}
+                    onChange={(e) => setData((d) => ({ ...d, pan: e.target.value.toUpperCase() }))}
                     className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm font-mono font-semibold text-stone-800"
                   />
                 </div>
@@ -305,17 +331,17 @@ export default function TaxAudit3CdClient() {
                   <input
                     type="number"
                     value={data.grossTurnover}
-                    onChange={(e) => setData({ ...data, grossTurnover: Number(e.target.value) || 0 })}
+                    onChange={(e) => setData((d) => ({ ...d, grossTurnover: Number(e.target.value) || 0 }))}
                     className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm font-semibold text-stone-800"
                   />
-                  <label className="mt-2 flex items-center gap-2 text-xs text-stone-600"><input type="checkbox" checked={Boolean(data.mostlyDigital)} onChange={(e) => setData({ ...data, mostlyDigital: e.target.checked })} /> Cash is 5% or less of receipts and of payments</label>
+                  <label className="mt-2 flex items-center gap-2 text-xs text-stone-600"><input type="checkbox" checked={Boolean(data.mostlyDigital)} onChange={(e) => setData((d) => ({ ...d, mostlyDigital: e.target.checked }))} /> Cash is 5% or less of receipts and of payments</label>
                 </div>
                 <div>
                   <label className="text-xs font-semibold text-stone-500">Net Profit per P&amp;L (₹)</label>
                   <input
                     type="number"
                     value={data.netProfitPerProfitLoss}
-                    onChange={(e) => setData({ ...data, netProfitPerProfitLoss: Number(e.target.value) || 0 })}
+                    onChange={(e) => setData((d) => ({ ...d, netProfitPerProfitLoss: Number(e.target.value) || 0 }))}
                     className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm font-semibold text-stone-800"
                   />
                 </div>
@@ -333,8 +359,8 @@ export default function TaxAudit3CdClient() {
                 </div>
                 <p className="mt-1 text-xs text-stone-500">
                   {result.isAuditMandatory
-                    ? "Turnover exceeds ₹1 Cr statutory floor (Sec. 58/59 Act 2025)"
-                    : "Turnover within presumptive or safe bounds"}
+                    ? `Turnover is over ₹${result.turnoverLimit === 100_000_000 ? "10 crore" : "1 crore"} (section 63 of the 2025 Act)`
+                    : `Turnover is within ₹${result.turnoverLimit === 100_000_000 ? "10 crore" : "1 crore"}. Check the presumptive rules too`}
                 </p>
               </div>
 
@@ -343,7 +369,7 @@ export default function TaxAudit3CdClient() {
                 <div className="mt-2 text-2xl font-black text-rose-900">
                   + ₹{result.totalDisallowances.toLocaleString("en-IN")}
                 </div>
-                <p className="mt-1 text-xs text-rose-600">Added back across 5 Form 3CD clauses</p>
+                <p className="mt-1 text-xs text-rose-600">{result.clauses.length === 1 ? "Under one clause" : `Under ${result.clauses.length} clauses`}</p>
               </div>
 
               <div className="rounded-xl border border-emerald-200 bg-emerald-50/50 p-5 shadow-sm">
@@ -359,7 +385,7 @@ export default function TaxAudit3CdClient() {
                 <div className="mt-2 text-2xl font-black text-amber-900">
                   ₹{result.msmeClause43BhDisallowance.toLocaleString("en-IN")}
                 </div>
-                <p className="mt-1 text-xs text-amber-700">Sec. 57(h) delayed payments</p>
+                <p className="mt-1 text-xs text-amber-700">Section 37(2)(g) of the 2025 Act</p>
               </div>
             </div>
 
@@ -412,13 +438,13 @@ export default function TaxAudit3CdClient() {
         {activeTab === "msme" && (
           <div className="space-y-6">
             <div className="rounded-2xl border border-stone-200 bg-white p-6 shadow-sm">
-              <div className="flex items-start justify-between">
+              <div className="flex flex-wrap items-start justify-between gap-4">
                 <div>
                   <div className="flex items-center gap-2">
                     <span className="rounded-full bg-rose-100 px-2.5 py-0.5 text-xs font-bold text-rose-800">
                       High Audit Scrutiny
                     </span>
-                    <span className="text-xs font-bold text-brand-700">Sec. 43B(h) / Sec. 57(h) Act 2025</span>
+                    <span className="text-xs font-bold text-brand-700">Section 43B(h), now 37(2)(g)</span>
                   </div>
                   <h2 className="mt-2 text-lg font-bold text-stone-900">
                     Clause 43B(h): MSME Overdue Payment Disallowance &amp; Sec. 16 Interest
@@ -429,7 +455,7 @@ export default function TaxAudit3CdClient() {
                     Proviso to Section 43B (filing due date) does NOT apply!
                   </p>
                 </div>
-                <div className="text-right">
+                <div className="sm:text-right">
                   <span className="text-xs font-semibold text-stone-500">Disallowed Amount</span>
                   <div className="text-2xl font-black text-rose-700">
                     ₹{result.msmeClause43BhDisallowance.toLocaleString("en-IN")}
@@ -438,8 +464,8 @@ export default function TaxAudit3CdClient() {
               </div>
 
               {/* Invoices List */}
-              <div className="mt-6 overflow-hidden rounded-xl border border-stone-200">
-                <table className="w-full text-left text-xs">
+              <div className="mt-6 overflow-x-auto rounded-xl border border-stone-200">
+                <table className="w-full min-w-[44rem] text-left text-xs">
                   <thead className="bg-stone-50 text-stone-600 border-b border-stone-200">
                     <tr>
                       <th className="px-4 py-3 font-bold">Supplier Name</th>
@@ -479,11 +505,11 @@ export default function TaxAudit3CdClient() {
                           <td className="px-4 py-3 text-center">
                             {isDisallowed ? (
                               <span className="rounded-full bg-rose-100 px-2 py-0.5 font-bold text-rose-800">
-                                ❌ Disallowed
+                                Added back
                               </span>
                             ) : (
                               <span className="rounded-full bg-emerald-100 px-2 py-0.5 font-bold text-emerald-800">
-                                ✓ Allowed
+                                Allowed
                               </span>
                             )}
                           </td>
@@ -495,6 +521,8 @@ export default function TaxAudit3CdClient() {
               </div>
 
               <AddRow<Omit<MsmeInvoice, "id">> fields={MSME_FIELDS} what="Add bill" onAdd={(x) => add("msmeInvoices", x)} />
+              {result.msmeDelayedInterestSection23 > 0 && <label className="mt-4 flex items-start gap-2 text-sm text-stone-800"><input type="checkbox" className="mt-1" checked={data.msmeInterestBooked !== false} onChange={(e) => setData((d) => ({ ...d, msmeInterestBooked: e.target.checked }))} /> <span>The ₹{result.msmeDelayedInterestSection23.toLocaleString("en-IN")} of interest owed to these suppliers is in the profit and loss account. If it is not, it is reported and not added back.</span></label>}
+              {audit && <PayBy audit={audit} company={data.entityName} />}
               <div className="mt-4 rounded-lg bg-amber-50 p-4 border border-amber-200 text-xs text-amber-900 leading-relaxed">
                 <strong>Statutory Note for CAs:</strong> In terms of Office Memorandum of Ministry of MSME dated 02.07.2021, traders (retail and wholesale) are registered only for priority sector lending and are NOT considered suppliers for Section 15 of MSMED Act. Only micro and small manufacturers and service enterprises attract Section 43B(h) disallowance.
               </div>
@@ -506,13 +534,13 @@ export default function TaxAudit3CdClient() {
         {activeTab === "cash" && (
           <div className="space-y-6">
             <div className="rounded-2xl border border-stone-200 bg-white p-6 shadow-sm">
-              <div className="flex items-start justify-between">
+              <div className="flex flex-wrap items-start justify-between gap-4">
                 <div>
                   <div className="flex items-center gap-2">
                     <span className="rounded-full bg-blue-100 px-2.5 py-0.5 text-xs font-bold text-blue-800">
                       Statutory Ceiling
                     </span>
-                    <span className="text-xs font-bold text-brand-700">Sec. 40A(3) / Sec. 55(3) Act 2025</span>
+                    <span className="text-xs font-bold text-brand-700">Section 40A(3), now 36(4)</span>
                   </div>
                   <h2 className="mt-2 text-lg font-bold text-stone-900">
                     Clause 21(d): Cash Expenditures Exceeding Prescribed Limit
@@ -522,7 +550,7 @@ export default function TaxAudit3CdClient() {
                     unless covered by the exceptions enumerated in Rule 6DD of the Income-tax Rules.
                   </p>
                 </div>
-                <div className="text-right">
+                <div className="sm:text-right">
                   <span className="text-xs font-semibold text-stone-500">Disallowed Amount</span>
                   <div className="text-2xl font-black text-rose-700">
                     ₹{result.cashDisallowance40A3.toLocaleString("en-IN")}
@@ -530,8 +558,8 @@ export default function TaxAudit3CdClient() {
                 </div>
               </div>
 
-              <div className="mt-6 overflow-hidden rounded-xl border border-stone-200">
-                <table className="w-full text-left text-xs">
+              <div className="mt-6 overflow-x-auto rounded-xl border border-stone-200">
+                <table className="w-full min-w-[44rem] text-left text-xs">
                   <thead className="bg-stone-50 text-stone-600 border-b border-stone-200">
                     <tr>
                       <th className="px-4 py-3 font-bold">Payee Name</th>
@@ -544,8 +572,7 @@ export default function TaxAudit3CdClient() {
                   </thead>
                   <tbody className="divide-y divide-stone-100">
                     {data.cashExpenditures.map((item) => {
-                      const limit = item.isGoodsCarriage ? 35_000 : 10_000;
-                      const isBreach = item.amount > limit && !item.coveredByRule6DD;
+                      const isBreach = cashRuling.has(item.id);
                       return (
                         <tr key={item.id} className={isBreach ? "bg-rose-50/40" : "hover:bg-stone-50"}>
                           <td className="px-4 py-3 font-semibold text-stone-900">{item.payeeName}{remove("cashExpenditures", item.id, item.payeeName)}</td>
@@ -559,16 +586,16 @@ export default function TaxAudit3CdClient() {
                             ₹{item.amount.toLocaleString("en-IN")}
                           </td>
                           <td className="px-3 py-3 text-stone-500">
-                            {item.coveredByRule6DD ? item.rule6DdReason || "Rule 6DD Covered" : "None"}
+                            {item.coveredByRule6DD ? item.rule6DdReason || "Rule 6DD" : "None"}{audit?.fill.cashExpenditures.some((x) => x.id === item.id) && <button type="button" onClick={() => flip(setExcept, item.id)} className="ml-2 min-h-[32px] font-semibold text-brand-700 underline">{item.coveredByRule6DD ? "Not an exception" : "Mark as an exception"}</button>}
                           </td>
                           <td className="px-4 py-3 text-center">
                             {isBreach ? (
                               <span className="rounded-full bg-rose-100 px-2 py-0.5 font-bold text-rose-800">
-                                ❌ Disallowed
+                                Added back
                               </span>
                             ) : (
                               <span className="rounded-full bg-emerald-100 px-2 py-0.5 font-bold text-emerald-800">
-                                ✓ Allowed
+                                Allowed
                               </span>
                             )}
                           </td>
@@ -587,13 +614,13 @@ export default function TaxAudit3CdClient() {
         {activeTab === "tds" && (
           <div className="space-y-6">
             <div className="rounded-2xl border border-stone-200 bg-white p-6 shadow-sm">
-              <div className="flex items-start justify-between">
+              <div className="flex flex-wrap items-start justify-between gap-4">
                 <div>
                   <div className="flex items-center gap-2">
                     <span className="rounded-full bg-purple-100 px-2.5 py-0.5 text-xs font-bold text-purple-800">
                       TDS Compliance
                     </span>
-                    <span className="text-xs font-bold text-brand-700">Sec. 40(a)(ia) / Sec. 54(a)(ia) Act 2025</span>
+                    <span className="text-xs font-bold text-brand-700">Section 40(a)(ia), now 35(b)(i)</span>
                   </div>
                   <h2 className="mt-2 text-lg font-bold text-stone-900">
                     Clause 21(b) / 34: TDS Non-Deduction &amp; Late Deposit (30% Disallowance)
@@ -602,7 +629,7 @@ export default function TaxAudit3CdClient() {
                     Failure to deduct TDS on payments to resident contractors, professionals, or rent — or failure to deposit the deducted tax on or before the return filing due date u/s 139(1) — triggers a <strong>30% disallowance</strong> of the gross expense.
                   </p>
                 </div>
-                <div className="text-right">
+                <div className="sm:text-right">
                   <span className="text-xs font-semibold text-stone-500">30% Disallowance</span>
                   <div className="text-2xl font-black text-rose-700">
                     ₹{result.tdsDisallowance40a_ia.toLocaleString("en-IN")}
@@ -610,8 +637,8 @@ export default function TaxAudit3CdClient() {
                 </div>
               </div>
 
-              <div className="mt-6 overflow-hidden rounded-xl border border-stone-200">
-                <table className="w-full text-left text-xs">
+              <div className="mt-6 overflow-x-auto rounded-xl border border-stone-200">
+                <table className="w-full min-w-[44rem] text-left text-xs">
                   <thead className="bg-stone-50 text-stone-600 border-b border-stone-200">
                     <tr>
                       <th className="px-4 py-3 font-bold">Payee / Expense</th>
@@ -643,7 +670,7 @@ export default function TaxAudit3CdClient() {
                   </tbody>
                 </table>
               </div>
-              <AddRow<Omit<TdsDefaultItem, "id">> fields={TDS_FIELDS} what="Add expense" onAdd={(x) => add("tdsDefaults", { ...x, tdsPaidToGovt: x.dateOfDepositWithGovt ? x.tdsDeducted : 0, returnDueDate: RETURN_DUE } as TdsDefaultItem)} />
+              <AddRow<Omit<TdsDefaultItem, "id">> fields={TDS_FIELDS} what="Add expense" onAdd={(x) => add("tdsDefaults", { ...x, tdsPaidToGovt: x.dateOfDepositWithGovt ? x.tdsDeducted : 0, returnDueDate: returnDue(fy) } as TdsDefaultItem)} />
             </div>
           </div>
         )}
@@ -652,17 +679,17 @@ export default function TaxAudit3CdClient() {
         {activeTab === "statutory" && (
           <div className="space-y-6">
             <div className="rounded-2xl border border-stone-200 bg-white p-6 shadow-sm">
-              <div className="flex items-start justify-between">
+              <div className="flex flex-wrap items-start justify-between gap-4">
                 <div>
-                  <span className="text-xs font-bold text-brand-700">Sec. 43B / Sec. 57 Act 2025</span>
+                  <span className="text-xs font-bold text-brand-700">Section 43B, now 37</span>
                   <h2 className="mt-1 text-lg font-bold text-stone-900">
                     Clause 26: Statutory Liabilities Unpaid Before Sec. 139(1) Due Date
                   </h2>
                   <p className="mt-1 text-xs text-stone-600 max-w-3xl">
-                    GST, Provident Fund, ESI, and employee bonus unpaid on or before the due date specified under Section 139(1) are disallowed under Section 43B.
+                    GST, the employer&apos;s PF and ESI, bonus and leave pay not paid by the due date of the return, {nice(returnDue(fy))} for an audited business without transfer pricing. The staff&apos;s own share of PF and ESI is a separate clause, below.
                   </p>
                 </div>
-                <div className="text-right">
+                <div className="sm:text-right">
                   <span className="text-xs font-semibold text-stone-500">Unpaid Disallowance</span>
                   <div className="text-2xl font-black text-rose-700">
                     ₹{result.statutoryDisallowance43B.toLocaleString("en-IN")}
@@ -670,8 +697,8 @@ export default function TaxAudit3CdClient() {
                 </div>
               </div>
 
-              <div className="mt-6 overflow-hidden rounded-xl border border-stone-200">
-                <table className="w-full text-left text-xs">
+              <div className="mt-6 overflow-x-auto rounded-xl border border-stone-200">
+                <table className="w-full min-w-[44rem] text-left text-xs">
                   <thead className="bg-stone-50 text-stone-600 border-b border-stone-200">
                     <tr>
                       <th className="px-4 py-3 font-bold">Statutory Head</th>
@@ -691,11 +718,11 @@ export default function TaxAudit3CdClient() {
                         <td className="px-4 py-3 text-center">
                           {item.unpaidAmount > 0 ? (
                             <span className="rounded-full bg-rose-100 px-2 py-0.5 font-bold text-rose-800">
-                              ❌ Disallowed u/s 43B
+                              Added back
                             </span>
                           ) : (
                             <span className="rounded-full bg-emerald-100 px-2 py-0.5 font-bold text-emerald-800">
-                              ✓ Allowed
+                              Allowed
                             </span>
                           )}
                         </td>
@@ -704,20 +731,26 @@ export default function TaxAudit3CdClient() {
                   </tbody>
                 </table>
               </div>
-              <AddRow<Omit<StatutoryLiabilityItem, "id">> fields={DUES_FIELDS} what="Add amount due" onAdd={(x) => add("statutoryLiabilities", { ...x, paidAfterDueDate: 0, unpaidAmount: Math.max(0, x.amountPayableAsOnMarch31 - x.paidBeforeDueDate139), dueDate139: RETURN_DUE } as StatutoryLiabilityItem)} />
+              <AddRow<Omit<StatutoryLiabilityItem, "id">> fields={DUES_FIELDS} what="Add amount due" onAdd={(x) => add("statutoryLiabilities", { ...x, paidAfterDueDate: 0, unpaidAmount: Math.max(0, x.amountPayableAsOnMarch31 - x.paidBeforeDueDate139), dueDate139: returnDue(fy) } as StatutoryLiabilityItem)} />
+
+              <div className="mt-6 max-w-md">
+                <label htmlFor="fund-late" className="text-sm font-bold text-stone-900">Clause 20(b): staff&apos;s share of PF and ESI paid late (₹)</label>
+                <input id="fund-late" type="number" value={typed.employeeFundLate ?? 0} onChange={(e) => setData((d) => ({ ...d, employeeFundLate: Number(e.target.value) || 0 }))} className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm font-semibold text-stone-800" />
+                <p className="mt-1 text-xs leading-relaxed text-stone-600">{fy >= "2026-27" ? "Late now means after the due date of the return." : "Late means after the 15th of the next month, even if it was paid before the return."}{audit && audit.fill.employeeFundLate > 0 ? ` The books already give ₹${audit.fill.employeeFundLate.toLocaleString("en-IN")}, so enter only what is not in them.` : ""}</p>
+              </div>
 
               {/* General Inadmissible Inputs */}
               <div className="mt-8 border-t border-stone-200 pt-6">
                 <h3 className="text-sm font-bold text-stone-900 mb-3">
-                  Clause 21(a): Inadmissible General Expenses (Section 37(1) / Sec. 52(1))
+                  Clause 21(a): Inadmissible General Expenses (section 37(1), now 34)
                 </h3>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   <div>
                     <label className="text-xs font-semibold text-stone-600">Personal Expenses (₹)</label>
                     <input
                       type="number"
-                      value={data.personalExpensesChargedToPl}
-                      onChange={(e) => setData({ ...data, personalExpensesChargedToPl: Number(e.target.value) || 0 })}
+                      value={typed.personalExpensesChargedToPl}
+                      onChange={(e) => setData((d) => ({ ...d, personalExpensesChargedToPl: Number(e.target.value) || 0 }))}
                       className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm font-semibold text-stone-800"
                     />
                   </div>
@@ -725,8 +758,8 @@ export default function TaxAudit3CdClient() {
                     <label className="text-xs font-semibold text-stone-600">Penalties &amp; Fines for Law Infringement (₹)</label>
                     <input
                       type="number"
-                      value={data.penaltiesAndFinesChargedToPl}
-                      onChange={(e) => setData({ ...data, penaltiesAndFinesChargedToPl: Number(e.target.value) || 0 })}
+                      value={typed.penaltiesAndFinesChargedToPl}
+                      onChange={(e) => setData((d) => ({ ...d, penaltiesAndFinesChargedToPl: Number(e.target.value) || 0 }))}
                       className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm font-semibold text-stone-800"
                     />
                   </div>
@@ -734,14 +767,31 @@ export default function TaxAudit3CdClient() {
                     <label className="text-xs font-semibold text-stone-600">Corporate Social Responsibility (CSR) (₹)</label>
                     <input
                       type="number"
-                      value={data.csrExpenditureChargedToPl}
-                      onChange={(e) => setData({ ...data, csrExpenditureChargedToPl: Number(e.target.value) || 0 })}
+                      value={typed.csrExpenditureChargedToPl}
+                      onChange={(e) => setData((d) => ({ ...d, csrExpenditureChargedToPl: Number(e.target.value) || 0 }))}
                       className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm font-semibold text-stone-800"
                     />
                   </div>
                 </div>
               </div>
             </div>
+          </div>
+        )}
+
+        {activeTab === "partners" && (
+          <div className="rounded-2xl border border-stone-200 bg-white p-6">
+            <h2 className="text-lg font-bold text-stone-900">Clause 21(c): partners&apos; pay and interest</h2>
+            <p className="mt-1 max-w-3xl text-sm leading-relaxed text-stone-600">Section 40(b), now 35(e). For a firm or an LLP. Pay is allowed up to the higher of ₹3,00,000 or 90% of the first ₹6,00,000 of book profit, and 60% of the rest. Interest is allowed up to 12% a year.</p>
+            {!/partnership|llp/.test(data.entityType) && <p className="mt-3 text-sm text-stone-800">This client is set as a {data.entityType.replace(/_/g, " ")}, so it is not counted. <button type="button" onClick={() => setData((d) => ({ ...d, entityType: "llp" }))} className="min-h-[40px] font-semibold text-brand-700 underline">It is a firm or an LLP</button></p>}
+            <div className="mt-5 grid max-w-2xl gap-4 sm:grid-cols-2">
+              <label className="text-sm font-semibold text-stone-800">Book profit, before partners&apos; pay (₹)<input type="number" value={partners.bookProfit} onChange={(e) => setPartners({ bookProfit: Number(e.target.value) || 0 })} className="mt-1 min-h-[44px] w-full rounded-lg border border-stone-300 px-3" /></label>
+              <label className="text-sm font-semibold text-stone-800">Pay to working partners (₹)<input type="number" value={partners.remuneration} onChange={(e) => setPartners({ remuneration: Number(e.target.value) || 0 })} className="mt-1 min-h-[44px] w-full rounded-lg border border-stone-300 px-3" /></label>
+            </div>
+            <label className="mt-4 flex items-center gap-2 text-sm text-stone-800"><input type="checkbox" checked={partners.deedAllows} onChange={(e) => setPartners({ deedAllows: e.target.checked })} /> The deed gives the pay, or how to work it out</label>
+            <h3 className="mt-6 font-bold text-stone-900">Interest on capital</h3>
+            {partners.interest.map((p) => <p key={p.id} className="mt-2 flex flex-wrap items-center justify-between gap-2 border-b border-stone-100 pb-2 text-sm"><span>{p.name}: ₹{p.capital.toLocaleString("en-IN")} at {p.rate}%</span><button type="button" onClick={() => setPartners({ interest: partners.interest.filter((x) => x.id !== p.id) })} className="min-h-[40px] font-semibold text-stone-600 hover:text-rose-700">Remove</button></p>)}
+            <AddRow<{ name: string; capital: number; rate: number }> fields={[{ key: "name", label: "Partner" }, { key: "capital", label: "Capital, average for the year (₹)", type: "number" }, { key: "rate", label: "Rate given, % a year", type: "number", start: "12" }]} what="Add partner" onAdd={(x) => setPartners({ interest: [...partners.interest, x] })} />
+            <p className="mt-5 text-sm text-stone-800" aria-live="polite">{partnerResult.disallowedAmount > 0 ? partnerResult.says.join(" ") : `Nothing to add back. The ceiling on pay is ₹${partnerResult.payLimit.toLocaleString("en-IN")}.`}</p>
           </div>
         )}
 
@@ -755,7 +805,7 @@ export default function TaxAudit3CdClient() {
                     Form 3CA / 3CB Statutory Audit Report Observations &amp; Annexures
                   </h2>
                   <p className="mt-1 text-xs text-stone-600">
-                    Ready-to-sign qualification notes and crosswalk references formatted strictly in accordance with ICAI Guidance Notes on Tax Audit.
+                    Draft remarks for the auditor to read, change and sign. They are not advice.
                   </p>
                 </div>
                 <button
@@ -763,7 +813,7 @@ export default function TaxAudit3CdClient() {
                   onClick={handleCopyReport}
                   className="rounded-lg bg-brand-600 px-4 py-2 text-xs font-bold text-white hover:bg-brand-700"
                 >
-                  {copied ? "✓ Copied" : "📋 Copy Full Report"}
+                  {copied ? "Copied" : "Copy the remarks"}
                 </button>
               </div>
 
@@ -781,6 +831,7 @@ export default function TaxAudit3CdClient() {
                 <p className="text-emerald-400 font-bold mt-6 mb-3">
                   ### CLAUSE-BY-CLAUSE STATUTORY OBSERVATIONS (FORM 3CD):
                 </p>
+                {result.notAdded.map((n) => <div key={n} className="mb-3 border-l-2 border-stone-500 pl-4 text-stone-300">{n}</div>)}
                 {result.clauses.map((c) => (
                   <div key={c.clauseNumber} className="mb-3 pl-4 border-l-2 border-emerald-500">
                     <span className="text-brand-300 font-bold">[{c.clauseNumber}]</span> {c.clauseTitle} &bull;{" "}

@@ -231,7 +231,7 @@ export const MCP_TOOLS: McpToolDef[] = [
   {
     name: "check_tax_audit_3cd_clause",
     description:
-      "Analyze Form 3CD tax audit disallowances under Section 44AB (Income-tax Act 1961) and Sections 58/59 (Income-tax Act 2025). Computes Clause 43B(h) MSME overdue payments with 15/45-day thresholds and Section 16 MSMED compound interest disallowance u/s 23, Clause 40A(3) cash expenditure limits (>₹10,000 / >₹35,000), Clause 40(a)(ia) 30% TDS defaults, and produces ICAI-compliant audit report qualifications.",
+      "Analyze Form 3CD tax audit disallowances under Section 44AB (Income-tax Act 1961) and section 63 (Income-tax Act 2025). Computes Clause 43B(h) MSME overdue payments with 15/45-day thresholds and Section 16 MSMED compound interest disallowance u/s 23, Clause 40A(3) cash expenditure limits (>₹10,000 / >₹35,000), Clause 40(a)(ia) 30% TDS defaults, and produces ICAI-compliant audit report qualifications.",
     inputSchema: {
       type: "object",
       required: ["grossTurnover", "netProfitPerProfitLoss"],

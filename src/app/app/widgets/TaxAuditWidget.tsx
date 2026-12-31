@@ -18,7 +18,7 @@ export default function TaxAuditWidget() {
       <div className="flex items-center justify-between border-b border-stone-100 pb-3">
         <div>
           <span className="rounded-full bg-brand-50 px-2 py-0.5 text-[10px] font-bold text-brand-700 border border-brand-200">
-            Sec. 44AB ↔ Sec. 58/59
+            Sec. 44AB ↔ Sec. 63
           </span>
           <h4 className="mt-1 text-xs font-bold text-stone-800">Form 3CD Clause Disallowance Cockpit</h4>
         </div>
@@ -80,7 +80,7 @@ export default function TaxAuditWidget() {
       </div>
 
       <div className="flex items-center justify-between text-[11px] text-stone-500">
-        <span>Dual-Act Citations: Sec. 43B(h) / 57(h)</span>
+        <span>Dual-Act Citations: Sec. 43B(h) / 37(2)(g)</span>
         <Link href="/tools/turnover-reconciliation" className="text-brand-700 font-semibold hover:underline">
           Turnover Recon →
         </Link>

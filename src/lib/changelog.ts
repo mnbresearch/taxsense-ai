@@ -7,7 +7,22 @@ export interface ChangeEntry {
 
 export const CHANGELOG: ChangeEntry[] = [
   {
-    date: "2027-01-01",
+    date: "2026-12-31",
+    title: "Tax audit from the books, and TDS your customers never reported",
+    items: [
+      "The Form 3CD suite (/tools/tax-audit-3cd) now reads your books. Drop in the cash or day book, supplier bills, PF, ESI and GST dues, and the TDS list, from Tally or Excel. The clauses fill themselves, and each figure shows its row",
+      "It finds cash split between payments to one person on one day, loans taken or repaid in cash, ₹2,00,000 or more in cash from one person, days when the cash book goes below zero, assets bought in cash, fines and donations, GST numbers that cannot be right, and expenses by the supplier's GST status",
+      "Small suppliers to pay by 31 March: every unpaid bill with its last day, the date that still saves the deduction, and the interest so far. For suppliers whose size you do not know, a letter that asks",
+      "A partners' tab for firms and LLPs, and working papers in Excel with one sheet for each clause",
+      "TDS Credit Match (/tools/tds-credit): your TDS receivable against Form 26AS or the AIS. See which customers cut tax and never reported it, with a letter in Word for each",
+      "Corrected: the suite gave wrong section numbers for the 2025 Act. 43B(h) is section 37(2)(g), 40A(3) is 36(4), 40(a)(ia) is 35(b)(i), and tax audit is section 63",
+      "Corrected: cash was tested payment by payment. The limit is on the whole day's cash to one person",
+      "Corrected: TDS cut short is now reported and no longer added back at 30%, because the courts differ on it. Expenses with no TDS at all are still added back",
+      "Corrected: for assessment year 2026-27 the return of an audited business was due on 21 November 2026, after CBDT Circular 07/2026",
+    ],
+  },
+  {
+    date: "2026-12-31",
     title: "TDS checked before the statement",
     items: [
       "TDS Check (/tools/tds-check): bring your list of payments in Excel. Each party is followed through the year, so a limit crossed in October shows the tax missed in May. It finds tax cut short, missing PANs, late deposits with interest, and payments listed twice",
