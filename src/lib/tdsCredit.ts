@@ -107,11 +107,11 @@ export function creditWorkbook(c: Credit): Uint8Array {
   return workbook([{ name: "By customer", widths: [36, 14, 28, 16, 16, 16, 18, 18, 56], freeze: 1, rows: [head(["Customer", "TAN", "Result", "TDS in books", "TDS in statement", "Difference", "Income in books", "Income in statement", "What to do"]), ...c.matches.map((m, i): Cell[] => [m.party, m.tan, wrap(SAYS[m.status][0]), m.books, m.shown, { f: `D${i + 2}-E${i + 2}`, v: m.books - m.shown }, m.income || null, m.shownIncome || null, wrap(`${m.guessed ? `Matched to "${m.guessed}" by name. ` : ""}${SAYS[m.status][2]}`)]), [{ v: "Total", style: "bold" }, "", "", { f: `SUM(D2:D${n + 1})`, v: c.books, style: "bold" }, { f: `SUM(E2:E${n + 1})`, v: c.shown, style: "bold" }, { f: `D${n + 2}-E${n + 2}`, v: c.books - c.shown, style: "bold" }]] },
     { name: "Bills to follow up", widths: [36, 14, 16, 16, 18, 14, 10], freeze: 1, rows: [head(["Customer", "TAN", "Bill no", "Date", "Amount", "TDS", "Row"]), ...c.matches.filter((m) => m.gap > 5).flatMap((m) => m.rows.map((r): Cell[] => [m.party, m.tan, r.bill, r.date ? day(r.date) : "", r.amount || null, r.tds, r.row]))] }]);
 }
-export const SAMPLE_BOOKS: string[][] = [["Customer", "TAN", "Bill no", "Bill date", "Amount before GST", "TDS cut"], ["Tata Motors Ltd", "", "INV-101", "2025-06-12", "400000", "40000"], ["Tata Motors Ltd", "", "INV-140", "2025-11-08", "250000", "25000"], ["Orbit Infra Pvt Ltd", "", "INV-117", "2025-08-19", "300000", "6000"], ["Greenfield Hotels", "", "INV-122", "2025-09-02", "180000", "18000"], ["Sunrise Schools Trust", "", "INV-150", "2026-01-14", "90000", "9000"]];
+export const SAMPLE_BOOKS: string[][] = [["Customer", "TAN", "Bill no", "Bill date", "Amount before GST", "TDS cut"], ["Narmada Motors Ltd", "", "INV-101", "2025-06-12", "400000", "40000"], ["Narmada Motors Ltd", "", "INV-140", "2025-11-08", "250000", "25000"], ["Orbit Infra Pvt Ltd", "", "INV-117", "2025-08-19", "300000", "6000"], ["Greenfield Hotels", "", "INV-122", "2025-09-02", "180000", "18000"], ["Sunrise Schools Trust", "", "INV-150", "2026-01-14", "90000", "9000"]];
 export const SAMPLE_26AS = `Form 26AS
 PART-I - Details of Tax Deducted at Source
 Sr. No. Name of Deductor TAN of Deductor Total Amount Paid/Credited Total Tax Deducted Total TDS Deposited
-1 TATA MOTORS LIMITED MUMT01234E 400000.00 40000.00 40000.00
+1 NARMADA MOTORS LIMITED MUMT01234E 400000.00 40000.00 40000.00
 1 194J 12-Jun-2025 F 30-Jul-2025 - 400000.00 40000.00 40000.00
 2 ORBIT INFRA PRIVATE LIMITED PNEO04321B 300000.00 6000.00 6000.00
 1 194C 19-Aug-2025 F 31-Oct-2025 - 300000.00 6000.00 6000.00
