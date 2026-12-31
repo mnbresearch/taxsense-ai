@@ -8,6 +8,17 @@ export interface ChangeEntry {
 export const CHANGELOG: ChangeEntry[] = [
   {
     date: "2026-12-31",
+    title: "Capital gains from your broker's own file",
+    items: [
+      "Capital Gains (/tools/capital-gains): drop in the tax P&L from each broker and fund house. Every sale gets its rule: listed shares, gold funds, debt funds, buybacks, and shares bought before February 2018 at the price of 31 January 2018",
+      "Losses go against gains in the order the Act gives, with losses of earlier years. The tax is worked out on your whole income, so a rebate that the gains take away is counted and named",
+      "For what you still hold: the day each lot becomes long-term and the tax that waiting saves, the gain that fits in the ₹1,25,000, and the losses you could use before 31 March",
+      "An Excel file with every sale, the five periods the return asks for, and Schedule 112A",
+      "The file is read in your browser and is not uploaded. If its columns cannot be told apart, you say which is which",
+    ],
+  },
+  {
+    date: "2026-12-31",
     title: "Tax audit from the books, and TDS your customers never reported",
     items: [
       "The Form 3CD suite (/tools/tax-audit-3cd) now reads your books. Drop in the cash or day book, supplier bills, PF, ESI and GST dues, and the TDS list, from Tally or Excel. The clauses fill themselves, and each figure shows its row",

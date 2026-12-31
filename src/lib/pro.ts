@@ -48,6 +48,11 @@ export const PRO_TOOLS: ProTool[] = [
     href: "/tools/tds-check", segment: "practitioner", tier: "free",
   },
   {
+    id: "capital-gains", title: "Capital Gains from the Broker's File", icon: "📈",
+    desc: "The tax P&L from any broker: every sale under its rule, losses set off in order, the tax, what waiting would save, and Schedule 112A in Excel.",
+    href: "/tools/capital-gains", segment: "practitioner", tier: "free",
+  },
+  {
     id: "tds-credit", title: "TDS Credit Match", icon: "🧾",
     desc: "Your TDS receivable against Form 26AS or the AIS, customer by customer: who cut tax and never reported it, what credit is missing, and a letter in Word for each.",
     href: "/tools/tds-credit", segment: "practitioner", tier: "free",

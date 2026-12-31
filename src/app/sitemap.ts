@@ -30,6 +30,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${base}/verify`, changeFrequency: "monthly", priority: 0.6 },
     { url: `${base}/tools/notices`, changeFrequency: "monthly", priority: 0.8 },
     { url: `${base}/tools/calendar`, changeFrequency: "monthly", priority: 0.7 },
+    { url: `${base}/tools/capital-gains`, changeFrequency: "monthly", priority: 0.9 },
     { url: `${base}/tools/harvest`, changeFrequency: "monthly", priority: 0.8 },
     { url: `${base}/tools/80gg`, changeFrequency: "monthly", priority: 0.8 },
     { url: `${base}/tools/gratuity`, changeFrequency: "monthly", priority: 0.8 },

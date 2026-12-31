@@ -14,7 +14,7 @@ export const TEAMS: Team[] = [
     { job: "Changed jobs, or hold a few accounts", does: "Reads your AIS and Form 26AS and finds what the return misses", get: "What to add, and TDS you have not claimed", href: "/tools/return-check" },
     { job: "Paying rent", does: "Finds the HRA exemption, and which of the three limits holds it down", get: "The exemption and twelve rent receipts", href: "/tools/hra" },
     { job: "A letter from the department", does: "Says what it is, how long you have and what to collect", get: "A reply to check and sign", href: "/tools/notice-room" },
-    { job: "Selling a flat or shares", does: "Compares the two ways of taxing the gain, and the exemptions", get: "One final figure and the dates to keep", href: "/tools/property" },
+    { job: "Sold shares or funds", does: "Reads the broker's file, puts each sale under its rule and sets off the losses", get: "The tax, what waiting would save, and Schedule 112A in Excel", href: "/tools/capital-gains" },
   ] },
   { id: "finance", name: "Finance team", line: "The tax side of month end, with the section beside each number.", rows: [
     { job: "GST turnover does not match the books", does: "Bridges the profit and loss account to GSTR-1, GSTR-3B and AIS", get: "A schedule that explains the gap", href: "/tools/turnover-reconciliation" },
