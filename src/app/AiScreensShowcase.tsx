@@ -293,7 +293,7 @@ export default function AiScreensShowcase() {
                   </div>
                   <div className="rounded-xl border border-stone-200 bg-white p-3 font-mono text-[11px] text-stone-700 space-y-1">
                     <div className="text-[#2B32B2] font-bold">FORM 3CB / 3CD OBSERVATION GENERATED:</div>
-                    <div>[Clause 22 / 43B(h)] Sec. 57(h) Act 2025: ₹2,80,000 inadmissible for delayed payment to Micro Enterprise supplier beyond 45 days u/s 15 MSMED Act.</div>
+                    <div>[Clause 22 / 43B(h)] Sec. 37(2)(g) Act 2025: ₹2,80,000 inadmissible for delayed payment to Micro Enterprise supplier beyond 45 days u/s 15 MSMED Act.</div>
                   </div>
                 </div>
               )}

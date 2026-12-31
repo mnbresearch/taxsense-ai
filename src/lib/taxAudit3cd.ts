@@ -1,10 +1,21 @@
 /**
  * Form 3CD Tax Audit Engine & Clause Disallowance Analyzer (AY 2026-27 & TY 2026-27)
  * Implements deterministic statutory computations and audit observations for
- * Section 44AB of Income-tax Act, 1961 and Sections 58/59 of Income-tax Act, 2025.
+ * Section 44AB of Income-tax Act, 1961 and section 63 of Income-tax Act, 2025.
+ * Sections of the 2025 Act are read from incometaxindia.gov.in: 34 (old 37), 35 (old 40), 36 (old 40A), 37 (old 43B).
  */
 
 import { indiaToday, msmedInterest } from "./bankRate";
+import { partnerRemuneration } from "./audit44ab";
+
+/** The last day to file the return where the accounts are audited and there is no transfer pricing. AY 2026-27: CBDT Circular 07/2026 moved 31 October to 21 November 2026. */
+export const RETURN_DUE: Record<string, string> = { "2024-25": "2025-12-10", "2025-26": "2026-11-21", "2026-27": "2027-10-31" };
+export const returnDue = (fy: string) => RETURN_DUE[fy] ?? `${Number(fy.slice(0, 4)) + 1}-10-31`;
+export const yearEnd = (fy: string) => `${Number(fy.slice(0, 4)) + 1}-03-31`;
+export const yearStart = (fy: string) => `${fy.slice(0, 4)}-04-01`;
+export const yearOf = (iso: string) => { const y = Number(iso.slice(0, 4)) - (iso.slice(5, 7) < "04" ? 1 : 0); return `${y}-${String((y + 1) % 100).padStart(2, "0")}`; };
+/** One payee on one day, however the name is typed. */
+export const samePayee = (s: string) => s.toLowerCase().replace(/\b(m\/s|messrs|mr|mrs|ms|shri|smt|the|pvt|private|ltd|limited|llp|co)\b\.?/g, " ").replace(/[^a-z0-9\u0900-\u0dff]+/g, "");
 
 export interface MsmeInvoice {
   id: string;
@@ -16,6 +27,8 @@ export interface MsmeInvoice {
   actualPaymentDate?: string; // YYYY-MM-DD, or empty if unpaid
   hasWrittenAgreement: boolean;
   agreedDays?: number; // Capped at 45 days statutory max
+  /** Buys and sells only. The MSME ministry registers traders for bank lending alone, so 43B(h) is not applied. */
+  isTrader?: boolean;
 }
 
 export interface CashExpenditureItem {
@@ -45,7 +58,7 @@ export interface TdsDefaultItem {
 
 export interface StatutoryLiabilityItem {
   id: string;
-  head: "GST" | "Provident_Fund" | "ESI" | "Bonus_Commission" | "Bank_Interest" | "Leave_Encashment";
+  head: "GST" | "Provident_Fund" | "ESI" | "Gratuity" | "Bonus_Commission" | "Bank_Interest" | "Leave_Encashment";
   amountPayableAsOnMarch31: number;
   paidBeforeDueDate139: number;
   paidAfterDueDate: number;
@@ -70,6 +83,20 @@ export interface TaxAuditInput {
   personalExpensesChargedToPl: number;
   penaltiesAndFinesChargedToPl: number;
   csrExpenditureChargedToPl: number;
+  /** Staff's own share of PF and ESI, paid after the date in the fund's own law. Clause 20(b). */
+  employeeFundLate?: number;
+  /** Interest owed to small suppliers was charged to profit. Left out: yes, so it is added back. */
+  msmeInterestBooked?: boolean;
+  partners?: PartnerInput;
+}
+
+export interface PartnerInput {
+  /** Profit after partners' interest and before their pay. */
+  bookProfit: number;
+  remuneration: number;
+  /** Deed names the pay, or how to work it out. */
+  deedAllows: boolean;
+  interest: { id: string; name: string; capital: number; rate: number }[];
 }
 
 export interface ClauseDisallowanceSummary {
@@ -96,30 +123,34 @@ export interface TaxAuditReportResult {
   statutoryDisallowance43B: number;
   inadmissibleGeneral37: number;
   auditQualifications: string[];
+  /** Set out for the auditor, and not added to income. */
+  notAdded: string[];
 }
 
 /**
- * Computes MSME delayed payment disallowance under Section 43B(h) / Section 57(h)
+ * Computes MSME delayed payment disallowance under Section 43B(h) / section 37(2)(g)
  * and mandatory compound interest under Section 16 of MSMED Act (disallowed u/s 23).
  */
-export function evaluateMsmeInvoices(
-  invoices: MsmeInvoice[],
-  fyEnd: string = "2026-03-31"
+export function evaluateMsmeInvoices<T extends MsmeInvoice>(
+  invoices: T[],
+  fyEnd: string = "2026-03-31",
+  today: string = indiaToday()
 ): {
   disallowedAmount: number;
   ineligibleInterest: number;
-  overdueInvoices: Array<MsmeInvoice & { daysDelayed: number; statutoryDueDate: string; isDisallowedCurrentYear: boolean }>;
+  overdueInvoices: Array<T & { daysDelayed: number; statutoryDueDate: string; isDisallowedCurrentYear: boolean }>;
 } {
   let disallowedAmount = 0;
   let ineligibleInterest = 0;
 
+  const from = `${Number(fyEnd.slice(0, 4)) - 1}-04-01`;
   const overdueInvoices = invoices.map((inv) => {
-    // Medium enterprises are NOT covered by Section 43B(h) (only Micro and Small)
-    if (inv.supplierType === "medium") {
+    // Medium enterprises are NOT covered by Section 43B(h) (only Micro and Small), and neither are traders
+    if (inv.supplierType === "medium" || inv.isTrader) {
       return {
         ...inv,
         daysDelayed: 0,
-        statutoryDueDate: "N/A (Medium enterprise excluded from 43B(h))",
+        statutoryDueDate: inv.isTrader ? "N/A (trader)" : "N/A (Medium enterprise excluded from 43B(h))",
         isDisallowedCurrentYear: false,
       };
     }
@@ -141,13 +172,13 @@ export function evaluateMsmeInvoices(
     // 2. AND was outstanding / paid after FY end (31st March)
     // Note: Proviso to 43B (filing due date) explicitly does NOT apply to 43B(h)!
     // A bill unpaid at the year end but still inside its 15 or 45 days is not disallowed.
-    const pastDue = isPaid ? paidAfterDueDate : statutoryDueDate < indiaToday();
-    const isDisallowedCurrentYear = pastDue && unpaidByFyEnd;
+    const pastDue = isPaid ? paidAfterDueDate : statutoryDueDate < today;
+    // The expense belongs to the year of the bill, so a bill of another year is not added back in this one.
+    const isDisallowedCurrentYear = pastDue && unpaidByFyEnd && inv.invoiceDate >= from && inv.invoiceDate <= fyEnd;
 
     let daysDelayed = 0;
     if (!isPaid) {
-      const today = new Date();
-      daysDelayed = Math.max(0, Math.floor((today.getTime() - statutoryDueDateObj.getTime()) / 86400000));
+            daysDelayed = Math.max(0, Math.floor((Date.parse(today) - statutoryDueDateObj.getTime()) / 86400000));
     } else if (paidAfterDueDate) {
       daysDelayed = Math.max(0, Math.floor((actualDateObj.getTime() - statutoryDueDateObj.getTime()) / 86400000));
     }
@@ -157,8 +188,8 @@ export function evaluateMsmeInvoices(
     }
 
     // Section 16 interest for this year: from the due date to payment, or to the year end if that came first.
-    const until = [inv.actualPaymentDate?.slice(0, 10) ?? indiaToday(), fyEnd].sort()[0];
-    ineligibleInterest += Math.round(msmedInterest(inv.invoiceAmount, statutoryDueDate, until));
+    const until = [inv.actualPaymentDate?.slice(0, 10) ?? today, fyEnd].sort()[0];
+    if (inv.invoiceDate <= fyEnd) ineligibleInterest += Math.round(msmedInterest(inv.invoiceAmount, statutoryDueDate < from ? from : statutoryDueDate, until));
 
     return {
       ...inv,
@@ -172,7 +203,7 @@ export function evaluateMsmeInvoices(
 }
 
 /**
- * Computes Cash Expenditure Disallowance under Section 40A(3) / Section 55(3)
+ * Computes Cash Expenditure Disallowance under Section 40A(3) / section 36(4)
  */
 export function evaluateCashExpenditures(items: CashExpenditureItem[]): {
   disallowedAmount: number;
@@ -180,14 +211,18 @@ export function evaluateCashExpenditures(items: CashExpenditureItem[]): {
 } {
   let disallowedAmount = 0;
   const breachedItems: CashExpenditureItem[] = [];
-
+  // The limit is on all the cash paid to one person in one day, so a payment split in two is still over it.
+  const days = new Map<string, CashExpenditureItem[]>();
   for (const item of items) {
     if (item.coveredByRule6DD) continue; // Exempted under Rule 6DD
-
-    const limit = item.isGoodsCarriage ? 35_000 : 10_000;
-    if (item.amount > limit) {
-      disallowedAmount += item.amount; // 100% disallowed
-      breachedItems.push(item);
+    const key = `${samePayee(item.payeeName) || item.id}|${item.paymentDate}|${item.isGoodsCarriage}`;
+    days.set(key, [...(days.get(key) ?? []), item]);
+  }
+  for (const paid of days.values()) {
+    const sum = paid.reduce((t, x) => t + x.amount, 0);
+    if (sum > (paid[0]!.isGoodsCarriage ? 35_000 : 10_000)) {
+      disallowedAmount += sum; // 100% disallowed
+      breachedItems.push(...paid);
     }
   }
 
@@ -195,18 +230,21 @@ export function evaluateCashExpenditures(items: CashExpenditureItem[]): {
 }
 
 /**
- * Computes TDS Defaults under Section 40(a)(ia) / Section 54(a)(ia) (30% disallowance)
+ * Computes TDS Defaults under Section 40(a)(ia) / section 35(b)(i) (30% disallowance)
  */
 export function evaluateTdsDefaults(items: TdsDefaultItem[]): {
   disallowedAmount: number;
   breachedItems: Array<TdsDefaultItem & { disallowance: number; reason: string }>;
+  /** Some tax was cut, but less than was due. Reported in clause 34(a) and not added back: the courts differ. */
+  shortItems: TdsDefaultItem[];
 } {
   let disallowedAmount = 0;
-  const breachedItems: Array<TdsDefaultItem & { disallowance: number; reason: string }> = [];
+  const breachedItems: Array<TdsDefaultItem & { disallowance: number; reason: string }> = [], shortItems: TdsDefaultItem[] = [];
 
   for (const item of items) {
     // Case 1: Tax deductible but not deducted at all
-    if (item.tdsDeducted < item.tdsDeductible) {
+    if (!(item.tdsDeductible > 0)) continue;
+    if (!(item.tdsDeducted > 0)) {
       const disallowance = Math.round(item.amount * 0.30);
       disallowedAmount += disallowance;
       breachedItems.push({
@@ -218,7 +256,8 @@ export function evaluateTdsDefaults(items: TdsDefaultItem[]): {
     }
 
     // Case 2: Tax deducted during the FY, but not deposited on or before the due date u/s 139(1)
-    if (item.tdsDeducted >= item.tdsDeductible) {
+    if (item.tdsDeducted < item.tdsDeductible) shortItems.push(item);
+    {
       const returnDueDate = new Date(item.returnDueDate);
       const depositDate = item.dateOfDepositWithGovt ? new Date(item.dateOfDepositWithGovt) : null;
 
@@ -234,11 +273,20 @@ export function evaluateTdsDefaults(items: TdsDefaultItem[]): {
     }
   }
 
-  return { disallowedAmount, breachedItems };
+  return { disallowedAmount, breachedItems, shortItems };
+}
+
+/** Clause 21(c). The ceiling on pay is for the firm as a whole; the one on interest is for each partner. */
+export function evaluatePartners(p: PartnerInput): { disallowedAmount: number; payLimit: number; payOver: number; interestOver: number; says: string[] } {
+  const payLimit = p.deedAllows ? partnerRemuneration(p.bookProfit).limit : 0, payOver = Math.max(0, Math.round(p.remuneration - payLimit)), inr = (n: number) => `₹${Math.round(n).toLocaleString("en-IN")}`;
+  const over = p.interest.filter((x) => x.rate > 12), interestOver = Math.round(over.reduce((t, x) => t + (x.capital * (x.rate - 12)) / 100, 0)), says: string[] = [];
+  if (payOver > 0) says.push(p.deedAllows ? `Partners' pay of ${inr(p.remuneration)} is over the ceiling of ${inr(payLimit)} on a book profit of ${inr(p.bookProfit)}, by ${inr(payOver)}.` : `Partners' pay of ${inr(p.remuneration)} is not allowed because the deed does not provide for it.`);
+  if (interestOver > 0) says.push(`Interest over 12% a year was given to ${over.map((x) => x.name || "a partner").join(", ")}: ${inr(interestOver)} is not allowed.`);
+  return { disallowedAmount: payOver + interestOver, payLimit, payOver, interestOver, says };
 }
 
 /**
- * Computes Statutory Liabilities Disallowance under Section 43B / Section 57
+ * Computes Statutory Liabilities Disallowance under Section 43B / section 37
  */
 export function evaluateStatutoryLiabilities(items: StatutoryLiabilityItem[]): {
   disallowedAmount: number;
@@ -271,14 +319,16 @@ export function calculateTaxAudit3Cd(input: TaxAuditInput): TaxAuditReportResult
   const turnoverLimit = input.mostlyDigital ? 100_000_000 : 10_000_000;
   const isAuditMandatory = input.grossTurnover > turnoverLimit;
 
+  const notAdded: string[] = [];
+
   // 2. Clause 43B(h): MSME Overdue Payments
-  const msmeEval = evaluateMsmeInvoices(input.msmeInvoices);
+  const msmeEval = evaluateMsmeInvoices(input.msmeInvoices, yearEnd(input.financialYear));
   if (msmeEval.disallowedAmount > 0) {
     clauses.push({
-      clauseNumber: "Clause 22 / 26 / 43B(h)",
+      clauseNumber: "Clause 22 / 43B(h)",
       clauseTitle: "Payments to Micro & Small Enterprises beyond MSMED Act limits",
       section1961: "Sec. 43B(h) r/w Sec. 15 MSMED Act",
-      section2025: "Sec. 57(h)",
+      section2025: "Sec. 37(2)(g)",
       disallowedAmount: msmeEval.disallowedAmount,
       statutoryNote:
         "Proviso to Section 43B does NOT apply. Payments made after 15/45 days and unpaid as on 31st March are strictly disallowed in the current assessment year.",
@@ -290,12 +340,13 @@ export function calculateTaxAudit3Cd(input: TaxAuditInput): TaxAuditReportResult
   }
 
   // Section 23 MSMED Act interest disallowance
-  if (msmeEval.ineligibleInterest > 0) {
+  if (msmeEval.ineligibleInterest > 0 && input.msmeInterestBooked === false) notAdded.push(`Interest of ₹${msmeEval.ineligibleInterest.toLocaleString("en-IN")} is owed to micro and small suppliers. Report it in clause 22. It was not booked as an expense, so there is nothing to add back.`);
+  if (msmeEval.ineligibleInterest > 0 && input.msmeInterestBooked !== false) {
     clauses.push({
-      clauseNumber: "Clause 22(iv)",
+      clauseNumber: "Clause 22(i)",
       clauseTitle: "Interest payable under MSMED Act (Section 16) disallowed u/s 23",
-      section1961: "Sec. 23 MSMED Act r/w Sec. 37(1) & 40(a)(iib)",
-      section2025: "Sec. 52(1) & 54",
+      section1961: "Sec. 23 MSMED Act r/w Sec. 37(1)",
+      section2025: "Sec. 34",
       disallowedAmount: msmeEval.ineligibleInterest,
       statutoryNote:
         "Interest payable or paid under Section 16 of MSMED Act is expressly prohibited as deductible expenditure under Section 23 of the MSMED Act.",
@@ -310,7 +361,7 @@ export function calculateTaxAudit3Cd(input: TaxAuditInput): TaxAuditReportResult
       clauseNumber: "Clause 21(d)",
       clauseTitle: "Disallowance for Cash Expenditure exceeding statutory ceiling",
       section1961: "Sec. 40A(3) r/w Rule 6DD",
-      section2025: "Sec. 55(3)",
+      section2025: "Sec. 36(4)",
       disallowedAmount: cashEval.disallowedAmount,
       statutoryNote:
         "100% of expenditure incurred in cash exceeding ₹10,000 per person per day (₹35,000 for transport operators) is disallowed.",
@@ -328,7 +379,7 @@ export function calculateTaxAudit3Cd(input: TaxAuditInput): TaxAuditReportResult
       clauseNumber: "Clause 21(b) / 34(a)",
       clauseTitle: "30% Disallowance on payments to residents due to TDS defaults",
       section1961: "Sec. 40(a)(ia)",
-      section2025: "Sec. 54(a)(ia)",
+      section2025: "Sec. 35(b)(i)",
       disallowedAmount: tdsEval.disallowedAmount,
       statutoryNote:
         "30% of expenditure on which tax was not deducted or not deposited on or before the due date u/s 139(1) is disallowed.",
@@ -339,6 +390,42 @@ export function calculateTaxAudit3Cd(input: TaxAuditInput): TaxAuditReportResult
     );
   }
 
+  if (tdsEval.shortItems.length) notAdded.push(`TDS was cut short on ${tdsEval.shortItems.length} ${tdsEval.shortItems.length === 1 ? "payment" : "payments"}. Report it in clause 34(a). It is not added back here: the Calcutta High Court (S.K. Tekriwal) held that section 40(a)(ia) needs no tax cut at all, and the Kerala High Court has held otherwise.`);
+
+  // Clause 20(b): the staff's own share of PF and ESI
+  const fund = input.employeeFundLate ?? 0;
+  if (fund > 0) {
+    clauses.push({
+      clauseNumber: "Clause 20(b)",
+      clauseTitle: "Staff's share of PF and ESI paid after its due date",
+      section1961: "Sec. 36(1)(va)",
+      section2025: "Sec. 29(1)(e)",
+      disallowedAmount: fund,
+      statutoryNote: input.financialYear >= "2026-27"
+        ? "From tax year 2026-27 the share is allowed if it reaches the fund by the due date of the return."
+        : "Up to 31 March 2026 the date is the one in the PF or ESI law, the 15th of the next month. Paying before the return is filed does not save it (Checkmate Services, Supreme Court, 2022).",
+      auditObservation: `Employees' contribution of ₹${fund.toLocaleString("en-IN")} to provident fund and ESI was credited after the due date and is inadmissible under section 36(1)(va).`,
+    });
+    auditQualifications.push(`Disallowance of ₹${fund.toLocaleString("en-IN")} under Section 36(1)(va) for employees' PF and ESI credited late.`);
+  }
+
+  // Clause 21(c): partners' pay and interest over the ceiling
+  if (input.partners && /partnership|llp/.test(input.entityType)) {
+    const p = evaluatePartners(input.partners);
+    if (p.disallowedAmount > 0) {
+      clauses.push({
+        clauseNumber: "Clause 21(c)",
+        clauseTitle: "Partners' pay and interest over the ceiling",
+        section1961: "Sec. 40(b)",
+        section2025: "Sec. 35(e)",
+        disallowedAmount: p.disallowedAmount,
+        statutoryNote: "Pay: the higher of ₹3,00,000 or 90% of the first ₹6,00,000 of book profit, and 60% of the rest. Interest: 12% a year, simple.",
+        auditObservation: p.says.join(" "),
+      });
+      auditQualifications.push(`Disallowance of ₹${p.disallowedAmount.toLocaleString("en-IN")} under Section 40(b) for partners' pay and interest.`);
+    }
+  }
+
   // 5. Clause 26: Section 43B Unpaid Statutory Liabilities
   const statEval = evaluateStatutoryLiabilities(input.statutoryLiabilities);
   if (statEval.disallowedAmount > 0) {
@@ -346,10 +433,10 @@ export function calculateTaxAudit3Cd(input: TaxAuditInput): TaxAuditReportResult
       clauseNumber: "Clause 26",
       clauseTitle: "Statutory liabilities & employee dues unpaid before s.139(1) due date",
       section1961: "Sec. 43B",
-      section2025: "Sec. 57",
+      section2025: "Sec. 37",
       disallowedAmount: statEval.disallowedAmount,
       statutoryNote:
-        "Statutory taxes (GST/PF/ESI) and employee bonus unpaid on or before Section 139(1) return filing due date are disallowed.",
+        "Statutory taxes (GST, employer's PF and ESI) and employee bonus unpaid on or before Section 139(1) return filing due date are disallowed.",
       auditObservation: `Statutory dues of ₹${statEval.disallowedAmount.toLocaleString("en-IN")} remain unpaid on or before the due date specified under Section 139(1) of the Income-tax Act and are disallowed under Section 43B.`,
     });
     auditQualifications.push(
@@ -357,7 +444,7 @@ export function calculateTaxAudit3Cd(input: TaxAuditInput): TaxAuditReportResult
     );
   }
 
-  // 6. General Inadmissible Expenses under Section 37(1) / Section 52(1)
+  // 6. General Inadmissible Expenses under Section 37(1) / section 34
   const generalInadmissible =
     (input.personalExpensesChargedToPl || 0) +
     (input.penaltiesAndFinesChargedToPl || 0) +
@@ -368,7 +455,7 @@ export function calculateTaxAudit3Cd(input: TaxAuditInput): TaxAuditReportResult
       clauseNumber: "Clause 21(a)",
       clauseTitle: "Inadmissible general expenses (Personal, Penalties & CSR)",
       section1961: "Sec. 37(1) Explanations 1, 2 & 3",
-      section2025: "Sec. 52(1)",
+      section2025: "Sec. 34",
       disallowedAmount: generalInadmissible,
       statutoryNote:
         "Personal expenses, fines/penalties for infringement of any law, and CSR expenses are non-deductible by law.",
@@ -377,7 +464,7 @@ export function calculateTaxAudit3Cd(input: TaxAuditInput): TaxAuditReportResult
   }
 
   const totalDisallowances = clauses.reduce((acc, c) => acc + c.disallowedAmount, 0);
-  const taxableIncomeFromBusiness = Math.max(0, input.netProfitPerProfitLoss + totalDisallowances);
+  const taxableIncomeFromBusiness = input.netProfitPerProfitLoss + totalDisallowances;
 
   return {
     isAuditMandatory,
@@ -393,5 +480,6 @@ export function calculateTaxAudit3Cd(input: TaxAuditInput): TaxAuditReportResult
     statutoryDisallowance43B: statEval.disallowedAmount,
     inadmissibleGeneral37: generalInadmissible,
     auditQualifications,
+    notAdded,
   };
 }

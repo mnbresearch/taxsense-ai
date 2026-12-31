@@ -270,7 +270,7 @@ describe("Form 3CD Tax Audit Engine", () => {
 
       expect(result.taxableIncomeFromBusiness).toBeGreaterThan(result.netProfitBeforeAdjustments);
       expect(result.auditQualifications.length).toBeGreaterThanOrEqual(4);
-      expect(result.clauses.some((c) => c.section2025 === "Sec. 57(h)")).toBe(true);
+      expect(result.clauses.some((c) => c.section2025 === "Sec. 37(2)(g)")).toBe(true);
     });
   });
 });
