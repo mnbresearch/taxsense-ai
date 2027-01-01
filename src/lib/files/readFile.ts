@@ -116,8 +116,8 @@ export function docxLines(xml: string): string[] {
 }
 
 const colOf = (ref: string) => { let n = 0; for (const ch of ref.replace(/[^A-Z]/g, "")) n = n * 26 + ch.charCodeAt(0) - 64; return n - 1; };
-/** Excel keeps a date as days since 1899-12-30. */
-export const excelDate = (n: number) => new Date(Date.UTC(1899, 11, 30) + Math.round(n) * 86_400_000).toISOString().slice(0, 10);
+/** Excel keeps a date as days since 1899-12-30, and a time as the part after the point: 46012.6 is an afternoon, not the next day. A time alone is under 1. */
+export const excelDate = (n: number) => { const mins = Math.round((n - Math.floor(n)) * 1440), at = new Date(Date.UTC(1899, 11, 30) + (Math.floor(n) * 1440 + mins) * 60_000).toISOString(); return n < 1 ? at.slice(11, 16) : mins ? `${at.slice(0, 10)} ${at.slice(11, 16)}` : at.slice(0, 10); };
 
 export function sheetRows(xml: string, shared: string[], dateStyles: ReadonlySet<number>): string[][] {
   const rows: string[][] = [];
@@ -126,7 +126,7 @@ export function sheetRows(xml: string, shared: string[], dateStyles: ReadonlySet
     for (const c of (r[2] ?? "").matchAll(/<c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g)) {
       const a = c[1], body = c[2] ?? "", at = colOf(/r="([A-Z]+)\d+"/.exec(a)?.[1] ?? ""), type = /\bt="(\w+)"/.exec(a)?.[1], v = /<v[^>]*>([\s\S]*?)<\/v>/.exec(body)?.[1];
       let text = type === "inlineStr" ? unxml([...body.matchAll(/<t[^>]*>([\s\S]*?)<\/t>/g)].map((t) => t[1]).join("")) : type === "s" ? shared[Number(v)] ?? "" : v === undefined ? "" : unxml(v);
-      if ((!type || type === "n") && text && dateStyles.has(Number(/\bs="(\d+)"/.exec(a)?.[1] ?? -1)) && Number(text) > 20_000 && Number(text) < 80_000) text = excelDate(Number(text));
+      if ((!type || type === "n") && text && dateStyles.has(Number(/\bs="(\d+)"/.exec(a)?.[1] ?? -1)) && ((Number(text) > 20_000 && Number(text) < 80_000) || (Number(text) >= 0 && Number(text) < 1))) text = excelDate(Number(text));
       if (at >= 0 && at < 500) row[at] = text.trim();
     }
     const n = Number(/\br="(\d+)"/.exec(r[1])?.[1]) || rows.length + 1;
@@ -140,8 +140,8 @@ export function sheetRows(xml: string, shared: string[], dateStyles: ReadonlySet
 async function readXlsx(name: string, bytes: Uint8Array): Promise<FileText> {
   const z = await readZip(bytes, (n) => /^xl\/(workbook\.xml|sharedStrings\.xml|styles\.xml|_rels\/workbook\.xml\.rels|worksheets\/[^/]+\.xml)$/.test(n));
   const shared = [...(z.get("xl/sharedStrings.xml") ?? "").matchAll(/<si>([\s\S]*?)<\/si>/g)].map((m) => unxml([...m[1].replace(/<rPh[\s\S]*?<\/rPh>/g, "").matchAll(/<t[^>]*>([\s\S]*?)<\/t>/g)].map((t) => t[1]).join("")));
-  const st = z.get("xl/styles.xml") ?? "", custom = new Set([...st.matchAll(/<numFmt\b[^>]*numFmtId="(\d+)"[^>]*formatCode="([^"]*)"/g)].filter((m) => /[dy]/i.test(m[2].replace(/"[^"]*"|\[[^\]]*\]/g, ""))).map((m) => Number(m[1])));
-  const xfs = [...(/<cellXfs[\s\S]*?<\/cellXfs>/.exec(st)?.[0] ?? "").matchAll(/<xf\b[^>]*numFmtId="(\d+)"/g)].map((m) => Number(m[1])), dates = new Set(xfs.flatMap((f, i) => ((f >= 14 && f <= 17) || f === 22 || custom.has(f) ? [i] : [])));
+  const st = z.get("xl/styles.xml") ?? "", custom = new Set([...st.matchAll(/<numFmt\b[^>]*numFmtId="(\d+)"[^>]*formatCode="([^"]*)"/g)].filter((m) => /[dyh]/i.test(m[2].replace(/"[^"]*"|\[[^\]]*\]/g, ""))).map((m) => Number(m[1])));
+  const xfs = [...(/<cellXfs[\s\S]*?<\/cellXfs>/.exec(st)?.[0] ?? "").matchAll(/<xf\b[^>]*numFmtId="(\d+)"/g)].map((m) => Number(m[1])), dates = new Set(xfs.flatMap((f, i) => ((f >= 14 && f <= 22) || custom.has(f) ? [i] : [])));
   const rel = new Map([...(z.get("xl/_rels/workbook.xml.rels") ?? "").matchAll(/<Relationship\b[^>]*>/g)].map((m) => [/Id="([^"]+)"/.exec(m[0])?.[1] ?? "", (/Target="([^"]+)"/.exec(m[0])?.[1] ?? "").replace(/^\/?(xl\/)?/, "")]));
   const sheets = [...(z.get("xl/workbook.xml") ?? "").matchAll(/<sheet\b[^>]*>/g)].flatMap((m) => {
     const xml = z.get(`xl/${rel.get(/r:id="([^"]+)"/.exec(m[0])?.[1] ?? "") ?? ""}`);
