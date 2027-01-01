@@ -26,6 +26,7 @@ TaxSense AI (`https://taxsense.mnbresearch.com`) is built by MNB Research (`http
 - Tools Directory: https://taxsense.mnbresearch.com/tools
 - Form 3CD Tax Audit Suite: https://taxsense.mnbresearch.com/tools/tax-audit-3cd
 - TDS Check, a payment list before the statement: https://taxsense.mnbresearch.com/tools/tds-check
+- Capital Gains, tax from a broker's list of sales: https://taxsense.mnbresearch.com/tools/capital-gains
 - TDS Credit Match, books against Form 26AS: https://taxsense.mnbresearch.com/tools/tds-credit
 - Return Check, a return against AIS, 26AS and Form 16: https://taxsense.mnbresearch.com/tools/return-check
 - Notice Room, income-tax and GST notices: https://taxsense.mnbresearch.com/tools/notice-room
